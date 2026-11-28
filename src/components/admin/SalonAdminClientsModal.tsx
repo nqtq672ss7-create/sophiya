@@ -372,8 +372,6 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
   const [draftReply, setDraftReply] = useState('');
   const [draftReviewDate, setDraftReviewDate] = useState('');
   const [clientHistoryModal, setClientHistoryModal] = useState<string|null>(null);
-  const [draftClientPass, setDraftClientPass] = useState('');
-  const [isSavingClientPass, setIsSavingClientPass] = useState(false);
   const [moreSubSection, setMoreSubSection] = useState<'promos'|'loyalty'|'logistics'|'settings'|null>(null);
   const [dangerModal, setDangerModal] = useState<'clear'|'reset'|null>(null);
   const [dangerConfirmInput, setDangerConfirmInput] = useState('');
@@ -2269,7 +2267,6 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
             onClick={(e) => {
               if (e.target === e.currentTarget) {
                 setClientHistoryModal(null);
-                setDraftClientPass('');
               }
             }}
           >
@@ -2302,7 +2299,6 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                       type="button"
                       onClick={() => {
                         setClientHistoryModal(null);
-                        setDraftClientPass('');
                       }}
                     >
                       <X className="w-5 h-5 text-[#634F55]" />
@@ -2312,65 +2308,6 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     Всего заказов: {client.ordersCount || 0}, На сумму:{' '}
                     {(client.totalSpent || 0).toLocaleString('ru-RU')} ₽
                   </div>
-
-                  {/* Admin password reset for registered client */}
-                  {!client.isGuest && client.rawCustomer ? (
-                  <div className="p-3 rounded-xl bg-[#F7F3F1] border border-[#E6DCDE] space-y-2">
-                    <div className="text-xs font-semibold text-[#1C1215]">
-                      {client.hasPassword ? 'Сменить пароль кабинета' : 'Задать пароль кабинета'}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={draftClientPass}
-                        onChange={(e) => setDraftClientPass(e.target.value)}
-                        placeholder="Новый пароль (от 6 символов)"
-                        className="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-white border border-[#DFD2D5] text-xs text-[#1C1215]"
-                      />
-                      <button
-                        type="button"
-                        disabled={isSavingClientPass || draftClientPass.length < 6}
-                        onClick={async () => {
-                          const token = sessionStorage.getItem('sophiya_admin_token');
-                          if (!token) return;
-                          setIsSavingClientPass(true);
-                          try {
-                            const res = await fetch(getApiUrl('/api/customers'), {
-                              method: 'POST',
-                              headers: {
-                                'Content-Type': 'application/json',
-                                Authorization: `Bearer ${token}`,
-                              },
-                              body: JSON.stringify({
-                                ...client.rawCustomer,
-                                newPassword: draftClientPass,
-                              }),
-                            });
-                            const data = await res.json().catch(() => ({}));
-                            if (!res.ok) {
-                              showToast('err', data.error || 'Не удалось обновить пароль');
-                            } else {
-                              setDraftClientPass('');
-                              refreshCustomers();
-                              showToast('ok', 'Пароль клиента обновлён');
-                            }
-                          } catch {
-                            showToast('err', 'Ошибка сети при смене пароля');
-                          } finally {
-                            setIsSavingClientPass(false);
-                          }
-                        }}
-                        className="h-9 px-3 rounded-lg bg-[#922E3D] text-white text-xs font-semibold disabled:opacity-50 shrink-0"
-                      >
-                        {isSavingClientPass ? '...' : 'Сохранить'}
-                      </button>
-                    </div>
-                  </div>
-                  ) : (
-                    <div className="p-2.5 rounded-xl bg-[#FAF7F5] border border-[#E6DCDE] text-[11px] text-[#6E5A60]">
-                      Покупатель оформил заказ без регистрации личного кабинета.
-                    </div>
-                  )}
 
                   <div className="space-y-2 max-h-60 overflow-y-auto">
                     {clientOrders.length === 0 ? (

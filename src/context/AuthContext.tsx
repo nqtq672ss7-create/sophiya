@@ -27,6 +27,7 @@ interface AuthContextType {
     consent: boolean;
   }) => Promise<{ success: boolean; error?: string }>;
   refreshCustomerSession: () => Promise<void>;
+  changeCustomerPassword: (currentPassword: string, newPassword: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => Promise<void>;
   forgetCustomerData: () => Promise<{ ok: boolean; error?: string }>;
   allCustomers: Customer[];
@@ -142,6 +143,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return res;
   };
 
+  const changeCustomerPassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    return await CustomerDatabaseService.changePassword(currentPassword, newPassword);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -157,6 +165,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginWithPassword,
         claimCustomerPassword,
         refreshCustomerSession,
+        changeCustomerPassword,
         logout,
         forgetCustomerData,
         allCustomers: customersDb,

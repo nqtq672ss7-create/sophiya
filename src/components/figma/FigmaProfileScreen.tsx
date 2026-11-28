@@ -8,6 +8,7 @@ import {
   ShoppingBag,
   ArrowRight,
   Trash2,
+  Lock,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { calculateLoyaltyTier } from '../../types/customer';
@@ -24,11 +25,18 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
   onOpenAuth,
   onGoToCatalog,
 }) => {
-  const { customer, isAuthLoading, logout, forgetCustomerData } = useAuth();
+  const { customer, isAuthLoading, logout, forgetCustomerData, changeCustomerPassword } = useAuth();
   const [showHistory, setShowHistory] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [isChangingPass, setIsChangingPass] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [isSavingPass, setIsSavingPass] = useState(false);
+  const [passError, setPassError] = useState('');
+  const [passSuccess, setPassSuccess] = useState('');
 
   if (isAuthLoading) {
     return (
@@ -370,6 +378,124 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
                 </span>
               </div>
             )
+          )}
+        </div>
+
+        {/* Password Change */}
+        <div className="pt-4 border-t border-[#E5DDD9] space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="text-sm font-semibold text-[#1C1215]">Пароль от личного кабинета</div>
+              <div className="text-xs text-[#7C636B]">
+                Вы можете обновить пароль для входа по номеру телефона.
+              </div>
+            </div>
+            {!isChangingPass && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsChangingPass(true);
+                  setPassError('');
+                  setPassSuccess('');
+                }}
+                className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-white border border-[#E5DDD9] text-[#1C1215] hover:border-[#922E3D]/40 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              >
+                <Lock className="w-3.5 h-3.5 text-[#922E3D]" />
+                <span>Сменить пароль</span>
+              </button>
+            )}
+          </div>
+
+          {passSuccess && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+              {passSuccess}
+            </div>
+          )}
+
+          {isChangingPass && (
+            <div className="p-4 rounded-xl bg-white border border-[#E5DDD9] space-y-3">
+              {passError && (
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                  {passError}
+                </div>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Текущий пароль"
+                  className="h-10 px-3 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
+                />
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Новый пароль (от 6 символов)"
+                  className="h-10 px-3 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
+                />
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder="Повторите новый пароль"
+                  className="h-10 px-3 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isSavingPass}
+                  onClick={async () => {
+                    setPassError('');
+                    setPassSuccess('');
+                    if (!currentPassword) {
+                      setPassError('Введите текущий пароль');
+                      return;
+                    }
+                    if (newPassword.length < 6) {
+                      setPassError('Новый пароль должен содержать минимум 6 символов');
+                      return;
+                    }
+                    if (newPassword !== confirmNewPassword) {
+                      setPassError('Новые пароли не совпадают');
+                      return;
+                    }
+                    setIsSavingPass(true);
+                    const res = await changeCustomerPassword(currentPassword, newPassword);
+                    setIsSavingPass(false);
+                    if (!res.ok) {
+                      setPassError(res.error || 'Не удалось сменить пароль');
+                    } else {
+                      setCurrentPassword('');
+                      setNewPassword('');
+                      setConfirmNewPassword('');
+                      setIsChangingPass(false);
+                      setPassSuccess('Пароль успешно обновлён.');
+                    }
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#922E3D] hover:bg-[#7A2331] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {isSavingPass ? 'Сохранение...' : 'Сохранить пароль'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsChangingPass(false);
+                    setCurrentPassword('');
+                    setNewPassword('');
+                    setConfirmNewPassword('');
+                    setPassError('');
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs text-[#5C454C] cursor-pointer"
+                >
+                  Отмена
+                </button>
+              </div>
+            </div>
           )}
         </div>
 

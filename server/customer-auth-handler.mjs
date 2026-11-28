@@ -549,5 +549,35 @@ export async function handleCustomerAuth(req, res, body, deps) {
     });
   }
 
+  if (action === 'changePassword') {
+    const session = extractCustomerSession(req);
+    if (!session) {
+      return sendJson(res, 401, { error: 'Войдите в личный кабинет, чтобы сменить пароль' });
+    }
+    const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+    const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+    if (newPassword.length < 6 || newPassword.length > 128) {
+      return sendJson(res, 400, { error: 'Новый пароль должен содержать от 6 до 128 символов' });
+    }
+    try {
+      const list = ((await kvClient.get(CUSTOMERS_STORE)) || []).filter(Boolean);
+      const found = list.find((c) => c.id === session.cid);
+      if (!found) {
+        return sendJson(res, 404, { error: 'Профиль не найден' });
+      }
+      if (found.passwordHash && !verifyPassword(currentPassword, found.passwordHash)) {
+        return sendJson(res, 403, { error: 'Неверный текущий пароль' });
+      }
+      found.passwordHash = hashPassword(newPassword);
+      found.updatedAt = new Date().toISOString();
+      await kvClient.set(CUSTOMERS_STORE, list);
+      const token = signCustomerToken(found);
+      setCustomerCookie(res, token);
+      return sendJson(res, 200, { ok: true });
+    } catch {
+      return sendJson(res, 503, { error: 'Не удалось обновить пароль. Попробуйте позже.' });
+    }
+  }
+
   return sendJson(res, 400, { error: 'Неизвестное действие' });
 }

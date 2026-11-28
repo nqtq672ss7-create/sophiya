@@ -413,3 +413,82 @@ test('POST register activates legacy passwordless account when firstName matches
   assert.equal(regRes.body.customer.id, 'cust_legacy_2');
   assert.equal(regRes.body.customer.lastName, 'Козлова');
 });
+
+test('POST changePassword requires session, verifies current password, and updates hash', async () => {
+  const regRes = makeRes();
+  await handler(
+    makeReq({
+      method: 'POST',
+      ip: nextIp(),
+      body: {
+        action: 'register',
+        phone: '+7 (917) 555-66-77',
+        firstName: 'Анна',
+        lastName: 'Смирнова',
+        password: 'old-password-1',
+        consent: true,
+      },
+    }),
+    regRes
+  );
+  const cookie = extractCookieToken(regRes.headers['set-cookie']);
+
+  // Without session -> 401
+  const noAuth = makeRes();
+  await handler(
+    makeReq({
+      method: 'POST',
+      body: { action: 'changePassword', currentPassword: 'old-password-1', newPassword: 'new-password-2' },
+    }),
+    noAuth
+  );
+  assert.equal(noAuth.statusCode, 401);
+
+  // Wrong current password -> 403
+  const wrongCur = makeRes();
+  await handler(
+    makeReq({
+      method: 'POST',
+      headers: { cookie },
+      body: { action: 'changePassword', currentPassword: 'wrong', newPassword: 'new-password-2' },
+    }),
+    wrongCur
+  );
+  assert.equal(wrongCur.statusCode, 403);
+
+  // Valid change -> 200
+  const okChange = makeRes();
+  await handler(
+    makeReq({
+      method: 'POST',
+      headers: { cookie },
+      body: { action: 'changePassword', currentPassword: 'old-password-1', newPassword: 'new-password-2' },
+    }),
+    okChange
+  );
+  assert.equal(okChange.statusCode, 200);
+  assert.equal(okChange.body.ok, true);
+
+  // Old password rejected, new password accepted
+  const oldLogin = makeRes();
+  await handler(
+    makeReq({
+      method: 'POST',
+      ip: nextIp(),
+      body: { action: 'login', phone: '+7 (917) 555-66-77', password: 'old-password-1' },
+    }),
+    oldLogin
+  );
+  assert.equal(oldLogin.statusCode, 401);
+
+  const newLogin = makeRes();
+  await handler(
+    makeReq({
+      method: 'POST',
+      ip: nextIp(),
+      body: { action: 'login', phone: '+7 (917) 555-66-77', password: 'new-password-2' },
+    }),
+    newLogin
+  );
+  assert.equal(newLogin.statusCode, 200);
+});

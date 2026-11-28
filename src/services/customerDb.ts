@@ -282,6 +282,34 @@ export class CustomerDatabaseService {
     }
   }
 
+  static async changePassword(
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ ok: boolean; error?: string }> {
+    if (newPassword.length < 6) {
+      return { ok: false, error: 'Новый пароль должен содержать минимум 6 символов' };
+    }
+    try {
+      const res = await fetch(getApiUrl('/api/customer-auth'), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'changePassword',
+          currentPassword,
+          newPassword,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { ok: false, error: data?.error || 'Не удалось сменить пароль' };
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Нет связи с сервером. Попробуйте позже.' };
+    }
+  }
+
   static async logoutSession(): Promise<void> {
     purgeLegacyLocalPii();
     try {
