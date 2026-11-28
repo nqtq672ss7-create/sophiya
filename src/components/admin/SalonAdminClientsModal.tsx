@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   X, Users, MessageCircle, Phone, Search, Award, Package, Plus, Trash2,
   Image as ImageIcon, Check, Star, RotateCcw, Lock, RefreshCw, Pencil,
-  ShoppingBag, Camera, SlidersHorizontal, LayoutGrid, LogOut, Bell, ChevronRight
+  ShoppingBag, Camera, SlidersHorizontal, LayoutGrid, LogOut, Bell, ChevronRight,
+  Clock, MapPin
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCatalog } from '../../context/CatalogContext';
@@ -1143,116 +1144,126 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                   const st = ORDER_STATUS_META[o.orderStatus];
                   const cleanPhone = o.phone.replace(/\D/g, '');
                   return (
-                    <div key={o.id} className="rounded-xl p-3.5 bg-white border border-[#E6DCDE] space-y-2">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div key={o.id} className="rounded-xl p-4 bg-white border border-[#E6DCDE] shadow-sm flex flex-col justify-between gap-3">
+                      <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-sm font-extrabold">{o.orderNumber}</span>
-                          <span className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold ${st.badge}`}>
+                          <span className="text-sm font-extrabold tracking-tight">{o.orderNumber}</span>
+                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${st.badge}`}>
                             {st.label}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold ${
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
                               o.paymentStatus === 'paid'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                                : 'bg-amber-50 text-amber-800 border border-amber-200/70'
                             }`}
                           >
                             {o.paymentStatus === 'paid' ? 'Оплачен онлайн' : 'Наличными'}
                           </span>
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold ${
-                            o.photoReportUrl
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-[#F3ECE9] text-[#634F55]'
+                          className={`text-[11px] font-medium shrink-0 ${
+                            o.photoReportUrl ? 'text-emerald-700 font-semibold' : 'text-[#8C777E]'
                           }`}
                         >
                           {o.photoReportUrl ? 'Фотоотчёт ✓' : 'Без фото'}
                         </span>
                       </div>
-                      <div className="text-sm font-semibold text-[#1C1215]">{o.customerName}</div>
-                      <div className="text-xs text-[#6E5A60]">
-                        {o.deliveryType === 'delivery' ? `Доставка${o.address ? `, ${o.address}` : ''}` : 'Самовывоз'} ({o.deliveryDate})
-                      </div>
-                      <div className="pt-2 border-t border-[#EFE7E3] space-y-2">
-                        <div className="space-y-1.5">
-                          {o.items.map((it, idx) => {
-                            const matchedBouquet = bouquets.find(
-                              (b) => (it.id && b.id === it.id) || b.title.trim() === it.title.trim()
-                            );
-                            const thumb = matchedBouquet?.image || matchedBouquet?.images?.[0];
-                            return (
-                              <button
-                                key={`${o.id}_it_${idx}`}
-                                type="button"
-                                onClick={() => setDetailOrderModal(o)}
-                                className="w-full flex items-center gap-2.5 text-left p-1.5 -mx-1.5 rounded-lg hover:bg-[#F7F3F1] transition-colors cursor-pointer"
-                                title="Нажмите, чтобы посмотреть букет и детали заказа"
-                              >
-                                {thumb ? (
-                                  <img
-                                    src={thumb}
-                                    alt={it.title}
-                                    className="w-11 h-11 rounded-lg object-cover border border-[#E6DCDE] shrink-0"
-                                  />
-                                ) : (
-                                  <div className="w-11 h-11 rounded-lg bg-[#F3ECE9] border border-[#E6DCDE] flex items-center justify-center text-[#922E3D] shrink-0">
-                                    <ShoppingBag className="w-4 h-4" />
-                                  </div>
-                                )}
-                                <div className="min-w-0 flex-1">
-                                  <div className="text-xs font-medium text-[#1C1215] line-clamp-2 leading-snug">
-                                    {it.title}
-                                  </div>
-                                  <div className="text-[11px] text-[#7B676E] mt-0.5">
-                                    {it.quantity} шт × {it.price.toLocaleString('ru-RU')} ₽
-                                    {matchedBouquet?.category ? ` (${matchedBouquet.category})` : ''}
-                                  </div>
+
+                      <div className="space-y-2">
+                        {o.items.map((it, idx) => {
+                          const matchedBouquet = bouquets.find(
+                            (b) => (it.id && b.id === it.id) || b.title.trim() === it.title.trim()
+                          );
+                          const thumb = matchedBouquet?.image || matchedBouquet?.images?.[0];
+                          return (
+                            <button
+                              key={`${o.id}_it_${idx}`}
+                              type="button"
+                              onClick={() => setDetailOrderModal(o)}
+                              className="w-full flex gap-3 items-start text-left p-2.5 rounded-xl bg-[#FAF7F5] border border-[#EFE7E3] hover:border-[#922E3D]/35 transition-colors cursor-pointer"
+                              title="Нажмите, чтобы посмотреть букет и детали заказа"
+                            >
+                              {thumb ? (
+                                <img
+                                  src={thumb}
+                                  alt={it.title}
+                                  className="w-[72px] h-[72px] rounded-lg object-cover border border-[#E6DCDE] shrink-0"
+                                />
+                              ) : (
+                                <div className="w-[72px] h-[72px] rounded-lg bg-[#F3ECE9] border border-[#E6DCDE] flex items-center justify-center text-[#922E3D] shrink-0">
+                                  <ShoppingBag className="w-5 h-5" />
                                 </div>
-                                <ChevronRight className="w-4 h-4 text-[#A8949A] shrink-0" />
-                              </button>
-                            );
-                          })}
+                              )}
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <div className="text-xs font-semibold text-[#1C1215] line-clamp-2 leading-snug">
+                                  {it.title}
+                                </div>
+                                <div className="text-[11px] text-[#7B676E]">
+                                  {it.quantity} шт × {it.price.toLocaleString('ru-RU')} ₽
+                                  {matchedBouquet?.category ? ` (${matchedBouquet.category})` : ''}
+                                </div>
+                                <div className="text-[11px] font-semibold text-[#922E3D] inline-flex items-center gap-0.5 pt-0.5">
+                                  Открыть детали <ChevronRight className="w-3.5 h-3.5" />
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="space-y-0.5">
+                        <div className="text-sm font-semibold text-[#1C1215]">{o.customerName}</div>
+                        <div className="text-xs text-[#6E5A60] flex items-center gap-x-2.5 gap-y-0.5 flex-wrap">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3 h-3 shrink-0" />
+                            {o.deliveryType === 'delivery'
+                              ? `Доставка${o.address ? `, ${o.address}` : ''}`
+                              : 'Самовывоз'}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[#922E3D] font-medium">
+                            <Clock className="w-3 h-3 shrink-0" />
+                            {o.deliveryDate}
+                          </span>
                         </div>
-                        <div className="flex items-center justify-between text-xs pt-1">
+                      </div>
+
+                      <div className="pt-2.5 border-t border-[#EFE7E3] flex items-center justify-between gap-2">
+                        <div className="text-base font-extrabold text-[#1C1215] tabular-nums shrink-0">
+                          {o.totalAmount.toLocaleString('ru-RU')} ₽
+                        </div>
+                        <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() => setDetailOrderModal(o)}
-                            className="text-[11px] font-semibold text-[#922E3D] hover:underline cursor-pointer"
+                            onClick={() => setPhotoOrderModal(o)}
+                            className="h-8 px-2.5 rounded-lg bg-[#F5EFEA] hover:bg-[#ECE3DD] border border-[#E2D6D1] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                           >
-                            Посмотреть букет и детали
+                            <Camera className="w-3.5 h-3.5" /> Фото
                           </button>
-                          <strong className="text-sm text-[#1C1215] shrink-0">{o.totalAmount.toLocaleString('ru-RU')} ₽</strong>
+                          <a
+                            href={`tel:+${cleanPhone}`}
+                            className="h-8 w-8 rounded-lg bg-[#F5EFEA] hover:bg-[#ECE3DD] border border-[#E2D6D1] inline-flex items-center justify-center transition-colors"
+                            title="Позвонить"
+                            aria-label="Позвонить"
+                          >
+                            <Phone className="w-3.5 h-3.5" />
+                          </a>
+                          {st.next && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextStatus = st.next!;
+                                setOrders((prev) =>
+                                  prev.map((x) => (x.id === o.id ? { ...x, orderStatus: nextStatus } : x))
+                                );
+                                syncOrderUpdate(o.id, { orderStatus: nextStatus });
+                              }}
+                              className="h-8 px-3 rounded-lg bg-[#922E3D] hover:bg-[#7A2331] text-white text-xs font-semibold cursor-pointer transition-colors"
+                            >
+                              → {st.nextLabel}
+                            </button>
+                          )}
                         </div>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        <button
-                          onClick={() => setPhotoOrderModal(o)}
-                          className="flex-1 h-8 px-2.5 rounded-lg bg-[#F3ECE9] border border-[#DFD2D5] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
-                        >
-                          <Camera className="w-3.5 h-3.5" /> Фотоотчёт
-                        </button>
-                        <a
-                          href={`tel:+${cleanPhone}`}
-                          className="h-8 px-2.5 rounded-lg bg-[#F3ECE9] border border-[#DFD2D5] text-xs font-semibold inline-flex items-center justify-center gap-1"
-                          title="Позвонить"
-                        >
-                          <Phone className="w-3.5 h-3.5" /> Позвонить
-                        </a>
-                        {st.next && (
-                          <button
-                            onClick={() => {
-                              const nextStatus = st.next!;
-                              setOrders((prev) =>
-                                prev.map((x) => (x.id === o.id ? { ...x, orderStatus: nextStatus } : x))
-                              );
-                              syncOrderUpdate(o.id, { orderStatus: nextStatus });
-                            }}
-                            className="h-8 px-3 rounded-lg bg-[#922E3D] text-white text-xs font-semibold"
-                          >
-                            → {st.nextLabel}
-                          </button>
-                        )}
                       </div>
                     </div>
                   );
