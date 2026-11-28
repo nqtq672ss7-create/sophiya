@@ -29,6 +29,7 @@ interface RecipeItem {
 interface AdminOrder {
   id: string;
   orderNumber: string;
+  customerId?: string;
   createdAt: string;
   customerName: string;
   phone: string;
@@ -659,13 +660,93 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
     );
   }, [reviews, searchQuery]);
 
+  const normalizePhone11 = (phone?: string): string => {
+    const digits = String(phone || '').replace(/\D/g, '');
+    if (digits.length === 11 && digits.startsWith('8')) return '7' + digits.slice(1);
+    if (digits.length === 10) return '7' + digits;
+    return digits;
+  };
+
+  const enrichedClients = useMemo(() => {
+    const registeredPhones = new Set<string>();
+    const list: Array<{
+      id: string;
+      firstName: string;
+      lastName: string;
+      phone: string;
+      ordersCount: number;
+      totalSpent: number;
+      hasPassword?: boolean;
+      isGuest: boolean;
+      rawCustomer?: (typeof allCustomers)[number];
+    }> = [];
+
+    for (const c of allCustomers) {
+      const phoneKey = normalizePhone11(c.phone);
+      if (phoneKey) registeredPhones.add(phoneKey);
+      const matching = orders.filter(
+        (o) =>
+          (o.customerId && o.customerId === c.id) ||
+          (phoneKey.length === 11 && normalizePhone11(o.phone) === phoneKey)
+      );
+      const liveSpent = matching.reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
+      list.push({
+        id: c.id,
+        firstName: c.firstName || '',
+        lastName: c.lastName || '',
+        phone: c.phone || '',
+        ordersCount: Math.max(Number(c.ordersCount || 0), matching.length),
+        totalSpent: Math.max(Number(c.totalSpent || 0), liveSpent),
+        hasPassword: c.hasPassword,
+        isGuest: false,
+        rawCustomer: c,
+      });
+    }
+
+    const guestMap = new Map<
+      string,
+      { name: string; phone: string; ordersCount: number; totalSpent: number }
+    >();
+    for (const o of orders) {
+      const phoneKey = normalizePhone11(o.phone);
+      if (!phoneKey || registeredPhones.has(phoneKey)) continue;
+      const prev = guestMap.get(phoneKey);
+      if (prev) {
+        prev.ordersCount += 1;
+        prev.totalSpent += Number(o.totalAmount) || 0;
+      } else {
+        guestMap.set(phoneKey, {
+          name: o.customerName || 'Гость',
+          phone: o.phone || '',
+          ordersCount: 1,
+          totalSpent: Number(o.totalAmount) || 0,
+        });
+      }
+    }
+
+    for (const [phoneKey, g] of guestMap.entries()) {
+      list.push({
+        id: `guest_${phoneKey}`,
+        firstName: g.name,
+        lastName: '',
+        phone: g.phone,
+        ordersCount: g.ordersCount,
+        totalSpent: g.totalSpent,
+        hasPassword: false,
+        isGuest: true,
+      });
+    }
+
+    return list.sort((a, b) => b.totalSpent - a.totalSpent || b.ordersCount - a.ordersCount);
+  }, [allCustomers, orders]);
+
   const filteredClients = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return allCustomers.filter((c) => {
+    return enrichedClients.filter((c) => {
       const fullName = `${c.firstName || ''} ${c.lastName || ''}`.trim().toLowerCase();
-      return !q || fullName.includes(q) || c.phone.includes(q);
+      return !q || fullName.includes(q) || c.phone.toLowerCase().includes(q);
     });
-  }, [allCustomers, searchQuery]);
+  }, [enrichedClients, searchQuery]);
 
   const newCallbacksCount = callbacks.filter((c) => c.status === 'new').length;
   const newOrdersCount = orders.filter((o) => o.orderStatus === 'new').length + newCallbacksCount;
@@ -1361,27 +1442,39 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                       <div key={c.id} className="rounded-xl p-3.5 bg-white border border-[#E6DCDE] space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="text-sm font-bold">{fullName}</div>
-                            <div className="text-xs text-[#A8949A]">{c.phone}</div>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-sm font-bold">{fullName}</span>
+                              <span
+                                className={`px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
+                                  c.isGuest
+                                    ? 'bg-[#F3ECE9] text-[#6E5A60]'
+                                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                                }`}
+                              >
+                                {c.isGuest ? 'Гость' : 'Кабинет'}
+                              </span>
+                            </div>
+                            <div className="text-xs text-[#7B676E] mt-0.5">{c.phone}</div>
                             <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-[#922E3D]/15 text-[#922E3D]">
                               <Award className="w-3 h-3" /> {tier.name}, скидка {tier.discountPercent}%
                             </span>
                           </div>
                           <a
                             href={`tel:+${cleanPhone}`}
-                            className="w-9 h-9 rounded-xl bg-[#F3ECE9] border border-[#DFD2D5] flex items-center justify-center"
+                            className="w-9 h-9 rounded-xl bg-[#F3ECE9] border border-[#DFD2D5] flex items-center justify-center shrink-0"
                           >
                             <Phone className="w-4 h-4" />
                           </a>
                         </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-[#352329] text-xs">
+                        <div className="flex items-center justify-between pt-2 border-t border-[#EFE7E3] text-xs">
                           <span>
-                            Покупок: <strong>{c.ordersCount || 0}</strong> ·{' '}
+                            Покупок: <strong>{c.ordersCount || 0}</strong> на{' '}
                             <strong>{(c.totalSpent || 0).toLocaleString('ru-RU')} ₽</strong>
                           </span>
                           <button
+                            type="button"
                             onClick={() => setClientHistoryModal(c.id)}
-                            className="h-7 px-2.5 rounded-lg bg-[#F3ECE9] border border-[#DFD2D5] text-[11px] font-semibold"
+                            className="h-7 px-2.5 rounded-lg bg-[#F3ECE9] border border-[#DFD2D5] text-[11px] font-semibold cursor-pointer"
                           >
                             История →
                           </button>
@@ -2181,23 +2274,32 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
             }}
           >
             {(() => {
-              const client = allCustomers.find((c) => c.id === clientHistoryModal);
+              const client = enrichedClients.find((c) => c.id === clientHistoryModal);
               if (!client) return null;
               const { tier } = calculateLoyaltyTier(client.totalSpent || 0);
               const fullName = `${client.firstName || ''} ${client.lastName || ''}`.trim() || 'Клиент';
+              const clientPhoneKey = normalizePhone11(client.phone);
               const clientOrders = orders.filter(
-                (o) => o.phone.replace(/\D/g, '') === (client.phone || '').replace(/\D/g, '')
+                (o) =>
+                  (!client.isGuest && o.customerId && o.customerId === client.id) ||
+                  (clientPhoneKey.length === 11 && normalizePhone11(o.phone) === clientPhoneKey)
               );
               return (
                 <div className="w-full lg:max-w-md bg-white border-t lg:border border-[#DFD2D5] rounded-t-xl lg:rounded-xl p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-base font-bold">{fullName}</h3>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-base font-bold">{fullName}</h3>
+                        <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#F3ECE9] text-[#6E5A60]">
+                          {client.isGuest ? 'Гость' : 'Кабинет'}
+                        </span>
+                      </div>
                       <div className="text-xs text-[#922E3D] font-medium">
                         {tier.name}, скидка {tier.discountPercent}%
                       </div>
                     </div>
                     <button
+                      type="button"
                       onClick={() => {
                         setClientHistoryModal(null);
                         setDraftClientPass('');
@@ -2211,7 +2313,8 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     {(client.totalSpent || 0).toLocaleString('ru-RU')} ₽
                   </div>
 
-                  {/* Admin password reset for client */}
+                  {/* Admin password reset for registered client */}
+                  {!client.isGuest && client.rawCustomer ? (
                   <div className="p-3 rounded-xl bg-[#F7F3F1] border border-[#E6DCDE] space-y-2">
                     <div className="text-xs font-semibold text-[#1C1215]">
                       {client.hasPassword ? 'Сменить пароль кабинета' : 'Задать пароль кабинета'}
@@ -2239,7 +2342,7 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                                 Authorization: `Bearer ${token}`,
                               },
                               body: JSON.stringify({
-                                ...client,
+                                ...client.rawCustomer,
                                 newPassword: draftClientPass,
                               }),
                             });
@@ -2263,24 +2366,37 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                       </button>
                     </div>
                   </div>
+                  ) : (
+                    <div className="p-2.5 rounded-xl bg-[#FAF7F5] border border-[#E6DCDE] text-[11px] text-[#6E5A60]">
+                      Покупатель оформил заказ без регистрации личного кабинета.
+                    </div>
+                  )}
 
                   <div className="space-y-2 max-h-60 overflow-y-auto">
                     {clientOrders.length === 0 ? (
                       <div className="text-xs text-[#7B676E] py-4 text-center">
-                        Детализированных заказов в локальном журнале пока нет
+                        Оплаченных заказов пока нет
                       </div>
                     ) : (
                       clientOrders.map((co) => (
-                        <div
+                        <button
                           key={co.id}
-                          className="p-2.5 rounded-xl bg-[#F7F3F1] border border-[#E6DCDE] flex justify-between text-xs"
+                          type="button"
+                          onClick={() => {
+                            setClientHistoryModal(null);
+                            setDetailOrderModal(co);
+                          }}
+                          className="w-full text-left p-2.5 rounded-xl bg-[#F7F3F1] hover:bg-[#EFE7E3] border border-[#E6DCDE] flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer"
                         >
-                          <div>
-                            <div className="font-semibold">{co.orderNumber}</div>
-                            <div className="text-[#7B676E]">{co.createdAt}</div>
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[#1C1215]">{co.orderNumber}</div>
+                            <div className="text-[11px] text-[#6E5A60] truncate">
+                              {co.items.map((it) => it.title).join(', ')}
+                            </div>
+                            <div className="text-[11px] text-[#7B676E]">{co.createdAt}</div>
                           </div>
-                          <strong>{co.totalAmount.toLocaleString('ru-RU')} ₽</strong>
-                        </div>
+                          <strong className="shrink-0 text-[#922E3D]">{co.totalAmount.toLocaleString('ru-RU')} ₽</strong>
+                        </button>
                       ))
                     )}
                   </div>
