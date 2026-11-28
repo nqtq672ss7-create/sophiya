@@ -34,12 +34,15 @@ interface AdminOrder {
   deliveryType: 'delivery'|'pickup';
   address?: string;
   deliveryDate: string;
-  items: Array<{ title: string; quantity: number; price: number }>;
+  items: Array<{ id?: string; title: string; quantity: number; price: number }>;
   totalAmount: number;
   paymentMethod: 'yookassa'|'cash'|'sbp'|'card'|'sberpay';
   paymentStatus: 'paid'|'pending'|'canceled';
   orderStatus: 'new'|'assembling'|'in_transit'|'delivered';
   postcardText?: string;
+  comment?: string;
+  recipientName?: string;
+  recipientPhone?: string;
   photoReportUrl?: string;
 }
 
@@ -362,6 +365,7 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
   const [formComposition, setFormComposition] = useState('');
 
   const [photoOrderModal, setPhotoOrderModal] = useState<AdminOrder|null>(null);
+  const [detailOrderModal, setDetailOrderModal] = useState<AdminOrder|null>(null);
   const [replyModalReviewId, setReplyModalReviewId] = useState<string|null>(null);
   const [draftReply, setDraftReply] = useState('');
   const [draftReviewDate, setDraftReviewDate] = useState('');
@@ -1170,11 +1174,56 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                       <div className="text-xs text-[#6E5A60]">
                         {o.deliveryType === 'delivery' ? `Доставка${o.address ? `, ${o.address}` : ''}` : 'Самовывоз'} ({o.deliveryDate})
                       </div>
-                      <div className="flex items-center justify-between text-xs pt-2 border-t border-[#EFE7E3] gap-3">
-                        <span className="text-[#5C454C]">
-                          {o.items.map((it) => `${it.title} × ${it.quantity}`).join(', ')}
-                        </span>
-                        <strong className="text-sm text-[#1C1215] shrink-0">{o.totalAmount.toLocaleString('ru-RU')} ₽</strong>
+                      <div className="pt-2 border-t border-[#EFE7E3] space-y-2">
+                        <div className="space-y-1.5">
+                          {o.items.map((it, idx) => {
+                            const matchedBouquet = bouquets.find(
+                              (b) => (it.id && b.id === it.id) || b.title.trim() === it.title.trim()
+                            );
+                            const thumb = matchedBouquet?.image || matchedBouquet?.images?.[0];
+                            return (
+                              <button
+                                key={`${o.id}_it_${idx}`}
+                                type="button"
+                                onClick={() => setDetailOrderModal(o)}
+                                className="w-full flex items-center gap-2.5 text-left p-1.5 -mx-1.5 rounded-lg hover:bg-[#F7F3F1] transition-colors cursor-pointer"
+                                title="Нажмите, чтобы посмотреть букет и детали заказа"
+                              >
+                                {thumb ? (
+                                  <img
+                                    src={thumb}
+                                    alt={it.title}
+                                    className="w-11 h-11 rounded-lg object-cover border border-[#E6DCDE] shrink-0"
+                                  />
+                                ) : (
+                                  <div className="w-11 h-11 rounded-lg bg-[#F3ECE9] border border-[#E6DCDE] flex items-center justify-center text-[#922E3D] shrink-0">
+                                    <ShoppingBag className="w-4 h-4" />
+                                  </div>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-xs font-medium text-[#1C1215] line-clamp-2 leading-snug">
+                                    {it.title}
+                                  </div>
+                                  <div className="text-[11px] text-[#7B676E] mt-0.5">
+                                    {it.quantity} шт × {it.price.toLocaleString('ru-RU')} ₽
+                                    {matchedBouquet?.category ? ` (${matchedBouquet.category})` : ''}
+                                  </div>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-[#A8949A] shrink-0" />
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="flex items-center justify-between text-xs pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setDetailOrderModal(o)}
+                            className="text-[11px] font-semibold text-[#922E3D] hover:underline cursor-pointer"
+                          >
+                            Посмотреть букет и детали
+                          </button>
+                          <strong className="text-sm text-[#1C1215] shrink-0">{o.totalAmount.toLocaleString('ru-RU')} ₽</strong>
+                        </div>
                       </div>
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         <button
@@ -1826,6 +1875,116 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
               >
                 Сбросить фильтры
               </button>
+            </div>
+          </div>
+        )}
+
+        {/* Order Bouquet & Details Sheet */}
+        {detailOrderModal && (
+          <div
+            className="fixed inset-0 z-50 bg-black/70 flex items-end lg:items-center justify-center lg:p-4"
+            onClick={(e) => e.target === e.currentTarget && setDetailOrderModal(null)}
+          >
+            <div className="w-full lg:max-w-lg max-h-[90vh] overflow-y-auto bg-white border-t lg:border border-[#DFD2D5] rounded-t-xl lg:rounded-xl p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-bold text-[#1C1215]">
+                    Заказ {detailOrderModal.orderNumber}
+                  </h3>
+                  <div className="text-xs text-[#6E5A60]">{detailOrderModal.createdAt}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetailOrderModal(null)}
+                  className="w-8 h-8 rounded-lg bg-[#F3ECE9] flex items-center justify-center text-[#634F55]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#6E5A60]">
+                  Состав заказа
+                </div>
+                {detailOrderModal.items.map((it, idx) => {
+                  const matchedBouquet = bouquets.find(
+                    (b) => (it.id && b.id === it.id) || b.title.trim() === it.title.trim()
+                  );
+                  const photo = matchedBouquet?.image || matchedBouquet?.images?.[0];
+                  return (
+                    <div
+                      key={`detail_${detailOrderModal.id}_${idx}`}
+                      className="rounded-xl border border-[#E6DCDE] bg-[#FAF7F5] p-3 space-y-2.5"
+                    >
+                      <div className="flex gap-3">
+                        {photo ? (
+                          <img
+                            src={photo}
+                            alt={it.title}
+                            className="w-20 h-20 rounded-xl object-cover border border-[#E6DCDE] shrink-0"
+                          />
+                        ) : (
+                          <div className="w-20 h-20 rounded-xl bg-[#F3ECE9] border border-[#E6DCDE] flex items-center justify-center text-[#922E3D] shrink-0">
+                            <ShoppingBag className="w-6 h-6" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1 space-y-1">
+                          {matchedBouquet?.category && (
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-[#922E3D]/10 text-[#922E3D] text-[10px] font-semibold">
+                              {matchedBouquet.category}
+                            </span>
+                          )}
+                          <div className="text-sm font-bold text-[#1C1215] leading-snug">
+                            {it.title}
+                          </div>
+                          <div className="text-xs text-[#5C454C] font-semibold">
+                            {it.quantity} шт × {it.price.toLocaleString('ru-RU')} ₽ ={' '}
+                            {(it.quantity * it.price).toLocaleString('ru-RU')} ₽
+                          </div>
+                        </div>
+                      </div>
+                      {matchedBouquet?.description && (
+                        <p className="text-xs text-[#5C454C] leading-relaxed border-t border-[#E6DCDE] pt-2">
+                          {matchedBouquet.description}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-xl border border-[#E6DCDE] bg-white p-3.5 space-y-1.5 text-xs text-[#4A383E]">
+                <div>
+                  <strong>Покупатель:</strong> {detailOrderModal.customerName} ({detailOrderModal.phone})
+                </div>
+                {detailOrderModal.recipientName && (
+                  <div>
+                    <strong>Получатель:</strong> {detailOrderModal.recipientName}
+                    {detailOrderModal.recipientPhone ? ` (${detailOrderModal.recipientPhone})` : ''}
+                  </div>
+                )}
+                <div>
+                  <strong>Способ получения:</strong>{' '}
+                  {detailOrderModal.deliveryType === 'delivery'
+                    ? `Доставка${detailOrderModal.address ? `, ${detailOrderModal.address}` : ''}`
+                    : 'Самовывоз'}{' '}
+                  ({detailOrderModal.deliveryDate})
+                </div>
+                {detailOrderModal.postcardText && (
+                  <div>
+                    <strong>Открытка:</strong> {detailOrderModal.postcardText}
+                  </div>
+                )}
+                {detailOrderModal.comment && (
+                  <div>
+                    <strong>Комментарий:</strong> {detailOrderModal.comment}
+                  </div>
+                )}
+                <div className="pt-1 border-t border-[#EFE7E3] flex items-center justify-between text-sm font-bold text-[#1C1215]">
+                  <span>Итого ({detailOrderModal.paymentStatus === 'paid' ? 'Оплачен онлайн' : 'Наличными'})</span>
+                  <span className="text-[#922E3D]">{detailOrderModal.totalAmount.toLocaleString('ru-RU')} ₽</span>
+                </div>
+              </div>
             </div>
           </div>
         )}

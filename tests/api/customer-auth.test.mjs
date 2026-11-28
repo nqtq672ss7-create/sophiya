@@ -119,8 +119,8 @@ test('POST login validates password, rate-limits brute force, and enriches live 
   );
   const custId = regRes.body.customer.id;
 
-  // Seed paid order + canceled/pending attempts belonging to this customer (12 000 RUB -> Серебряный 5%)
-  kv.store.set('sophiya_order_ids', ['ord_lk_1', 'ord_lk_canceled', 'ord_lk_pending']);
+  // Seed paid order + canceled/pending/test attempts belonging to this customer (12 000 RUB -> Серебряный 5%)
+  kv.store.set('sophiya_order_ids', ['ord_lk_1', 'ord_lk_canceled', 'ord_lk_pending', 'ord_lk_test']);
   kv.seedJson('sophiya_order_item:ord_lk_1', {
     id: 'ord_lk_1',
     orderNumber: 'SF-555111',
@@ -159,6 +159,20 @@ test('POST login validates password, rate-limits brute force, and enriches live 
     paymentMethod: 'yookassa',
     paymentStatus: 'pending',
     orderStatus: 'new',
+  });
+  kv.seedJson('sophiya_order_item:ord_lk_test', {
+    id: 'ord_lk_test',
+    orderNumber: 'SF-555114',
+    customerId: custId,
+    createdAt: '26.11, 13:57',
+    customerName: 'Ольга Сидорова',
+    phone: '+7 (917) 333-44-55',
+    items: [{ title: 'Пионы Blanche', quantity: 1, price: 12000 }],
+    totalAmount: 12000,
+    paymentMethod: 'yookassa',
+    paymentStatus: 'paid',
+    orderStatus: 'new',
+    isTest: true,
   });
 
   // Wrong password 5 times -> 6th attempt gets 429
