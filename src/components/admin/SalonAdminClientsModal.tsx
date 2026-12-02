@@ -750,9 +750,43 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
   const newOrdersCount = orders.filter((o) => o.orderStatus === 'new').length + newCallbacksCount;
   const pendingReviewsCount = reviews.filter((r) => !r.isPublished).length;
 
-  const todayRevenue = useMemo(
+  const isOrderFromToday = (o: AdminOrder): boolean => {
+    const now = new Date();
+    const idMatch = (o.id || '').match(/^ord_(\d{13})_/);
+    if (idMatch) {
+      const d = new Date(Number(idMatch[1]));
+      if (!Number.isNaN(d.getTime())) {
+        return (
+          d.getFullYear() === now.getFullYear() &&
+          d.getMonth() === now.getMonth() &&
+          d.getDate() === now.getDate()
+        );
+      }
+    }
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    return String(o.createdAt || '').trim().startsWith(`${dd}.${mm}`);
+  };
+
+  const formatOrdersWord = (n: number): string => {
+    const mod100 = Math.abs(n) % 100;
+    const mod10 = mod100 % 10;
+    if (mod100 >= 11 && mod100 <= 19) return 'заказов';
+    if (mod10 === 1) return 'заказ';
+    if (mod10 >= 2 && mod10 <= 4) return 'заказа';
+    return 'заказов';
+  };
+
+  const totalRevenue = useMemo(
     () => orders.reduce((acc, o) => acc + (o.totalAmount || 0), 0),
     [orders]
+  );
+
+  const todayOrders = useMemo(() => orders.filter(isOrderFromToday), [orders]);
+
+  const todayRevenue = useMemo(
+    () => todayOrders.reduce((acc, o) => acc + (o.totalAmount || 0), 0),
+    [todayOrders]
   );
 
   if (!isOpen) return null;
@@ -1492,13 +1526,19 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     <div className="rounded-xl p-3.5 bg-white border border-[#E6DCDE]">
                       <div className="text-[11px] text-[#B4A0A7]">Заказы сегодня</div>
                       <div className="text-xl font-extrabold mt-1">{todayRevenue.toLocaleString('ru-RU')} ₽</div>
-                      <div className="text-[11px] text-emerald-700 mt-0.5">{orders.length} заказов</div>
+                      <div className="text-[11px] text-emerald-700 mt-0.5">
+                        {todayOrders.length} {formatOrdersWord(todayOrders.length)}
+                      </div>
+                      <div className="text-[11px] text-[#7B676E] mt-1">
+                        Всего: {totalRevenue.toLocaleString('ru-RU')} ₽ ({orders.length} {formatOrdersWord(orders.length)})
+                      </div>
                     </div>
                     <div className="rounded-xl p-3.5 bg-white border border-[#E6DCDE]">
                       <div className="text-[11px] text-[#B4A0A7]">Средний чек</div>
                       <div className="text-xl font-extrabold mt-1">
-                        {orders.length ? Math.round(todayRevenue / orders.length).toLocaleString('ru-RU') : 0} ₽
+                        {orders.length ? Math.round(totalRevenue / orders.length).toLocaleString('ru-RU') : 0} ₽
                       </div>
+                      <div className="text-[11px] text-[#7B676E] mt-0.5">За всё время</div>
                     </div>
                     <div className="rounded-xl p-3.5 bg-white border border-[#E6DCDE] col-span-2 sm:col-span-1">
                       <div className="text-[11px] text-[#B4A0A7]">В каталоге</div>
