@@ -40,6 +40,8 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST || '194.67.110.156' }}
           YOOKASSA_SHOP_ID: ${{ secrets.YOOKASSA_SHOP_ID }}
           YOOKASSA_SECRET_KEY: ${{ secrets.YOOKASSA_SECRET_KEY }}
+          MAX_BOT_TOKEN: ${{ secrets.MAX_BOT_TOKEN }}
+          MAX_CHAT_ID: ${{ secrets.MAX_CHAT_ID }}
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_rsa
@@ -55,7 +57,9 @@ jobs:
               NODE_ENV: "production",
               YOOKASSA_SHOP_ID: process.env.YOOKASSA_SHOP_ID || "",
               YOOKASSA_SECRET_KEY: process.env.YOOKASSA_SECRET_KEY || "",
-              YOOKASSA_SEND_RECEIPT: "true"
+              YOOKASSA_SEND_RECEIPT: "true",
+              MAX_BOT_TOKEN: process.env.MAX_BOT_TOKEN || "",
+              MAX_CHAT_ID: process.env.MAX_CHAT_ID || ""
             }));
           ' | ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=accept-new "root@$TARGET_HOST" 'node -e '\''
             const fs = require("fs");
@@ -73,6 +77,10 @@ jobs:
               setVar("YOOKASSA_SHOP_ID", updates.YOOKASSA_SHOP_ID);
               setVar("YOOKASSA_SECRET_KEY", updates.YOOKASSA_SECRET_KEY);
               setVar("YOOKASSA_SEND_RECEIPT", updates.YOOKASSA_SEND_RECEIPT);
+            }
+            if (updates.MAX_BOT_TOKEN && updates.MAX_CHAT_ID) {
+              setVar("MAX_BOT_TOKEN", updates.MAX_BOT_TOKEN);
+              setVar("MAX_CHAT_ID", updates.MAX_CHAT_ID);
             }
             fs.writeFileSync(p, content.trimStart(), { mode: 0o600 });
             fs.chmodSync(p, 0o600);
