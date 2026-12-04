@@ -349,6 +349,7 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
   }, [promoBannerText]);
 
   // Active Sheets / Modals
+  const [catalogViewMode, setCatalogViewMode] = useState<'grid'|'list'>('grid');
   const [editingBouquet, setEditingBouquet] = useState<Bouquet|null>(null);
   const [isAddBouquetOpen, setIsAddBouquetOpen] = useState(false);
   const [isSavingBouquet, setIsSavingBouquet] = useState(false);
@@ -836,8 +837,8 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
     );
   }
 
-  const navItems: Array<{ id: AdminTab; label: string; badge?: number; icon: React.ReactNode }> = [
-    { id: 'catalog', label: 'Каталог', icon: <Package className="w-4 h-4" /> },
+  const navItems: Array<{ id: AdminTab; label: string; badge?: number; count?: number; icon: React.ReactNode }> = [
+    { id: 'catalog', label: 'Каталог', count: bouquets.length, icon: <Package className="w-4 h-4" /> },
     { id: 'orders', label: 'Заказы', badge: newOrdersCount, icon: <ShoppingBag className="w-4 h-4" /> },
     { id: 'reviews', label: 'Отзывы', badge: pendingReviewsCount, icon: <Star className="w-4 h-4" /> },
     { id: 'clients', label: 'Клиенты', icon: <Users className="w-4 h-4" /> },
@@ -845,11 +846,11 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
   ];
 
   // ===========================================================================
-  // MAIN RESPONSIVE SHELL (Mobile Bottom Tab Bar + Desktop Sidebar)
+  // MAIN RESPONSIVE SHELL (Fullscreen Desktop Sidebar + Mobile Bottom Tab Bar)
   // ===========================================================================
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center lg:p-5">
-      <div className="w-full h-full lg:max-w-6xl lg:h-[90vh] bg-[#FAF7F5] text-[#1C1215] lg:rounded-xl lg:border lg:border-[#E6DCDE] flex flex-col lg:flex-row overflow-hidden relative shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-[#FAF7F5] flex">
+      <div className="w-full h-full bg-[#FAF7F5] text-[#1C1215] flex flex-col lg:flex-row overflow-hidden relative">
         {/* Toast */}
         {toast && (
           <div
@@ -864,31 +865,33 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
         )}
 
         {/* DESKTOP SIDEBAR */}
-        <aside className="hidden lg:flex w-64 shrink-0 bg-white border-r border-[#E8DFE1] flex-col p-4 justify-between">
+        <aside className="hidden lg:flex w-60 shrink-0 bg-white border-r border-[#E6DCDE] flex-col p-4 justify-between">
           <div>
-            <div className="flex items-center gap-3 px-2 pb-5 border-b border-[#E8DFE1]">
-              <div className="w-9 h-9 rounded-xl bg-[#922E3D] flex items-center justify-center font-extrabold text-white">
-                S
-              </div>
-              <div>
-                <div className="text-sm font-bold">Sophiya Admin</div>
-                <div className="text-[11px] text-[#A8949A]">Роль: {role}</div>
+            <div className="px-1.5 pb-4 border-b border-[#EFE7E3]">
+              <img
+                src="/logo.png"
+                alt="Салон цветов София"
+                className="h-11 w-auto object-contain"
+              />
+              <div className="text-[11px] text-[#7B676E] mt-1.5">
+                Панель администратора ({role})
               </div>
             </div>
 
-            <nav className="mt-4 space-y-1.5">
+            <nav className="mt-4 space-y-1">
               {navItems.map((item) => (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => {
                     setActiveTab(item.id);
                     setBulkMode(false);
                     setSelectedIds([]);
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
                     activeTab === item.id
                       ? 'bg-[#922E3D] text-white'
-                      : 'text-[#6E5A60] hover:bg-[#F3ECE9] hover:text-[#1C1215]'
+                      : 'text-[#4A383E] hover:bg-[#FAF7F5] hover:text-[#1C1215]'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -896,29 +899,50 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     {item.label}
                   </span>
                   {item.badge ? (
-                    <span className="px-2 py-0.5 rounded-lg text-[11px] bg-black/30 text-white">
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                        activeTab === item.id
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#922E3D]/15 text-[#922E3D]'
+                      }`}
+                    >
                       {item.badge}
                     </span>
+                  ) : item.count !== undefined ? (
+                    <span className="text-xs opacity-75 tabular-nums">{item.count}</span>
                   ) : null}
                 </button>
               ))}
             </nav>
           </div>
 
-          <div className="space-y-2 pt-4 border-t border-[#E8DFE1]">
+          <div className="space-y-2.5 pt-4 border-t border-[#EFE7E3]">
+            {role === 'Админ' && (
+              <div className="p-3 rounded-xl bg-[#FAF7F5] border border-[#EFE7E3] space-y-0.5">
+                <div className="text-[11px] text-[#7B676E]">Заказов сегодня</div>
+                <div className="text-base font-extrabold text-[#1C1215] tabular-nums">
+                  {todayRevenue.toLocaleString('ru-RU')} ₽
+                </div>
+                <div className="text-[11px] text-[#7B676E]">
+                  Всего: {totalRevenue.toLocaleString('ru-RU')} ₽ ({orders.length} {formatOrdersWord(orders.length)})
+                </div>
+              </div>
+            )}
             <button
+              type="button"
               onClick={handleLock}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E6DCDE] text-[#922E3D] hover:bg-[#EAE0DE]"
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E6DCDE] text-[#922E3D] hover:bg-[#FAF7F5] cursor-pointer transition-colors"
             >
               <LogOut className="w-4 h-4" />
               Выйти из админки
             </button>
             <button
+              type="button"
               onClick={onClose}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E6DCDE] text-[#634F55] hover:text-[#1C1215]"
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E6DCDE] text-[#634F55] hover:text-[#1C1215] hover:bg-[#FAF7F5] cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
-              Закрыть окно
+              Вернуться на сайт
             </button>
           </div>
         </aside>
@@ -926,21 +950,46 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
         {/* MAIN AREA */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {/* TOP BAR */}
-          <header className="px-4 py-3 border-b border-[#E8DFE1] flex items-center justify-between gap-2 shrink-0 bg-[#FAF7F5]">
+          <header className="px-4 lg:px-6 py-3 border-b border-[#E6DCDE] flex items-center justify-between gap-2 shrink-0 bg-white">
             <div className="flex items-center gap-2.5 lg:hidden">
-              <div className="w-8 h-8 rounded-xl bg-[#922E3D] flex items-center justify-center font-extrabold text-sm text-white">
-                S
-              </div>
-              <div>
-                <div className="text-sm font-bold leading-tight">Sophiya</div>
-                <div className="text-[11px] text-[#A8949A]">Роль: {role}</div>
-              </div>
+              <img
+                src="/logo.png"
+                alt="София"
+                className="h-8 w-auto object-contain"
+              />
+              <span className="text-[11px] text-[#7B676E]">({role})</span>
             </div>
 
-            <div className="hidden lg:block">
-              <h2 className="text-base font-bold">
+            <div className="hidden lg:flex items-center gap-3">
+              <h2 className="text-lg font-extrabold text-[#1C1215]">
                 {navItems.find((n) => n.id === activeTab)?.label}
               </h2>
+              {activeTab === 'catalog' && (
+                <div className="inline-flex rounded-lg bg-[#FAF7F5] border border-[#E6DCDE] p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setCatalogViewMode('grid')}
+                    className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                      catalogViewMode === 'grid'
+                        ? 'bg-[#922E3D] text-white font-semibold'
+                        : 'text-[#6E5A60] hover:text-[#1C1215]'
+                    }`}
+                  >
+                    Плитка
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCatalogViewMode('list')}
+                    className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                      catalogViewMode === 'list'
+                        ? 'bg-[#922E3D] text-white font-semibold'
+                        : 'text-[#6E5A60] hover:text-[#1C1215]'
+                    }`}
+                  >
+                    Список
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -996,7 +1045,7 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
 
           {/* SEARCH & CHIPS */}
           {activeTab !== 'more' && (
-            <div className="px-4 pt-3 pb-2 space-y-2.5 shrink-0 bg-[#FAF7F5]">
+            <div className="px-4 lg:px-6 pt-3.5 pb-2 space-y-2.5 shrink-0 bg-[#FAF7F5]">
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-[#8C787F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -1049,138 +1098,232 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
           )}
 
           {/* SCROLLABLE BODY */}
-          <div className="flex-1 overflow-y-auto px-4 pb-24 lg:pb-6 pt-2">
+          <div className="flex-1 overflow-y-auto px-4 lg:px-6 pb-24 lg:pb-6 pt-2">
             {/* CATALOG TAB */}
             {activeTab === 'catalog' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                {filteredBouquets.map((b) => {
-                  const cnt = getStockCount(b);
-                  const isSel = selectedIds.includes(b.id);
-                  return (
-                    <div
-                      key={b.id}
-                      className={`rounded-xl p-3 border transition-colors flex flex-col justify-between ${
-                        isSel
-                          ? 'bg-[#FDF4F5] border-[#922E3D]'
-                          : 'bg-white border-[#E6DCDE]'
-                      } ${!b.inStock ? 'opacity-75' : ''}`}
-                    >
-                      <div
-                        className="flex items-center gap-3 cursor-pointer"
-                        onClick={() => {
-                          if (bulkMode) {
-                            setSelectedIds((prev) =>
-                              prev.includes(b.id) ? prev.filter((x) => x !== b.id) : [...prev, b.id]
-                            );
-                          } else {
-                            openEditForm(b);
-                          }
-                        }}
-                      >
-                        {bulkMode && (
-                          <div
-                            className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${
-                              isSel ? 'bg-[#922E3D] border-[#922E3D] text-white' : 'border-[#CFC0C4]'
-                            }`}
-                          >
-                            {isSel && <Check className="w-3.5 h-3.5" />}
-                          </div>
-                        )}
-                        <img
-                          src={b.image || '/bouquet-1.jpg'}
-                          alt={b.title}
-                          className="w-14 h-14 rounded-xl object-cover shrink-0 bg-white"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-bold truncate">{b.title}</div>
-                          <div className="text-[11px] text-[#A8949A] truncate">
-                            {b.category}, {b.color}
-                          </div>
-                          <div className="flex items-center gap-2 mt-1 flex-wrap">
-                            <span className="text-sm font-extrabold text-[#F5B8C2]">
-                              {b.price.toLocaleString('ru-RU')} ₽
-                            </span>
-                            <span
-                              className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold ${
-                                !b.inStock || cnt === 0
-                                  ? 'bg-rose-500/20 text-rose-700'
-                                  : cnt <= 2
-                                  ? 'bg-amber-100 text-amber-700'
-                                  : 'bg-emerald-100 text-emerald-700'
-                              }`}
-                            >
-                              {!b.inStock || cnt === 0 ? 'Нет в наличии' : `В наличии, ${cnt} шт.`}
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleStock(b.id);
-                          }}
-                          className={`w-11 h-6 rounded-lg p-0.5 transition-colors shrink-0 ${
-                            b.inStock ? 'bg-[#922E3D]' : 'bg-[#453238]'
-                          }`}
-                          aria-label="Переключить наличие"
+              catalogViewMode === 'list' ? (
+                <div className="rounded-xl bg-white border border-[#E6DCDE] overflow-hidden shadow-sm">
+                  <div className="hidden md:grid grid-cols-12 px-4 py-2.5 bg-[#F6EFEA] border-b border-[#E6DCDE] text-[11px] font-bold uppercase tracking-wider text-[#6E5A60]">
+                    <div className="col-span-5">Букет</div>
+                    <div className="col-span-2">Категория</div>
+                    <div className="col-span-1">Цена</div>
+                    <div className="col-span-2">Остаток</div>
+                    <div className="col-span-1">Витрина</div>
+                    <div className="col-span-1 text-right">Действие</div>
+                  </div>
+                  <div className="divide-y divide-[#EFE7E3]">
+                    {filteredBouquets.map((b) => {
+                      const cnt = getStockCount(b);
+                      const isSel = selectedIds.includes(b.id);
+                      return (
+                        <div
+                          key={b.id}
+                          className={`grid grid-cols-1 md:grid-cols-12 items-center gap-2.5 md:gap-2 px-4 py-3 text-sm transition-colors ${
+                            isSel ? 'bg-[#FDF4F5]' : 'hover:bg-[#FAF7F5]'
+                          } ${!b.inStock ? 'opacity-75' : ''}`}
                         >
                           <div
-                            className={`w-5 h-5 rounded-lg bg-white transition-transform ${
-                              b.inStock ? 'translate-x-5' : 'translate-x-0'
-                            }`}
-                          />
-                        </button>
-                      </div>
-
-                      {!bulkMode && (
-                        <div className="flex flex-wrap items-center justify-between mt-2.5 pt-2.5 border-t border-[#352329] gap-2">
-                          <div className="inline-flex items-center gap-1 bg-[#FAF7F5] border border-[#DFD2D5] rounded-lg px-1 py-0.5 shrink-0">
+                            className="md:col-span-5 flex items-center gap-3 min-w-0 cursor-pointer"
+                            onClick={() => {
+                              if (bulkMode) {
+                                setSelectedIds((prev) =>
+                                  prev.includes(b.id) ? prev.filter((x) => x !== b.id) : [...prev, b.id]
+                                );
+                              } else {
+                                openEditForm(b);
+                              }
+                            }}
+                          >
+                            {bulkMode && (
+                              <div
+                                className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${
+                                  isSel ? 'bg-[#922E3D] border-[#922E3D] text-white' : 'border-[#CFC0C4]'
+                                }`}
+                              >
+                                {isSel && <Check className="w-3.5 h-3.5" />}
+                              </div>
+                            )}
+                            <img
+                              src={b.image || '/bouquet-1.jpg'}
+                              alt={b.title}
+                              className="w-12 h-12 rounded-lg object-cover border border-[#E6DCDE] shrink-0 bg-white"
+                            />
+                            <div className="min-w-0">
+                              <div className="font-semibold text-[#1C1215] leading-snug">{b.title}</div>
+                              <div className="text-[11px] text-[#7B676E] md:hidden mt-0.5">
+                                {b.category}, {b.color}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="hidden md:block md:col-span-2 text-xs text-[#6E5A60]">
+                            {b.category}, {b.color}
+                          </div>
+                          <div className="md:col-span-1 font-extrabold text-[#1C1215] tabular-nums">
+                            {b.price.toLocaleString('ru-RU')} ₽
+                          </div>
+                          <div className="md:col-span-2">
+                            <div className="inline-flex items-center gap-1.5 text-xs">
+                              <button
+                                type="button"
+                                onClick={() => updateStockCount(b, cnt - 1)}
+                                className="w-7 h-7 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] flex items-center justify-center font-bold cursor-pointer"
+                              >
+                                -
+                              </button>
+                              <span className="font-semibold w-11 text-center tabular-nums">{cnt} шт.</span>
+                              <button
+                                type="button"
+                                onClick={() => updateStockCount(b, cnt + 1)}
+                                className="w-7 h-7 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] flex items-center justify-center font-bold cursor-pointer"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                          <div className="md:col-span-1">
                             <button
-                              onClick={() => updateStockCount(b, cnt - 1)}
-                              className="w-6 h-6 rounded bg-[#EDE5E3] text-[#1C1215] text-xs font-bold flex items-center justify-center"
+                              type="button"
+                              onClick={() => toggleStock(b.id)}
+                              className={`w-10 h-5 rounded-lg p-0.5 flex items-center transition-colors cursor-pointer ${
+                                b.inStock ? 'bg-[#922E3D] justify-end' : 'bg-[#D5C9CD] justify-start'
+                              }`}
+                              aria-label="Переключить наличие"
                             >
-                              −
-                            </button>
-                            <span className="text-xs font-bold min-w-[40px] text-center whitespace-nowrap">
-                              {cnt} шт.
-                            </span>
-                            <button
-                              onClick={() => updateStockCount(b, cnt + 1)}
-                              className="w-6 h-6 rounded bg-[#EDE5E3] text-[#1C1215] text-xs font-bold flex items-center justify-center"
-                            >
-                              +
+                              <span className="w-4 h-4 rounded-md bg-white shadow-sm block" />
                             </button>
                           </div>
-                          <div className="flex items-center gap-1.5 flex-wrap ml-auto">
-                            {cnt > 0 && b.inStock ? (
-                              <button
-                                onClick={() => updateStockCount(b, 0)}
-                                title="Убрать с витрины"
-                                className="h-7 px-2.5 rounded-lg bg-[#F3ECE9] border border-[#DFD2D5] text-[11px] font-semibold text-[#3B2A30] whitespace-nowrap"
-                              >
-                                Скрыть
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => updateStockCount(b, Math.max(1, cnt || 5))}
-                                title="Вернуть в наличие"
-                                className="h-7 px-2.5 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-[11px] font-semibold text-emerald-700 whitespace-nowrap"
-                              >
-                                На витрину
-                              </button>
-                            )}
+                          <div className="md:col-span-1 md:text-right">
                             <button
+                              type="button"
                               onClick={() => openEditForm(b)}
-                              className="h-7 px-2.5 rounded-lg bg-[#F3ECE9] border border-[#DFC8CD] text-[11px] font-semibold text-[#1C1215] inline-flex items-center gap-1 whitespace-nowrap"
+                              className="h-8 px-3 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] text-xs font-semibold cursor-pointer"
                             >
-                              <Pencil className="w-3 h-3 shrink-0" /> Изменить
+                              Изменить
                             </button>
                           </div>
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3.5">
+                  {filteredBouquets.map((b) => {
+                    const cnt = getStockCount(b);
+                    const isSel = selectedIds.includes(b.id);
+                    const isAvailable = b.inStock && cnt > 0;
+                    return (
+                      <div
+                        key={b.id}
+                        className={`rounded-xl p-4 border transition-colors shadow-sm flex flex-col justify-between gap-3 ${
+                          isSel
+                            ? 'bg-[#FDF4F5] border-[#922E3D]'
+                            : 'bg-white border-[#E6DCDE]'
+                        } ${!b.inStock ? 'opacity-80' : ''}`}
+                      >
+                        <div
+                          className="flex items-start gap-3.5 cursor-pointer"
+                          onClick={() => {
+                            if (bulkMode) {
+                              setSelectedIds((prev) =>
+                                prev.includes(b.id) ? prev.filter((x) => x !== b.id) : [...prev, b.id]
+                              );
+                            } else {
+                              openEditForm(b);
+                            }
+                          }}
+                        >
+                          {bulkMode && (
+                            <div
+                              className={`w-5 h-5 mt-1 rounded-md border-2 flex items-center justify-center shrink-0 ${
+                                isSel ? 'bg-[#922E3D] border-[#922E3D] text-white' : 'border-[#CFC0C4]'
+                              }`}
+                            >
+                              {isSel && <Check className="w-3.5 h-3.5" />}
+                            </div>
+                          )}
+                          <img
+                            src={b.image || '/bouquet-1.jpg'}
+                            alt={b.title}
+                            className="w-[76px] h-[76px] rounded-xl object-cover border border-[#EFE7E3] shrink-0 bg-white"
+                          />
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="text-sm font-bold text-[#1C1215] line-clamp-2 leading-snug">
+                                {b.title}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleStock(b.id);
+                                }}
+                                className={`w-10 h-5 rounded-lg p-0.5 flex items-center transition-colors shrink-0 cursor-pointer ${
+                                  b.inStock ? 'bg-[#922E3D] justify-end' : 'bg-[#D5C9CD] justify-start'
+                                }`}
+                                aria-label="Переключить наличие"
+                                title={b.inStock ? 'Скрыть с витрины' : 'Вернуть на витрину'}
+                              >
+                                <span className="w-4 h-4 rounded-md bg-white shadow-sm block" />
+                              </button>
+                            </div>
+                            <div className="text-xs text-[#7B676E] truncate">
+                              {b.category}, {b.color}
+                            </div>
+                            <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
+                              <span className="text-base font-extrabold text-[#1C1215] tabular-nums">
+                                {b.price.toLocaleString('ru-RU')} ₽
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                                  !isAvailable
+                                    ? 'bg-rose-50 text-rose-700 border border-rose-200/70'
+                                    : cnt <= 2
+                                    ? 'bg-amber-50 text-amber-800 border border-amber-200/70'
+                                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                                }`}
+                              >
+                                {!isAvailable ? 'Скрыт' : 'На витрине'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {!bulkMode && (
+                          <div className="flex items-center justify-between pt-3 border-t border-[#EFE7E3] gap-2">
+                            <div className="inline-flex items-center gap-1.5 text-xs shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => updateStockCount(b, cnt - 1)}
+                                className="w-7 h-7 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] text-[#1C1215] font-bold flex items-center justify-center cursor-pointer transition-colors"
+                              >
+                                -
+                              </button>
+                              <span className="font-semibold min-w-[44px] text-center tabular-nums whitespace-nowrap">
+                                {cnt} шт.
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateStockCount(b, cnt + 1)}
+                                className="w-7 h-7 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] text-[#1C1215] font-bold flex items-center justify-center cursor-pointer transition-colors"
+                              >
+                                +
+                              </button>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => openEditForm(b)}
+                              className="h-8 px-3.5 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] text-xs font-semibold text-[#1C1215] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                            >
+                              <Pencil className="w-3.5 h-3.5 shrink-0" /> Изменить
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )
             )}
 
             {/* ORDERS TAB */}
@@ -1420,10 +1563,10 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                           />
                         ))}
                       </div>
-                      <p className="text-xs leading-relaxed text-[#EAE0E3]">{r.comment}</p>
+                      <p className="text-xs leading-relaxed text-[#3B2A30]">{r.comment}</p>
                       {replyText && (
                         <div className="p-2.5 rounded-xl bg-[#FAF7F5] border-l-2 border-[#922E3D] text-xs text-[#4A383E]">
-                          <strong className="text-[#F5B8C2]">Ответ салона: </strong>
+                          <strong className="text-[#922E3D]">Ответ салона: </strong>
                           {replyText}
                         </div>
                       )}
