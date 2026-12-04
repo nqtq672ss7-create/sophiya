@@ -2,6 +2,7 @@ import net from 'node:net';
 import https from 'node:https';
 import crypto from 'node:crypto';
 import { extractCustomerSession, buildCustomerView } from './customer-auth-handler.mjs';
+import { notifyNewOrder } from './order-notifier.mjs';
 
 const ORDERS_LEGACY_STORE = 'sophiya_orders_v1';
 const ORDER_ITEM_PREFIX = 'sophiya_order_item:';
@@ -604,8 +605,16 @@ export async function handleYookassa(req, res, body, parsedUrl) {
             mapYookassaStatus(yk.data.status)
           );
           if (nextStatus !== current.paymentStatus) {
-            current = { ...current, paymentStatus: nextStatus };
+            const shouldNotify = nextStatus === 'paid' && !current.notifiedAt;
+            current = {
+              ...current,
+              paymentStatus: nextStatus,
+              ...(shouldNotify ? { notifiedAt: new Date().toISOString() } : {}),
+            };
             await saveSingleOrderStrict(current, false);
+            if (shouldNotify) {
+              notifyNewOrder({ ...current, notifiedAt: undefined }).catch(() => {});
+            }
           }
         }
       } catch {}
@@ -674,7 +683,16 @@ export async function handleYookassa(req, res, body, parsedUrl) {
         mapYookassaStatus(yk.data.status)
       );
       if (nextStatus !== order.paymentStatus) {
-        await saveSingleOrderStrict({ ...order, paymentStatus: nextStatus }, false);
+        const shouldNotify = nextStatus === 'paid' && !order.notifiedAt;
+        const updatedOrder = {
+          ...order,
+          paymentStatus: nextStatus,
+          ...(shouldNotify ? { notifiedAt: new Date().toISOString() } : {}),
+        };
+        await saveSingleOrderStrict(updatedOrder, false);
+        if (shouldNotify) {
+          notifyNewOrder({ ...updatedOrder, notifiedAt: undefined }).catch(() => {});
+        }
       }
       return sendJson(res, 200, { ok: true, status: nextStatus });
     } catch (err) {
@@ -930,6 +948,7 @@ export async function handleYookassa(req, res, body, parsedUrl) {
       paymentMethod: 'cash',
       paymentStatus: 'pending',
       orderStatus: 'new',
+      notifiedAt: new Date().toISOString(),
       ...(postcardText ? { postcardText } : {}),
       ...(comment ? { comment } : {}),
     };
@@ -938,6 +957,7 @@ export async function handleYookassa(req, res, body, parsedUrl) {
     } catch {
       return sendJson(res, 503, { error: 'Не удалось сохранить заказ. Попробуйте снова.' });
     }
+    notifyNewOrder({ ...cashOrder, notifiedAt: undefined }).catch(() => {});
     setOrderAccessCookie(res, orderId, orderAccessToken);
     return sendJson(res, 200, {
       orderId: cashOrder.id,

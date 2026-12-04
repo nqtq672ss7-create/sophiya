@@ -3,6 +3,7 @@ import { createClient, kv } from '@vercel/kv';
 import crypto from 'crypto';
 import net from 'net';
 import { extractCustomerSession, buildCustomerView } from '../server/customer-auth-handler.mjs';
+import { notifyNewOrder } from '../server/order-notifier.mjs';
 
 const SECRET_SALT = process.env.AUTH_SECRET || '';
 const SECRET_OK = SECRET_SALT.length >= 32;
@@ -550,8 +551,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             mapYookassaStatus(yk.data.status)
           );
           if (nextStatus !== current.paymentStatus) {
-            current = { ...current, paymentStatus: nextStatus };
+            const shouldNotify = nextStatus === 'paid' && !(current as any).notifiedAt;
+            current = {
+              ...current,
+              paymentStatus: nextStatus,
+              ...(shouldNotify ? { notifiedAt: new Date().toISOString() } : {}),
+            } as StoredOrder;
             await saveSingleOrderStrict(client, current, false);
+            if (shouldNotify) {
+              notifyNewOrder({ ...current, notifiedAt: undefined }).catch(() => {});
+            }
           }
         }
       } catch {}
@@ -625,7 +634,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         mapYookassaStatus(yk.data.status)
       );
       if (nextStatus !== order.paymentStatus) {
-        await saveSingleOrderStrict(client, { ...order, paymentStatus: nextStatus }, false);
+        const shouldNotify = nextStatus === 'paid' && !(order as any).notifiedAt;
+        const updatedOrder = {
+          ...order,
+          paymentStatus: nextStatus,
+          ...(shouldNotify ? { notifiedAt: new Date().toISOString() } : {}),
+        } as StoredOrder;
+        await saveSingleOrderStrict(client, updatedOrder, false);
+        if (shouldNotify) {
+          notifyNewOrder({ ...updatedOrder, notifiedAt: undefined }).catch(() => {});
+        }
       }
 
       return res.status(200).json({ ok: true, status: nextStatus });
@@ -891,10 +909,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(comment ? { comment } : {}),
     };
     try {
-      await saveSingleOrderStrict(client, cashOrder, true);
+      await saveSingleOrderStrict(client, { ...cashOrder, notifiedAt: new Date().toISOString() } as StoredOrder, true);
     } catch {
       return res.status(503).json({ error: 'Не удалось сохранить заказ. Попробуйте снова.' });
     }
+    notifyNewOrder(cashOrder).catch(() => {});
     setOrderAccessCookie(res, orderId, orderAccessToken);
     return res.status(200).json({
       orderId: cashOrder.id,
