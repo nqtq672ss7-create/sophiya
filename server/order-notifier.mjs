@@ -62,6 +62,13 @@ export function formatOrderNotificationText(order) {
   if (order.deliveryDate) {
     lines.push(`Дата и время: ${order.deliveryDate}`);
   }
+  const deliveryFlags = [];
+  if (order.clarifyAddressWithRecipient) deliveryFlags.push('уточнить адрес у получателя');
+  if (order.isAnonymous) deliveryFlags.push('доставить анонимно');
+  if (order.doNotCallRecipient) deliveryFlags.push('не звонить получателю заранее (сюрприз)');
+  if (deliveryFlags.length > 0) {
+    lines.push(`Пожелания: ${deliveryFlags.join(', ')}`);
+  }
   if (order.postcardText) {
     lines.push(`Открытка: ${order.postcardText}`);
   }

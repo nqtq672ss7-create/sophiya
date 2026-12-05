@@ -926,6 +926,10 @@ export async function handleYookassa(req, res, body, parsedUrl) {
     minute: '2-digit',
   });
 
+  const clarifyAddressWithRecipient = deliveryType === 'delivery' && body?.clarifyAddressWithRecipient === true;
+  const isAnonymous = deliveryType === 'delivery' && body?.isAnonymous === true;
+  const doNotCallRecipient = deliveryType === 'delivery' && body?.doNotCallRecipient === true;
+
   if (paymentMethod === 'cash') {
     const cashOrder = {
       id: orderId,
@@ -942,6 +946,9 @@ export async function handleYookassa(req, res, body, parsedUrl) {
       ...(email ? { email } : {}),
       deliveryType,
       ...(deliveryType === 'delivery' ? { address } : {}),
+      ...(clarifyAddressWithRecipient ? { clarifyAddressWithRecipient: true } : {}),
+      ...(isAnonymous ? { isAnonymous: true } : {}),
+      ...(doNotCallRecipient ? { doNotCallRecipient: true } : {}),
       deliveryDate,
       items: verifiedItems,
       totalAmount,
@@ -1016,6 +1023,9 @@ export async function handleYookassa(req, res, body, parsedUrl) {
       ...(email ? { email } : {}),
       deliveryType,
       ...(deliveryType === 'delivery' ? { address } : {}),
+      ...(clarifyAddressWithRecipient ? { clarifyAddressWithRecipient: true } : {}),
+      ...(isAnonymous ? { isAnonymous: true } : {}),
+      ...(doNotCallRecipient ? { doNotCallRecipient: true } : {}),
       deliveryDate,
       items: verifiedItems,
       totalAmount,

@@ -77,6 +77,40 @@ function getTodayIso(): string {
   }
 }
 
+function getTomorrowIso(): string {
+  try {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  } catch {
+    return getTodayIso();
+  }
+}
+
+function getAvailableTimeSlots(selectedDayIso: string): string[] {
+  const today = getTodayIso();
+  if (!selectedDayIso || selectedDayIso > today) {
+    return TIME_SLOTS;
+  }
+  const hour = new Date().getHours();
+  if (hour >= 20) return [];
+  const slots: string[] = ['Ближайшее (~60 мин)'];
+  if (hour < 11) slots.push('10:00 – 12:00');
+  if (hour < 14) slots.push('12:00 – 15:00');
+  if (hour < 17) slots.push('15:00 – 18:00');
+  if (hour < 20) slots.push('18:00 – 21:00');
+  slots.push('К точному времени');
+  return slots;
+}
+
+function getInitialDeliveryDay(): string {
+  const today = getTodayIso();
+  return getAvailableTimeSlots(today).length > 0 ? today : getTomorrowIso();
+}
+
 export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
   items,
   onUpdateQuantity,
@@ -100,13 +134,27 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
   const [isAddressFocused, setIsAddressFocused] = useState(false);
   const [showDeliveryMap, setShowDeliveryMap] = useState(false);
   const [debouncedMapQuery, setDebouncedMapQuery] = useState('г. Нижнекамск');
-  const [deliveryDay, setDeliveryDay] = useState(getTodayIso);
-  const [deliverySlot, setDeliverySlot] = useState(TIME_SLOTS[0]);
+  const [deliveryDay, setDeliveryDay] = useState(getInitialDeliveryDay);
+  const availableSlots = getAvailableTimeSlots(deliveryDay);
+  const [deliverySlot, setDeliverySlot] = useState(() => availableSlots[0] || TIME_SLOTS[0]);
 
-  // Postcard & Same-person toggle
+  useEffect(() => {
+    if (availableSlots.length === 0) {
+      setDeliveryDay(getTomorrowIso());
+      return;
+    }
+    if (!availableSlots.includes(deliverySlot)) {
+      setDeliverySlot(availableSlots[0]);
+    }
+  }, [deliveryDay, deliverySlot, availableSlots]);
+
+  // Postcard, Surprise options & Same-person toggle
   const [addPostcard, setAddPostcard] = useState(false);
   const [postcardText, setPostcardText] = useState('');
   const [samePerson, setSamePerson] = useState(true);
+  const [clarifyAddressWithRecipient, setClarifyAddressWithRecipient] = useState(false);
+  const [isAnonymous, setIsAnonymous] = useState(false);
+  const [doNotCallRecipient, setDoNotCallRecipient] = useState(false);
 
   // Customer (if different from recipient)
   const [customerName, setCustomerName] = useState(defaultCustomerName);
@@ -300,6 +348,12 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
     const effectiveCustomerName = (samePerson ? recipientName : customerName).trim() || recipientName.trim();
     const effectiveCustomerPhone = (samePerson ? recipientPhone : customerPhone).trim() || recipientPhone.trim();
     const formattedDeliveryDate = `${deliveryDay || getTodayIso()}, ${deliverySlot}`;
+    const effectiveAddress =
+      deliveryType === 'delivery'
+        ? clarifyAddressWithRecipient
+          ? 'Уточнить адрес у получателя по телефону'
+          : deliveryAddress.trim()
+        : '';
 
     setIsCreatingPayment(true);
     try {
@@ -315,8 +369,11 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
           recipientPhone: recipientPhone.trim(),
           email: customerEmail.trim(),
           deliveryType,
-          deliveryZone,
-          address: deliveryType === 'delivery' ? deliveryAddress.trim() : '',
+          deliveryZone: clarifyAddressWithRecipient ? 'city' : deliveryZone,
+          address: effectiveAddress,
+          clarifyAddressWithRecipient: deliveryType === 'delivery' && clarifyAddressWithRecipient,
+          isAnonymous: deliveryType === 'delivery' && isAnonymous,
+          doNotCallRecipient: deliveryType === 'delivery' && doNotCallRecipient,
           deliveryDate: formattedDeliveryDate,
           postcardText: addPostcard ? postcardText.trim() : '',
           comment: orderComment.trim(),
@@ -811,9 +868,33 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                 </div>
               )}
 
-              {/* О получателе */}
+              {/* Переключатель Получу сам / В подарок */}
+              <div className="grid grid-cols-2 p-1 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] gap-1">
+                <button
+                  type="button"
+                  onClick={() => setSamePerson(true)}
+                  className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    samePerson ? 'bg-white text-[#6C1E26] shadow-xs border border-[#EAE2DF]' : 'text-[#5C454C] hover:text-[#1C1215]'
+                  }`}
+                >
+                  Получу сам
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSamePerson(false)}
+                  className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    !samePerson ? 'bg-white text-[#6C1E26] shadow-xs border border-[#EAE2DF]' : 'text-[#5C454C] hover:text-[#1C1215]'
+                  }`}
+                >
+                  Отправляю в подарок
+                </button>
+              </div>
+
+              {/* О получателе / Ваши контакты */}
               <div className="space-y-2.5">
-                <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">О получателе</div>
+                <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">
+                  {samePerson ? 'Ваши контакты' : 'О получателе'}
+                </div>
                 <div className="h-11 px-3.5 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] focus-within:border-[#6C1E26] flex items-center gap-3">
                   <Smile className="w-4 h-4 text-[#6C1E26] shrink-0" />
                   <input
@@ -821,7 +902,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                     required
                     value={recipientName}
                     onChange={(e) => setRecipientName(e.target.value)}
-                    placeholder="ФИО получателя"
+                    placeholder={samePerson ? 'Ваше имя' : 'Имя получателя'}
                     className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
                   />
                 </div>
@@ -840,120 +921,168 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
 
                 {deliveryType === 'delivery' && (
                   <div className="space-y-2.5">
-                    <div className="relative">
-                      <div
-                        className={`h-11 px-3.5 rounded-xl bg-[#FAF7F5] border flex items-center gap-3 transition-colors ${
-                          isAddressFocused || showDeliveryMap ? 'border-[#6C1E26]' : 'border-[#EAE2DF]'
-                        }`}
-                      >
-                        <MapPin className="w-4 h-4 text-[#6C1E26] shrink-0" />
-                        <input
-                          type="text"
-                          required
-                          value={deliveryAddress}
-                          onFocus={() => {
-                            setIsAddressFocused(true);
-                            setShowDeliveryMap(true);
-                          }}
-                          onBlur={() => {
-                            setTimeout(() => setIsAddressFocused(false), 180);
-                          }}
-                          onChange={(e) => {
-                            setDeliveryAddress(e.target.value);
-                            setManualZone(null);
-                          }}
-                          placeholder="Улица, дом, квартира или пригород"
-                          className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowDeliveryMap((v) => !v)}
-                          className="text-[11px] font-medium text-[#6C1E26] shrink-0 hover:underline"
-                        >
-                          {showDeliveryMap ? 'Скрыть карту' : 'Карта'}
-                        </button>
-                      </div>
+                    <label className="flex items-center gap-2.5 pt-0.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={clarifyAddressWithRecipient}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setClarifyAddressWithRecipient(checked);
+                          if (checked) {
+                            setShowDeliveryMap(false);
+                            setManualZone('city');
+                          }
+                        }}
+                        className="w-4 h-4 rounded accent-[#6C1E26]"
+                      />
+                      <span className="text-xs text-[#5C454C]">
+                        Не знаю адрес, уточните у получателя по телефону
+                      </span>
+                    </label>
 
-                      {isAddressFocused && filteredSuggestions.length > 0 && (
-                        <div className="absolute left-0 right-0 top-12 z-20 bg-white border border-[#EAE2DF] rounded-xl shadow-lg max-h-52 overflow-y-auto divide-y divide-[#F3ECE9]">
-                          {filteredSuggestions.map((s) => (
-                            <button
-                              key={s.label}
-                              type="button"
-                              onMouseDown={(e) => {
-                                e.preventDefault();
-                                setDeliveryAddress(s.value);
-                                setManualZone(s.zone);
-                                setIsAddressFocused(false);
+                    {!clarifyAddressWithRecipient ? (
+                      <>
+                        <div className="relative">
+                          <div
+                            className={`h-11 px-3.5 rounded-xl bg-[#FAF7F5] border flex items-center gap-3 transition-colors ${
+                              isAddressFocused || showDeliveryMap ? 'border-[#6C1E26]' : 'border-[#EAE2DF]'
+                            }`}
+                          >
+                            <MapPin className="w-4 h-4 text-[#6C1E26] shrink-0" />
+                            <input
+                              type="text"
+                              required
+                              value={deliveryAddress}
+                              onFocus={() => {
+                                setIsAddressFocused(true);
                                 setShowDeliveryMap(true);
                               }}
-                              className="w-full px-3.5 py-2.5 text-left hover:bg-[#FAF7F5] flex items-center justify-between gap-2 text-xs transition-colors"
-                            >
-                              <span className="text-[#1C1215] font-medium truncate">{s.label}</span>
-                              <span
-                                className={`text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${
-                                  s.zone === 'suburb'
-                                    ? 'bg-amber-100 text-amber-800'
-                                    : 'bg-emerald-100 text-emerald-800'
-                                }`}
-                              >
-                                {s.note}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {showDeliveryMap && (
-                      <div className="rounded-xl border border-[#EAE2DF] bg-[#FAF7F5] p-2.5 space-y-2 animate-fadeIn">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] font-medium text-[#5C454C]">
-                            Зона доставки на карте Нижнекамска:
-                          </span>
-                          <div className="inline-flex rounded-lg bg-white border border-[#EAE2DF] p-0.5 gap-0.5">
+                              onBlur={() => {
+                                setTimeout(() => setIsAddressFocused(false), 180);
+                              }}
+                              onChange={(e) => {
+                                setDeliveryAddress(e.target.value);
+                                setManualZone(null);
+                              }}
+                              placeholder="Улица, дом, квартира или пригород"
+                              className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
+                            />
                             <button
                               type="button"
-                              onClick={() => setManualZone('city')}
-                              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                                deliveryZone === 'city'
-                                  ? 'bg-[#6C1E26] text-white'
-                                  : 'text-[#5C454C] hover:text-[#1C1215]'
-                              }`}
+                              onClick={() => setShowDeliveryMap((v) => !v)}
+                              className="text-[11px] font-medium text-[#6C1E26] shrink-0 hover:underline"
                             >
-                              По городу (0 ₽)
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setManualZone('suburb')}
-                              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                                deliveryZone === 'suburb'
-                                  ? 'bg-[#6C1E26] text-white'
-                                  : 'text-[#5C454C] hover:text-[#1C1215]'
-                              }`}
-                            >
-                              За пределы города (400 ₽)
+                              {showDeliveryMap ? 'Скрыть карту' : 'Карта'}
                             </button>
                           </div>
+
+                          {isAddressFocused && filteredSuggestions.length > 0 && (
+                            <div className="absolute left-0 right-0 top-12 z-20 bg-white border border-[#EAE2DF] rounded-xl shadow-lg max-h-52 overflow-y-auto divide-y divide-[#F3ECE9]">
+                              {filteredSuggestions.map((s) => (
+                                <button
+                                  key={s.label}
+                                  type="button"
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    setDeliveryAddress(s.value);
+                                    setManualZone(s.zone);
+                                    setIsAddressFocused(false);
+                                    setShowDeliveryMap(true);
+                                  }}
+                                  className="w-full px-3.5 py-2.5 text-left hover:bg-[#FAF7F5] flex items-center justify-between gap-2 text-xs transition-colors"
+                                >
+                                  <span className="text-[#1C1215] font-medium truncate">{s.label}</span>
+                                  <span
+                                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${
+                                      s.zone === 'suburb'
+                                        ? 'bg-amber-100 text-amber-800'
+                                        : 'bg-emerald-100 text-emerald-800'
+                                    }`}
+                                  >
+                                    {s.note}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
                         </div>
 
-                        <div className="w-full h-44 rounded-lg overflow-hidden border border-[#EAE2DF] bg-white">
-                          <iframe
-                            src={buildYandexMapSearchUrl(debouncedMapQuery)}
-                            title="Карта доставки Нижнекамска"
-                            className="w-full h-full border-0"
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                          />
-                        </div>
+                        {showDeliveryMap && (
+                          <div className="rounded-xl border border-[#EAE2DF] bg-[#FAF7F5] p-2.5 space-y-2 animate-fadeIn">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[11px] font-medium text-[#5C454C]">
+                                Зона доставки на карте Нижнекамска:
+                              </span>
+                              <div className="inline-flex rounded-lg bg-white border border-[#EAE2DF] p-0.5 gap-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setManualZone('city')}
+                                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                                    deliveryZone === 'city'
+                                      ? 'bg-[#6C1E26] text-white'
+                                      : 'text-[#5C454C] hover:text-[#1C1215]'
+                                  }`}
+                                >
+                                  По городу (0 ₽)
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setManualZone('suburb')}
+                                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                                    deliveryZone === 'suburb'
+                                      ? 'bg-[#6C1E26] text-white'
+                                      : 'text-[#5C454C] hover:text-[#1C1215]'
+                                  }`}
+                                >
+                                  За пределы города (400 ₽)
+                                </button>
+                              </div>
+                            </div>
 
-                        <p className="text-[11px] text-[#6E5A60] leading-snug">
-                          {deliveryZone === 'suburb'
-                            ? 'Выбран адрес за пределами города (пригород / промзона): стоимость доставки +400 ₽.'
-                            : 'Доставка в черте Нижнекамска бесплатно (0 ₽). Для посёлков и промзоны автоматически добавляется 400 ₽.'}
-                        </p>
+                            <div className="w-full h-44 rounded-lg overflow-hidden border border-[#EAE2DF] bg-white">
+                              <iframe
+                                src={buildYandexMapSearchUrl(debouncedMapQuery)}
+                                title="Карта доставки Нижнекамска"
+                                className="w-full h-full border-0"
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                              />
+                            </div>
+
+                            <p className="text-[11px] text-[#6E5A60] leading-snug">
+                              {deliveryZone === 'suburb'
+                                ? 'Выбран адрес за пределами города (пригород / промзона): стоимость доставки +400 ₽.'
+                                : 'Доставка в черте Нижнекамска бесплатно (0 ₽). Для посёлков и промзоны автоматически добавляется 400 ₽.'}
+                            </p>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <div className="p-3 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-[11px] text-[#5C454C] leading-relaxed">
+                        Флорист сам свяжется с получателем, уточнит удобный адрес и время вручения.
                       </div>
                     )}
+
+                    <div className="space-y-1.5 pt-0.5">
+                      <label className="flex items-center gap-2.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={isAnonymous}
+                          onChange={(e) => setIsAnonymous(e.target.checked)}
+                          className="w-4 h-4 rounded accent-[#6C1E26]"
+                        />
+                        <span className="text-xs text-[#5C454C]">Доставить анонимно (не говорить, от кого букет)</span>
+                      </label>
+                      <label className="flex items-center gap-2.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={doNotCallRecipient}
+                          onChange={(e) => setDoNotCallRecipient(e.target.checked)}
+                          className="w-4 h-4 rounded accent-[#6C1E26]"
+                        />
+                        <span className="text-xs text-[#5C454C]">Не звонить получателю заранее (сюрприз)</span>
+                      </label>
+                    </div>
                   </div>
                 )}
 
@@ -984,8 +1113,16 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="date"
+                    min={getTodayIso()}
                     value={deliveryDay}
-                    onChange={(e) => setDeliveryDay(e.target.value)}
+                    onChange={(e) => {
+                      const nextDay = e.target.value;
+                      if (nextDay && nextDay < getTodayIso()) {
+                        setDeliveryDay(getTodayIso());
+                      } else {
+                        setDeliveryDay(nextDay);
+                      }
+                    }}
                     className="w-full min-w-0 h-11 px-3 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-xs text-[#1C1215] focus:border-[#6C1E26] focus:outline-none"
                   />
                   <select
@@ -993,7 +1130,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                     onChange={(e) => setDeliverySlot(e.target.value)}
                     className="w-full min-w-0 h-11 px-2.5 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-xs text-[#1C1215] focus:border-[#6C1E26] focus:outline-none"
                   >
-                    {TIME_SLOTS.map((slot) => (
+                    {(availableSlots.length > 0 ? availableSlots : TIME_SLOTS).map((slot) => (
                       <option key={slot} value={slot}>
                         {slot}
                       </option>
@@ -1002,21 +1139,13 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                 </div>
               </div>
 
-              {/* Заказчик и получатель одно лицо */}
+              {/* О заказчике (если отправка в подарок) + чек и комментарий */}
               <div className="space-y-2.5 pt-1">
-                <label className="flex items-center gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={samePerson}
-                    onChange={(e) => setSamePerson(e.target.checked)}
-                    className="w-4 h-4 rounded accent-[#6C1E26]"
-                  />
-                  <span className="text-xs text-[#5C454C]">Заказчик и получатель одно лицо</span>
-                </label>
-
                 {!samePerson && (
                   <div className="space-y-2.5 pt-1">
-                    <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">О заказчике</div>
+                    <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">
+                      Ваши контакты (для фотоотчёта и чека)
+                    </div>
                     <div className="h-11 px-3.5 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] focus-within:border-[#6C1E26] flex items-center gap-3">
                       <Smile className="w-4 h-4 text-[#6C1E26] shrink-0" />
                       <input
@@ -1024,7 +1153,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                         required
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
-                        placeholder="Ваше ФИО"
+                        placeholder="Ваше имя"
                         className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
                       />
                     </div>

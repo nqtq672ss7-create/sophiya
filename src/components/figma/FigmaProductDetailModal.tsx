@@ -144,15 +144,32 @@ export const FigmaProductDetailModal: React.FC<FigmaProductDetailModalProps> = (
             </h2>
 
             {/* Price Row */}
-            <div className="flex items-baseline gap-3 mb-6">
-              {userDiscount > 0 && (
-                <span className="text-sm text-[#A08890] line-through">
-                  {bouquet.price.toLocaleString('ru-RU')} ₽
-                </span>
-              )}
+            <div className="flex items-baseline gap-3 mb-6 flex-wrap">
               <span className="font-sans text-3xl text-[#922E3D] font-bold">
                 {finalPrice.toLocaleString('ru-RU')} ₽
               </span>
+              {(() => {
+                const crossedPrice =
+                  userDiscount > 0
+                    ? Math.max(bouquet.price, bouquet.oldPrice || 0)
+                    : bouquet.oldPrice && bouquet.oldPrice > finalPrice
+                    ? bouquet.oldPrice
+                    : 0;
+                if (!crossedPrice || crossedPrice <= finalPrice) return null;
+                const pct = Math.round(((crossedPrice - finalPrice) / crossedPrice) * 100);
+                return (
+                  <>
+                    <span className="text-base text-[#A08890] line-through">
+                      {crossedPrice.toLocaleString('ru-RU')} ₽
+                    </span>
+                    {pct > 0 && (
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-semibold">
+                        -{pct}%
+                      </span>
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
             {/* Tabs: Описание / Характеристики */}
@@ -251,11 +268,12 @@ export const FigmaProductDetailModal: React.FC<FigmaProductDetailModalProps> = (
               href={SALON_MAX_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-12 h-12 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border border-[#922E3D]/20 flex items-center justify-center transition-colors shadow-sm active:scale-95 shrink-0"
+              className="px-3.5 h-12 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border border-[#922E3D]/20 inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors shadow-sm active:scale-95 shrink-0"
               title="Задать вопрос или заказать в MAX"
               aria-label="Заказать в MAX"
             >
-              <MaxIcon className="w-5 h-5" />
+              <MaxIcon className="w-4 h-4 shrink-0" />
+              <span>В MAX</span>
             </a>
           </div>
         </div>

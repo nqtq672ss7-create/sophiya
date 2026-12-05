@@ -45,6 +45,9 @@ interface AdminOrder {
   comment?: string;
   recipientName?: string;
   recipientPhone?: string;
+  clarifyAddressWithRecipient?: boolean;
+  isAnonymous?: boolean;
+  doNotCallRecipient?: boolean;
   photoReportUrl?: string;
 }
 
@@ -2255,6 +2258,25 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     : 'Самовывоз'}{' '}
                   ({detailOrderModal.deliveryDate})
                 </div>
+                {(detailOrderModal.clarifyAddressWithRecipient || detailOrderModal.isAnonymous || detailOrderModal.doNotCallRecipient) && (
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {detailOrderModal.clarifyAddressWithRecipient && (
+                      <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/70 text-[11px] font-semibold">
+                        Уточнить адрес у получателя
+                      </span>
+                    )}
+                    {detailOrderModal.isAnonymous && (
+                      <span className="px-2 py-0.5 rounded-md bg-[#922E3D]/10 text-[#922E3D] text-[11px] font-semibold">
+                        Анонимная доставка
+                      </span>
+                    )}
+                    {detailOrderModal.doNotCallRecipient && (
+                      <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200/70 text-[11px] font-semibold">
+                        Не звонить заранее (сюрприз)
+                      </span>
+                    )}
+                  </div>
+                )}
                 {detailOrderModal.postcardText && (
                   <div>
                     <strong>Открытка:</strong> {detailOrderModal.postcardText}

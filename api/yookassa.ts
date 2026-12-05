@@ -883,6 +883,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     minute: '2-digit',
   });
 
+  const clarifyAddressWithRecipient = deliveryType === 'delivery' && body?.clarifyAddressWithRecipient === true;
+  const isAnonymous = deliveryType === 'delivery' && body?.isAnonymous === true;
+  const doNotCallRecipient = deliveryType === 'delivery' && body?.doNotCallRecipient === true;
+
   if (paymentMethod === 'cash') {
     const cashOrder: StoredOrder = {
       id: orderId,
@@ -899,6 +903,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(email ? { email } : {}),
       deliveryType,
       ...(deliveryType === 'delivery' ? { address } : {}),
+      ...(clarifyAddressWithRecipient ? { clarifyAddressWithRecipient: true } : {}),
+      ...(isAnonymous ? { isAnonymous: true } : {}),
+      ...(doNotCallRecipient ? { doNotCallRecipient: true } : {}),
       deliveryDate,
       items: verifiedItems,
       totalAmount,
@@ -992,6 +999,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(email ? { email } : {}),
       deliveryType,
       ...(deliveryType === 'delivery' ? { address } : {}),
+      ...(clarifyAddressWithRecipient ? { clarifyAddressWithRecipient: true } : {}),
+      ...(isAnonymous ? { isAnonymous: true } : {}),
+      ...(doNotCallRecipient ? { doNotCallRecipient: true } : {}),
       deliveryDate,
       items: verifiedItems,
       totalAmount,

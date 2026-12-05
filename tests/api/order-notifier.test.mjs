@@ -21,6 +21,9 @@ test('formatOrderNotificationText renders paid order, items, recipient, and post
     totalAmount: 5400,
     paymentMethod: 'yookassa',
     paymentStatus: 'paid',
+    clarifyAddressWithRecipient: true,
+    isAnonymous: true,
+    doNotCallRecipient: true,
     postcardText: 'С днём рождения!',
   });
 
@@ -30,6 +33,9 @@ test('formatOrderNotificationText renders paid order, items, recipient, and post
   assert.match(text, /Иван Петров/);
   assert.match(text, /Получатель: Анна Петрова/);
   assert.match(text, /пр\. Мира, 10/);
+  assert.match(text, /уточнить адрес у получателя/);
+  assert.match(text, /доставить анонимно/);
+  assert.match(text, /не звонить получателю заранее/);
   assert.match(text, /С днём рождения!/);
 });
 
