@@ -18,10 +18,12 @@ import {
   AlertCircle,
   Pencil,
 } from 'lucide-react';
-import { CartItem } from '../../types/figma-app';
+import { Bouquet, CartItem } from '../../types/figma-app';
 import { getApiUrl } from '../../config/api';
 import { useAuth } from '../../context/AuthContext';
+import { useCatalog } from '../../context/CatalogContext';
 import { formatBouquetAlt } from '../../utils/routes';
+import { trackGoal } from '../../utils/metrika';
 import {
   ADDRESS_SUGGESTIONS,
   DeliveryZone,
@@ -32,6 +34,7 @@ import {
 
 interface FigmaCartScreenProps {
   items: CartItem[];
+  onAddToCart?: (bouquet: Bouquet) => void;
   onUpdateQuantity: (bouquetId: string, delta: number) => void;
   onRemoveItem: (bouquetId: string) => void;
   onExploreCatalog: () => void;
@@ -113,12 +116,14 @@ function getInitialDeliveryDay(): string {
 
 export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
   items,
+  onAddToCart,
   onUpdateQuantity,
   onRemoveItem,
   onExploreCatalog,
   onClearCart,
 }) => {
   const { customer, refreshCustomerSession } = useAuth();
+  const { bouquets: catalogBouquets } = useCatalog();
 
   const defaultCustomerName = customer ? `${customer.firstName} ${customer.lastName}`.trim() : '';
   const defaultCustomerPhone = customer ? customer.phone : '+7 ';
@@ -196,8 +201,20 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
   const [pendingOrderId, setPendingOrderId] = useState<string|null>(null);
   const [paymentError, setPaymentError] = useState('');
 
+  // Promo code state (1 activation per user verified server-side)
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discountAmount: number;
+    description: string;
+  }|null>(null);
+  const [promoError, setPromoError] = useState('');
+  const [isValidatingPromo, setIsValidatingPromo] = useState(false);
+
   const deliveryZone: DeliveryZone =
-    deliveryType === 'pickup' ? 'city' : detectDeliveryZone(deliveryAddress, manualZone);
+    deliveryType === 'pickup' || clarifyAddressWithRecipient
+      ? 'city'
+      : detectDeliveryZone(deliveryAddress, manualZone);
   const deliveryCost = deliveryType === 'delivery' && deliveryZone === 'suburb' ? SUBURB_FEE_RUB : 0;
   const userDiscount = customer?.discountPercent || 0;
 
@@ -212,12 +229,65 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
 
   const rawSubtotal = inStockItems.reduce((sum, item) => sum + item.bouquet.price * item.quantity, 0);
   const discountFactor = userDiscount > 0 ? (100 - userDiscount) / 100 : 1;
-  const finalSubtotal = inStockItems.reduce(
+  const loyaltySubtotal = inStockItems.reduce(
     (sum, item) => sum + Math.max(1, Math.round(item.bouquet.price * discountFactor)) * item.quantity,
     0
   );
-  const discountAmount = Math.max(0, rawSubtotal - finalSubtotal);
+  const loyaltyDiscountAmount = Math.max(0, rawSubtotal - loyaltySubtotal);
+  const promoDiscountAmount = appliedPromo ? Math.min(Math.max(0, rawSubtotal - 1), appliedPromo.discountAmount) : 0;
+  const usePromoDiscount = Boolean(appliedPromo && promoDiscountAmount > loyaltyDiscountAmount);
+  const discountAmount = usePromoDiscount ? promoDiscountAmount : loyaltyDiscountAmount;
+  const finalSubtotal = Math.max(0, rawSubtotal - discountAmount);
   const totalToPay = finalSubtotal + (inStockItems.length > 0 ? deliveryCost : 0);
+
+  const cartIds = new Set(items.map((i) => i.bouquet.id));
+  const UPSELL_CATS = ['Шары', 'Сладости', 'Мягкие игрушки', 'Топперы', 'Цветы поштучно'];
+  const upsellCandidates = [
+    ...catalogBouquets.filter((b) => b.inStock !== false && !cartIds.has(b.id) && UPSELL_CATS.includes(String(b.category))),
+    ...catalogBouquets
+      .filter((b) => b.inStock !== false && !cartIds.has(b.id) && !UPSELL_CATS.includes(String(b.category)))
+      .sort((a, b) => a.price - b.price),
+  ].slice(0, 6);
+
+  const handleApplyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) {
+      setPromoError('Введите промокод');
+      return;
+    }
+    setPromoError('');
+    setIsValidatingPromo(true);
+    try {
+      const phoneForCheck = (samePerson ? recipientPhone : customerPhone).trim() || recipientPhone.trim();
+      const res = await fetch(getApiUrl('/api/promos'), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'validate',
+          code,
+          subtotal: rawSubtotal,
+          phone: phoneForCheck,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.valid) {
+        setAppliedPromo(null);
+        setPromoError(data.error || 'Промокод недействителен');
+      } else {
+        setAppliedPromo({
+          code: data.code,
+          discountAmount: Number(data.discountAmount) || 0,
+          description: data.description || '',
+        });
+        trackGoal('apply_promo', { code: data.code });
+      }
+    } catch {
+      setPromoError('Не удалось проверить промокод');
+    } finally {
+      setIsValidatingPromo(false);
+    }
+  };
 
   const getStoredOrderToken = (orderId: string): string => {
     try {
@@ -375,6 +445,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
           isAnonymous: deliveryType === 'delivery' && isAnonymous,
           doNotCallRecipient: deliveryType === 'delivery' && doNotCallRecipient,
           deliveryDate: formattedDeliveryDate,
+          ...(appliedPromo?.code ? { promoCode: appliedPromo.code } : {}),
           postcardText: addPostcard ? postcardText.trim() : '',
           comment: orderComment.trim(),
           items: inStockItems.map((i) => ({
@@ -425,6 +496,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
       }
 
       // Cash on delivery/pickup
+      trackGoal('order_cash', { totalAmount: data.totalAmount || totalToPay });
       void refreshCustomerSession();
       setPlacedOrder({
         orderId: data.orderId,
@@ -837,6 +909,53 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                 </div>
               ))}
             </div>
+
+            {/* Cross-sell Upsell Strip */}
+            {onAddToCart && upsellCandidates.length > 0 && (
+              <div className="bg-white rounded-xl p-4 border border-[#EAE2DF] shadow-xs space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs sm:text-sm font-semibold text-[#1C1215]">
+                    Сделайте подарок ещё приятнее
+                  </span>
+                  <span className="text-[11px] text-[#7C636B]">В 1 клик к букету</span>
+                </div>
+                <div className="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {upsellCandidates.map((b) => (
+                    <div
+                      key={b.id}
+                      className="w-40 shrink-0 rounded-xl border border-[#EAE2DF] bg-[#FAF7F5] p-2 flex flex-col justify-between gap-2"
+                    >
+                      <div className="space-y-1.5">
+                        <img
+                          src={b.image || '/bouquet-1.jpg'}
+                          alt={formatBouquetAlt(b.title)}
+                          className="w-full h-24 rounded-lg object-cover bg-white"
+                          loading="lazy"
+                        />
+                        <div className="text-[11px] font-medium text-[#1C1215] line-clamp-2 leading-snug">
+                          {b.title}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between gap-1 pt-1">
+                        <span className="text-xs font-bold text-[#1C1215] tabular-nums">
+                          {b.price.toLocaleString('ru-RU')} ₽
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onAddToCart(b);
+                            trackGoal('add_to_cart', { source: 'cart_upsell', id: b.id });
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-[#6C1E26] hover:bg-[#521319] text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                        >
+                          + Добавить
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Delivery & Form Card */}
             <div className="bg-white rounded-xl p-4 sm:p-6 border border-[#EAE2DF] shadow-xs space-y-4">
@@ -1252,6 +1371,50 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
               </label>
             </div>
 
+            {/* Promo code input */}
+            <div className="border-t border-[#EAE2DF] pt-3 space-y-2">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => {
+                    setPromoInput(e.target.value.toUpperCase());
+                    if (promoError) setPromoError('');
+                  }}
+                  placeholder="Промокод"
+                  className="flex-1 min-w-0 h-9 px-3 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-xs text-[#1C1215] uppercase focus:outline-none focus:border-[#6C1E26]"
+                />
+                {appliedPromo ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppliedPromo(null);
+                      setPromoInput('');
+                      setPromoError('');
+                    }}
+                    className="h-9 px-3 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-xs font-semibold text-[#5C454C] hover:text-[#1C1215] cursor-pointer shrink-0"
+                  >
+                    Сбросить
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isValidatingPromo || !promoInput.trim()}
+                    onClick={handleApplyPromo}
+                    className="h-9 px-3.5 rounded-xl bg-[#6C1E26] hover:bg-[#521319] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer shrink-0"
+                  >
+                    {isValidatingPromo ? '...' : 'Применить'}
+                  </button>
+                )}
+              </div>
+              {promoError && <p className="text-[11px] text-red-600">{promoError}</p>}
+              {appliedPromo && (
+                <p className="text-[11px] text-emerald-700 font-medium">
+                  Промокод {appliedPromo.code} применён{appliedPromo.description ? ` (${appliedPromo.description})` : ''}.
+                </p>
+              )}
+            </div>
+
             <div className="border-t border-[#EAE2DF] pt-3 space-y-1.5">
               <div className="flex justify-between text-xs text-[#6E5A60]">
                 <span>Товар</span>
@@ -1259,7 +1422,11 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
               </div>
               {discountAmount > 0 && (
                 <div className="flex justify-between text-xs text-emerald-700 font-medium">
-                  <span>Скидка ({userDiscount}%)</span>
+                  <span>
+                    {usePromoDiscount && appliedPromo
+                      ? `Промокод ${appliedPromo.code}`
+                      : `Клубная скидка (${userDiscount}%)`}
+                  </span>
                   <span>-{discountAmount.toLocaleString('ru-RU')} ₽</span>
                 </div>
               )}

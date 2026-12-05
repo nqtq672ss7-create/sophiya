@@ -14,6 +14,7 @@ import {
   stripCustomerSecrets,
   hashPassword,
 } from './customer-auth-handler.mjs';
+import { handlePromos } from './promo-handler.mjs';
 
 // Load .env manually if present
 const envPath = path.resolve(process.cwd(), '.env');
@@ -1077,6 +1078,13 @@ const server = http.createServer(async (req, res) => {
     }
     if (pathname === '/api/reviews') return await handleReviews(req, res, body, parsedUrl);
     if (pathname === '/api/callback') return await handleCallback(req, res, body);
+    if (pathname === '/api/promos') {
+      return await handlePromos(req, res, body, {
+        kvClient,
+        verifyAdminToken: (r) => verifyToken(getAuthToken(r)),
+        getClientIp,
+      });
+    }
     if (pathname === '/api/yookassa') return await handleYookassa(req, res, body, parsedUrl);
     if (pathname === '/api/sberbank') return await handleSberbank(req, res, body);
     if (pathname === '/api/health') return sendJson(res, 200, { ok: true });

@@ -323,33 +323,45 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
     readJsonStorage<Record<string, string>>('sophiya_admin_review_replies_v1', {})
   );
 
-  // Promos & Banner
+  // Promos (Server-backed via /api/promos, 1 activation per user)
   const [promos, setPromos] = useState<
-    Array<{ code: string; discount: string; description: string; active: boolean }>
-  >(() =>
-    readJsonStorage('sophiya_admin_promos_v1', [
-      { code: 'VESNA10', discount: '10%', description: 'Скидка на первый заказ', active: true },
-      { code: 'VIP15', discount: '15%', description: 'Для постоянных клиентов', active: true },
-    ])
-  );
-  const [promoBannerText, setPromoBannerText] = useState<string>(() =>
-    readJsonStorage('sophiya_admin_promo_banner_v1', 'Бесплатная доставка по городу от 30 минут')
-  );
+    Array<{
+      code: string;
+      discountType: 'percent'|'fixed';
+      discountValue: number;
+      minOrderAmount: number;
+      maxUses: number;
+      usedCount: number;
+      description: string;
+      active: boolean;
+    }>
+  >([]);
+  const [isSavingPromo, setIsSavingPromo] = useState(false);
   const [newPromoCode, setNewPromoCode] = useState('');
-  const [newPromoDiscount, setNewPromoDiscount] = useState('10%');
+  const [newPromoType, setNewPromoType] = useState<'percent'|'fixed'>('percent');
+  const [newPromoValue, setNewPromoValue] = useState('10');
+  const [newPromoMinOrder, setNewPromoMinOrder] = useState('0');
+  const [newPromoMaxUses, setNewPromoMaxUses] = useState('0');
   const [newPromoDesc, setNewPromoDesc] = useState('');
 
-  useEffect(() => {
+  const fetchAdminPromos = async () => {
+    const token = sessionStorage.getItem('sophiya_admin_token');
+    if (!token) return;
     try {
-      localStorage.setItem('sophiya_admin_promos_v1', JSON.stringify(promos));
+      const res = await fetch(getApiUrl('/api/promos'), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => ({}));
+      if (Array.isArray(data.promos)) setPromos(data.promos);
     } catch {}
-  }, [promos]);
+  };
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sophiya_admin_promo_banner_v1', JSON.stringify(promoBannerText));
-    } catch {}
-  }, [promoBannerText]);
+    if (isUnlocked && isOpen) {
+      fetchAdminPromos();
+    }
+  }, [isUnlocked, isOpen]);
 
   // Active Sheets / Modals
   const [catalogViewMode, setCatalogViewMode] = useState<'grid'|'list'>('grid');
@@ -1699,6 +1711,7 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
+                    ['promos', 'Промокоды', `Активных: ${promos.filter((p) => p.active).length} (1 активация на клиента)`],
                     ['loyalty', 'Клубные карты', 'Уровни скидок и бонусной программы'],
                     ['logistics', 'Логистика и зоны', 'Нижнекамск 0 ₽, пригород и промзона 400 ₽'],
                     ['settings', 'Настройки, роли и Push', `Роль: ${role}, Push: ${pushEnabled ? 'Вкл' : 'Выкл'}`],
@@ -2571,111 +2584,194 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
               </div>
 
               {moreSubSection === 'promos' && (
-                <div className="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
-                  <div>
-                    <label className="block text-xs text-[#634F55] mb-1">Текст акции на сайте</label>
-                    <input
-                      value={promoBannerText}
-                      onChange={(e) => setPromoBannerText(e.target.value)}
-                      placeholder="Текст баннера акции"
-                      className="w-full h-9 px-3 rounded-xl bg-[#F7F3F1] border border-[#DFD2D5] text-xs text-[#1C1215]"
-                    />
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-[#F7F3F1] border border-[#E6DCDE] space-y-2">
-                    <div className="text-xs font-bold">Добавить новый промокод</div>
+                <div className="space-y-3 max-h-[68vh] overflow-y-auto pr-1">
+                  <div className="p-3.5 rounded-xl bg-[#FAF7F5] border border-[#E6DCDE] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#1C1215]">Создать промокод</span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                        1 активация на клиента
+                      </span>
+                    </div>
                     <div className="grid grid-cols-2 gap-2">
                       <input
                         value={newPromoCode}
                         onChange={(e) => setNewPromoCode(e.target.value.toUpperCase())}
-                        placeholder="Код (напр. BUKET10)"
-                        className="h-9 px-2.5 rounded-lg bg-[#F7F3F1] border border-[#DFD2D5] text-xs text-[#1C1215]"
+                        placeholder="Код (напр. SOFIA10)"
+                        className="h-9 px-2.5 rounded-lg bg-white border border-[#DFD2D5] text-xs text-[#1C1215]"
+                      />
+                      <div className="flex gap-1">
+                        <input
+                          type="number"
+                          min={1}
+                          value={newPromoValue}
+                          onChange={(e) => setNewPromoValue(e.target.value)}
+                          placeholder="10"
+                          className="w-full min-w-0 h-9 px-2.5 rounded-lg bg-white border border-[#DFD2D5] text-xs text-[#1C1215]"
+                        />
+                        <select
+                          value={newPromoType}
+                          onChange={(e) => setNewPromoType(e.target.value as 'percent'|'fixed')}
+                          className="h-9 px-2 rounded-lg bg-white border border-[#DFD2D5] text-xs font-semibold text-[#1C1215]"
+                        >
+                          <option value="percent">%</option>
+                          <option value="fixed">₽</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="number"
+                        min={0}
+                        value={newPromoMinOrder}
+                        onChange={(e) => setNewPromoMinOrder(e.target.value)}
+                        placeholder="Мин. заказ ₽ (0 = нет)"
+                        className="h-9 px-2.5 rounded-lg bg-white border border-[#DFD2D5] text-xs text-[#1C1215]"
                       />
                       <input
-                        value={newPromoDiscount}
-                        onChange={(e) => setNewPromoDiscount(e.target.value)}
-                        placeholder="Скидка (10% или 500 ₽)"
-                        className="h-9 px-2.5 rounded-lg bg-[#F7F3F1] border border-[#DFD2D5] text-xs text-[#1C1215]"
+                        type="number"
+                        min={0}
+                        value={newPromoMaxUses}
+                        onChange={(e) => setNewPromoMaxUses(e.target.value)}
+                        placeholder="Лимит всего (0 = безлимит)"
+                        className="h-9 px-2.5 rounded-lg bg-white border border-[#DFD2D5] text-xs text-[#1C1215]"
                       />
                     </div>
                     <input
                       value={newPromoDesc}
                       onChange={(e) => setNewPromoDesc(e.target.value)}
-                      placeholder="Условие (необязательно)"
-                      className="w-full h-9 px-2.5 rounded-lg bg-[#F7F3F1] border border-[#DFD2D5] text-xs text-[#1C1215]"
+                      placeholder="Описание (необязательно)"
+                      className="w-full h-9 px-2.5 rounded-lg bg-white border border-[#DFD2D5] text-xs text-[#1C1215]"
                     />
                     <button
                       type="button"
-                      onClick={() => {
-                        const code = newPromoCode.trim().toUpperCase();
-                        if (!code) return;
-                        setPromos((prev) => [
-                          {
-                            code,
-                            discount: newPromoDiscount.trim() || '10%',
-                            description: newPromoDesc.trim() || 'Акционный промокод',
-                            active: true,
-                          },
-                          ...prev.filter((x) => x.code !== code),
-                        ]);
-                        setNewPromoCode('');
-                        setNewPromoDesc('');
-                        showToast('ok', `Промокод ${code} добавлен`);
+                      disabled={isSavingPromo || !newPromoCode.trim()}
+                      onClick={async () => {
+                        const token = sessionStorage.getItem('sophiya_admin_token');
+                        if (!token) return;
+                        setIsSavingPromo(true);
+                        try {
+                          const res = await fetch(getApiUrl('/api/promos'), {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                              Authorization: `Bearer ${token}`,
+                            },
+                            body: JSON.stringify({
+                              action: 'upsert',
+                              code: newPromoCode.trim().toUpperCase(),
+                              discountType: newPromoType,
+                              discountValue: Number(newPromoValue) || 10,
+                              minOrderAmount: Number(newPromoMinOrder) || 0,
+                              maxUses: Number(newPromoMaxUses) || 0,
+                              description: newPromoDesc.trim(),
+                              active: true,
+                            }),
+                          });
+                          const data = await res.json().catch(() => ({}));
+                          if (!res.ok) {
+                            showToast('err', data.error || 'Не удалось создать промокод');
+                          } else {
+                            if (Array.isArray(data.promos)) setPromos(data.promos);
+                            setNewPromoCode('');
+                            setNewPromoDesc('');
+                            showToast('ok', `Промокод ${data.promo?.code || ''} сохранён`);
+                          }
+                        } catch {
+                          showToast('err', 'Ошибка сети при сохранении промокода');
+                        } finally {
+                          setIsSavingPromo(false);
+                        }
                       }}
-                      className="w-full h-9 rounded-lg bg-[#922E3D] text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
+                      className="w-full h-9 rounded-lg bg-[#922E3D] hover:bg-[#7A2331] text-white text-xs font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Добавить промокод
+                      <Plus className="w-3.5 h-3.5" /> {isSavingPromo ? 'Сохранение...' : 'Сохранить промокод'}
                     </button>
                   </div>
 
                   <div className="space-y-2">
-                    {promos.map((p, idx) => (
-                      <div
-                        key={p.code}
-                        className="p-3 rounded-xl bg-[#F7F3F1] border border-[#E6DCDE] flex items-center justify-between gap-2"
-                      >
-                        <div className="min-w-0">
-                          <div>
-                            <strong className="text-sm">{p.code}</strong>
-                            <span className="text-xs text-[#F5B8C2] ml-2">−{p.discount}</span>
-                          </div>
-                          {p.description && (
-                            <div className="text-[11px] text-[#7B676E] truncate">{p.description}</div>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            onClick={() =>
-                              setPromos((prev) =>
-                                prev.map((item, i) => (i === idx ? { ...item, active: !item.active } : item))
-                              )
-                            }
-                            className={`w-11 h-6 rounded-lg p-0.5 transition-colors ${
-                              p.active ? 'bg-[#922E3D]' : 'bg-[#453238]'
-                            }`}
-                          >
-                            <div
-                              className={`w-5 h-5 rounded-lg bg-white transition-transform ${
-                                p.active ? 'translate-x-5' : 'translate-x-0'
-                              }`}
-                            />
-                          </button>
-                          <button
-                            onClick={() => setPromos((prev) => prev.filter((_, i) => i !== idx))}
-                            className="w-7 h-7 rounded-lg bg-[#F3ECE9] text-rose-700 flex items-center justify-center"
-                            title="Удалить промокод"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                    {promos.length === 0 ? (
+                      <div className="text-xs text-[#7B676E] text-center py-4">
+                        Промокодов пока нет. Создайте первый выше.
                       </div>
-                    ))}
+                    ) : (
+                      promos.map((p) => (
+                        <div
+                          key={p.code}
+                          className="p-3 rounded-xl bg-[#FAF7F5] border border-[#E6DCDE] flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <strong className="text-sm text-[#1C1215]">{p.code}</strong>
+                              <span className="text-xs font-bold text-[#922E3D]">
+                                -{p.discountValue}{p.discountType === 'percent' ? '%' : ' ₽'}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-[#6E5A60] mt-0.5">
+                              Использовано: {p.usedCount || 0}
+                              {p.maxUses > 0 ? ` из ${p.maxUses}` : ''}
+                              {p.minOrderAmount > 0 ? `, от ${p.minOrderAmount.toLocaleString('ru-RU')} ₽` : ''}
+                            </div>
+                            {p.description && (
+                              <div className="text-[11px] text-[#7B676E] truncate">{p.description}</div>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const token = sessionStorage.getItem('sophiya_admin_token');
+                                if (!token) return;
+                                const res = await fetch(getApiUrl('/api/promos'), {
+                                  method: 'POST',
+                                  headers: {
+                                    'Content-Type': 'application/json',
+                                    Authorization: `Bearer ${token}`,
+                                  },
+                                  body: JSON.stringify({ action: 'toggle', code: p.code }),
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                if (res.ok && Array.isArray(data.promos)) setPromos(data.promos);
+                              }}
+                              className={`w-10 h-5 rounded-lg p-0.5 flex items-center transition-colors cursor-pointer ${
+                                p.active ? 'bg-[#922E3D] justify-end' : 'bg-[#D5C9CD] justify-start'
+                              }`}
+                            >
+                              <span className="w-4 h-4 rounded-md bg-white shadow-sm block" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const token = sessionStorage.getItem('sophiya_admin_token');
+                                if (!token) return;
+                                const res = await fetch(getApiUrl('/api/promos'), {
+                                  method: 'POST',
+                                  headers: {
+                                    'Content-Type': 'application/json',
+                                    Authorization: `Bearer ${token}`,
+                                  },
+                                  body: JSON.stringify({ action: 'delete', code: p.code }),
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                if (res.ok && Array.isArray(data.promos)) {
+                                  setPromos(data.promos);
+                                  showToast('ok', `Промокод ${p.code} удалён`);
+                                }
+                              }}
+                              className="w-7 h-7 rounded-lg bg-white border border-[#E6DCDE] text-rose-700 flex items-center justify-center cursor-pointer"
+                              title="Удалить промокод"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               )}
 
               {moreSubSection === 'loyalty' && (
-                <div className="text-xs space-y-2 text-[#DFD2D6] leading-relaxed">
+                <div className="text-xs space-y-2 text-[#4A383E] leading-relaxed">
                   <div>• Базовый уровень: 0% (приветственный)</div>
                   <div>• Серебряная карта: от 10 000 ₽ — постоянная скидка 5%</div>
                   <div>• Золотая карта: от 25 000 ₽ — скидка 7% + приоритетная доставка</div>

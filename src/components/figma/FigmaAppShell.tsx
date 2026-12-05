@@ -365,6 +365,7 @@ export const FigmaAppShell: React.FC = () => {
             >
               <FigmaCartScreen
                 items={cartItems}
+                onAddToCart={handleAddToCart}
                 onUpdateQuantity={handleUpdateQuantity}
                 onRemoveItem={handleRemoveItem}
                 onExploreCatalog={() => handleNavigate('/')}

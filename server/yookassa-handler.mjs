@@ -3,6 +3,9 @@ import https from 'node:https';
 import crypto from 'node:crypto';
 import { extractCustomerSession, buildCustomerView } from './customer-auth-handler.mjs';
 import { notifyNewOrder } from './order-notifier.mjs';
+import { validatePromoForUser, markPromoUsed } from './promo-handler.mjs';
+
+const promoKv = { get: kvGetStrict, set: kvSetStrict };
 
 const ORDERS_LEGACY_STORE = 'sophiya_orders_v1';
 const ORDER_ITEM_PREFIX = 'sophiya_order_item:';
@@ -613,6 +616,13 @@ export async function handleYookassa(req, res, body, parsedUrl) {
             };
             await saveSingleOrderStrict(current, false);
             if (shouldNotify) {
+              if (current.promoCode) {
+                markPromoUsed(promoKv, {
+                  code: current.promoCode,
+                  phone: current.phone,
+                  customerId: current.customerId,
+                }).catch(() => {});
+              }
               notifyNewOrder({ ...current, notifiedAt: undefined }).catch(() => {});
             }
           }
@@ -691,6 +701,13 @@ export async function handleYookassa(req, res, body, parsedUrl) {
         };
         await saveSingleOrderStrict(updatedOrder, false);
         if (shouldNotify) {
+          if (updatedOrder.promoCode) {
+            markPromoUsed(promoKv, {
+              code: updatedOrder.promoCode,
+              phone: updatedOrder.phone,
+              customerId: updatedOrder.customerId,
+            }).catch(() => {});
+          }
           notifyNewOrder({ ...updatedOrder, notifiedAt: undefined }).catch(() => {});
         }
       }
@@ -905,7 +922,28 @@ export async function handleYookassa(req, res, body, parsedUrl) {
 
   const rawTotal = verifiedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const deliveryFee = computeDeliveryFee(deliveryType, address, body?.deliveryZone);
-  const receiptItems = buildReceiptItems(verifiedItems, discountPercent, deliveryFee);
+
+  let appliedPromoCode = '';
+  let effectiveDiscountPercent = discountPercent;
+  const rawPromoInput = String(body?.promoCode || '').trim();
+  if (rawPromoInput) {
+    const promoCheck = await validatePromoForUser(promoKv, {
+      code: rawPromoInput,
+      subtotal: rawTotal,
+      phone,
+      customerId,
+    });
+    if (!promoCheck.valid) {
+      return sendJson(res, promoCheck.status || 400, { error: promoCheck.error });
+    }
+    const loyaltyDiscount = Math.round((rawTotal * discountPercent) / 100);
+    if (promoCheck.discountAmount > loyaltyDiscount && rawTotal > 0) {
+      appliedPromoCode = promoCheck.code;
+      effectiveDiscountPercent = Math.min(99, (promoCheck.discountAmount / rawTotal) * 100);
+    }
+  }
+
+  const receiptItems = buildReceiptItems(verifiedItems, effectiveDiscountPercent, deliveryFee);
   const totalAmount = receiptItems.reduce(
     (sum, item) => sum + Math.round(Number(item.amount.value)) * parseInt(item.quantity, 10),
     0
@@ -938,7 +976,8 @@ export async function handleYookassa(req, res, body, parsedUrl) {
       createdAtMs,
       orderTokenHash,
       ...(customerId ? { customerId } : {}),
-      ...(discountPercent > 0 ? { discountPercent, discountAmount } : {}),
+      ...(discountAmount > 0 ? { discountPercent: Math.round(effectiveDiscountPercent), discountAmount } : {}),
+      ...(appliedPromoCode ? { promoCode: appliedPromoCode } : {}),
       customerName,
       phone,
       recipientName,
@@ -963,6 +1002,9 @@ export async function handleYookassa(req, res, body, parsedUrl) {
       await saveSingleOrderStrict(cashOrder, true);
     } catch {
       return sendJson(res, 503, { error: 'Не удалось сохранить заказ. Попробуйте снова.' });
+    }
+    if (appliedPromoCode) {
+      markPromoUsed(promoKv, { code: appliedPromoCode, phone, customerId }).catch(() => {});
     }
     notifyNewOrder({ ...cashOrder, notifiedAt: undefined }).catch(() => {});
     setOrderAccessCookie(res, orderId, orderAccessToken);
@@ -1015,7 +1057,8 @@ export async function handleYookassa(req, res, body, parsedUrl) {
       createdAtMs,
       orderTokenHash,
       ...(customerId ? { customerId } : {}),
-      ...(discountPercent > 0 ? { discountPercent, discountAmount } : {}),
+      ...(discountAmount > 0 ? { discountPercent: Math.round(effectiveDiscountPercent), discountAmount } : {}),
+      ...(appliedPromoCode ? { promoCode: appliedPromoCode } : {}),
       customerName,
       phone,
       recipientName,

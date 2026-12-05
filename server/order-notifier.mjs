@@ -38,7 +38,11 @@ export function formatOrderNotificationText(order) {
     `Новый заказ ${order.orderNumber || order.id}`,
     `Статус: ${payLabel}`,
     `Сумма: ${formatRub(order.totalAmount)}${
-      order.discountPercent > 0 ? ` (скидка ${order.discountPercent}%)` : ''
+      order.promoCode
+        ? ` (промокод ${order.promoCode})`
+        : order.discountPercent > 0
+        ? ` (скидка ${order.discountPercent}%)`
+        : ''
     }`,
     '',
     'Состав:',
