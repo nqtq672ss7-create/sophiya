@@ -373,8 +373,21 @@ export const FigmaFooter: React.FC<FigmaFooterProps> = ({
             </div>
           </div>
 
-          <div className="text-[11px] text-white/45 font-light leading-relaxed">
-            ИП Обручников Дмитрий Владимирович, ИНН 165115143005, ОГРНИП 324169000033624. Расчётный счёт в ПАО Сбербанк.
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-white/45 font-light leading-relaxed">
+            <span>
+              ИП Обручников Дмитрий Владимирович, ИНН 165115143005, ОГРНИП 324169000033624. Расчётный счёт в ПАО Сбербанк.
+            </span>
+            <span className="shrink-0 text-white/55">
+              Разработка:{' '}
+              <a
+                href="https://bypetrov.com"
+                target="_blank"
+                rel="noopener"
+                className="text-white/75 hover:text-[#C5A880] underline underline-offset-2 transition-colors"
+              >
+                bypetrov
+              </a>
+            </span>
           </div>
         </div>
       </div>
