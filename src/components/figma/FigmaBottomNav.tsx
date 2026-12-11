@@ -28,7 +28,7 @@ export const FigmaBottomNav: React.FC<FigmaBottomNavProps> = ({
   };
 
   return (
-    <div className={`sticky bottom-5 left-0 right-0 z-40 flex justify-center pointer-events-none px-3 -mt-16 ${className}`}>
+    <div className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-0 right-0 z-40 flex justify-center pointer-events-none px-3 ${className}`}>
       <nav className="pointer-events-auto bg-[#1C1215] rounded-xl p-1.5 shadow-2xl border border-white/10 flex items-center gap-1">
         <a
           href="/"

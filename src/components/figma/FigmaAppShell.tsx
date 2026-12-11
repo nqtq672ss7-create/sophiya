@@ -391,18 +391,6 @@ export const FigmaAppShell: React.FC = () => {
           )}
         </div>
 
-        {/* Floating Bottom Nav ONLY on small mobile screens (< 768px) */}
-        <FigmaBottomNav
-          activeTab={activeTab}
-          onTabChange={(tab) => {
-            setActiveTab(tab);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          cartCount={cartCount}
-          className="md:hidden"
-          onNavigate={handleNavigate}
-        />
-
         {/* Luxury Desktop Footer */}
         <FigmaFooter
           onTabChange={(tab) => {
@@ -413,6 +401,18 @@ export const FigmaAppShell: React.FC = () => {
           onOpenLegal={(tab) => setLegalTab(tab)}
         />
       </main>
+
+      {/* Floating Bottom Nav ONLY on small mobile screens (< 768px) */}
+      <FigmaBottomNav
+        activeTab={activeTab}
+        onTabChange={(tab) => {
+          setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        cartCount={cartCount}
+        className="md:hidden"
+        onNavigate={handleNavigate}
+      />
 
       {/* 3. Modals & Overlays */}
       {/* Floating Cart Toast Notification */}
