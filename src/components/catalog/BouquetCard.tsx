@@ -140,19 +140,23 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
 
         {/* Dots Indicator */}
         {photos.length > 1 && (
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-black/55 px-2 py-0.5 rounded-md">
+          <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center bg-black/55 px-1.5 rounded-md">
             {photos.map((_, dotIdx) => (
               <button
                 key={dotIdx}
                 type="button"
                 onClick={(e) => handleDotClick(e, dotIdx)}
-                className={`rounded-sm transition-colors cursor-pointer ${
-                  dotIdx === activePhoto
-                    ? 'w-3 sm:w-4 h-1 sm:h-1.5 bg-white'
-                    : 'w-1 sm:w-1.5 h-1 sm:h-1.5 bg-white/50 hover:bg-white/80'
-                }`}
+                className="w-6 h-6 flex items-center justify-center cursor-pointer"
                 aria-label={`Фото ${dotIdx + 1}`}
-              />
+              >
+                <span
+                  className={`block rounded-sm transition-colors ${
+                    dotIdx === activePhoto
+                      ? 'w-3 sm:w-4 h-1 sm:h-1.5 bg-white'
+                      : 'w-1 sm:w-1.5 h-1 sm:h-1.5 bg-white/50 hover:bg-white/80'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}

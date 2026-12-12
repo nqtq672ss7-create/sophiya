@@ -1040,7 +1040,7 @@ function generatePreRenderedHtml(route) {
       <header class="w-full bg-[#FAF7F5]/95  border-b border-white/10 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-24 flex items-center justify-between gap-4">
           <a href="/" class="flex items-center gap-3" title="Салон цветов «София» Нижнекамск">
-            <img src="/logo.png" alt="Салон цветов София" width="160" height="60" decoding="async" class="h-14 sm:h-18 w-auto object-contain" />
+            <img src="/logo.webp" alt="Салон цветов София" width="384" height="245" decoding="async" class="h-14 sm:h-18 w-auto object-contain" />
           </a>
           <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
             <a href="/" class="hover:text-[#922E3D] text-[#3D2C31]">Каталог</a>
@@ -1308,7 +1308,7 @@ function generatePreRenderedHtml(route) {
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-white/10">
             <div class="space-y-4">
-              <img src="/logo-light.png" alt="Салон цветов София" width="140" height="50" loading="lazy" decoding="async" class="h-12 w-auto object-contain" />
+              <img src="/logo-light.webp" alt="Салон цветов София" width="384" height="245" loading="lazy" decoding="async" class="h-12 w-auto object-contain" />
               <p class="text-xs text-white/60 leading-relaxed font-light">
                 Салон цветов «София» в Нижнекамске. Авторская флористика, поставка свежих цветов каждый день.
               </p>

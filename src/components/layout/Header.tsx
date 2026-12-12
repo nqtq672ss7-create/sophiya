@@ -39,8 +39,10 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Brand Wordmark & Butterfly Symbol */}
         <a href="/" className="flex items-center gap-3.5 group">
           <img
-            src="/logo-light.png"
+            src="/logo-light.webp"
             alt="Салон цветов София"
+            width={384}
+            height={245}
             className="h-14 sm:h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
           />
           <div className="hidden sm:flex flex-col border-l border-white/20 pl-3">

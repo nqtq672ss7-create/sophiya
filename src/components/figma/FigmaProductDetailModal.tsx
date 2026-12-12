@@ -104,19 +104,23 @@ export const FigmaProductDetailModal: React.FC<FigmaProductDetailModalProps> = (
 
           {/* Interactive Dots Indicator */}
           {photos.length > 1 && (
-            <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
+            <div className="absolute bottom-2 left-0 right-0 flex justify-center">
               {photos.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setActivePhoto(idx)}
-                  className={`rounded-sm transition-colors cursor-pointer ${
-                    idx === activePhoto
-                      ? 'w-5 h-2 bg-white'
-                      : 'w-2 h-2 bg-white/50 hover:bg-white/80'
-                  }`}
+                  className="w-7 h-7 flex items-center justify-center cursor-pointer"
                   aria-label={`Фото ${idx + 1}`}
-                />
+                >
+                  <span
+                    className={`block rounded-sm transition-colors ${
+                      idx === activePhoto
+                        ? 'w-5 h-2 bg-white'
+                        : 'w-2 h-2 bg-white/50 hover:bg-white/80'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           )}

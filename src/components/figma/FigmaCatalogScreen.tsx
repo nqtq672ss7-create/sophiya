@@ -105,8 +105,10 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
             title="Салон цветов София (Панель управления)"
           >
             <img
-              src="/logo-light.png"
+              src="/logo-light.webp"
               alt="Салон цветов София"
+              width={384}
+              height={245}
               decoding="async"
               className="h-16 sm:h-20 w-auto object-contain group-active:scale-95 transition-transform"
             />

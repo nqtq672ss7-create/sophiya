@@ -96,8 +96,10 @@ export const FigmaFooter: React.FC<FigmaFooterProps> = ({
           <div className="lg:col-span-3 space-y-6">
             <div className="flex items-center gap-3">
               <img
-                src="/logo-light.png"
+                src="/logo-light.webp"
                 alt="Салон цветов София"
+                width={384}
+                height={245}
                 loading="lazy"
                 decoding="async"
                 className="h-12 w-auto object-contain"
@@ -246,7 +248,7 @@ export const FigmaFooter: React.FC<FigmaFooterProps> = ({
                     decoding="async"
                   />
                   <div className="absolute w-7 h-7 rounded-lg bg-white p-1 shadow-sm flex items-center justify-center border border-[#E5DDD9]">
-                    <img src="/logo.png" alt="" loading="lazy" decoding="async" className="w-full h-full object-contain" />
+                    <img src="/logo.webp" alt="" width={20} height={20} loading="lazy" decoding="async" className="w-full h-full object-contain" />
                   </div>
                 </div>
 

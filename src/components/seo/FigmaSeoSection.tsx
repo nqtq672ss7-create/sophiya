@@ -132,7 +132,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                   <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#922E3D] leading-none">
                     {metric}
                   </span>
-                  <span className="text-xs font-semibold text-[#C5A880]">{unit}</span>
+                  <span className="text-xs font-semibold text-[#7D613B]">{unit}</span>
                 </div>
               </div>
               <div className="w-9 h-9 rounded-xl bg-[#FDF2F4] text-[#922E3D] flex items-center justify-center shrink-0">

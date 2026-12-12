@@ -884,8 +884,10 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
           <div>
             <div className="px-1.5 pb-4 border-b border-[#EFE7E3]">
               <img
-                src="/logo.png"
+                src="/logo.webp"
                 alt="Салон цветов София"
+                width={384}
+                height={245}
                 className="h-11 w-auto object-contain"
               />
               <div className="text-[11px] text-[#7B676E] mt-1.5">
@@ -968,8 +970,10 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
           <header className="px-4 lg:px-6 py-3 border-b border-[#E6DCDE] flex items-center justify-between gap-2 shrink-0 bg-white">
             <div className="flex items-center gap-2.5 lg:hidden">
               <img
-                src="/logo.png"
+                src="/logo.webp"
                 alt="София"
+                width={384}
+                height={245}
                 className="h-8 w-auto object-contain"
               />
               <span className="text-[11px] text-[#7B676E]">({role})</span>

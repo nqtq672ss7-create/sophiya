@@ -64,8 +64,10 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
           title="Салон цветов «София»"
         >
           <img
-            src="/logo.png"
+            src="/logo.webp"
             alt="Салон цветов София"
+            width={384}
+            height={245}
             decoding="async"
             className="h-14 sm:h-[72px] lg:h-20 w-auto object-contain group-hover:opacity-90 transition-opacity"
           />
