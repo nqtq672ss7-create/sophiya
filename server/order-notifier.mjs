@@ -142,20 +142,12 @@ async function sendToTelegram(text, fetchImpl) {
   return { channel: 'telegram', ok: true };
 }
 
-export async function notifyNewOrder(order, options = {}) {
-  if (!order || order.isTest) {
-    return { ok: false, skipped: 'test_or_empty', sent: [], errors: [] };
-  }
-  if (order.notifiedAt && !options.force) {
-    return { ok: false, skipped: 'already_notified', sent: [], errors: [] };
-  }
-
+async function dispatchNotification(text, options = {}) {
   const fetchImpl = options.fetchImpl || globalThis.fetch;
   if (typeof fetchImpl !== 'function') {
     return { ok: false, skipped: 'no_fetch', sent: [], errors: [] };
   }
 
-  const text = formatOrderNotificationText(order);
   const results = await Promise.allSettled([
     sendToMax(text, fetchImpl),
     sendToTelegram(text, fetchImpl),
@@ -174,4 +166,38 @@ export async function notifyNewOrder(order, options = {}) {
   }
 
   return { ok: sent.length > 0, sent, errors };
+}
+
+export function formatCallbackNotificationText(lead) {
+  const lines = [
+    '📞 Заявка на обратный звонок',
+    `Имя: ${lead.name || 'Клиент'}`,
+    `Телефон: ${lead.phone || 'не указан'}`,
+  ];
+  if (lead.createdAt) {
+    lines.push(`Время: ${lead.createdAt}`);
+  }
+  if (lead.comment) {
+    lines.push(`Комментарий: ${lead.comment}`);
+  }
+  lines.push('', `Админка: ${ADMIN_URL}`);
+  return lines.join('\n');
+}
+
+export async function notifyNewCallback(lead, options = {}) {
+  if (!lead || !lead.phone) {
+    return { ok: false, skipped: 'empty_lead', sent: [], errors: [] };
+  }
+  return dispatchNotification(formatCallbackNotificationText(lead), options);
+}
+
+export async function notifyNewOrder(order, options = {}) {
+  if (!order || order.isTest) {
+    return { ok: false, skipped: 'test_or_empty', sent: [], errors: [] };
+  }
+  if (order.notifiedAt && !options.force) {
+    return { ok: false, skipped: 'already_notified', sent: [], errors: [] };
+  }
+
+  return dispatchNotification(formatOrderNotificationText(order), options);
 }

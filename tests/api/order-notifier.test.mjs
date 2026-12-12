@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import {
   formatOrderNotificationText,
+  formatCallbackNotificationText,
   notifyNewOrder,
+  notifyNewCallback,
 } from '../../server/order-notifier.mjs';
 
 test('formatOrderNotificationText renders paid order, items, recipient, and postcard', () => {
@@ -128,5 +130,47 @@ test('notifyNewOrder sends POST /messages to MAX Bot API with raw Authorization 
     else process.env.TELEGRAM_BOT_TOKEN = prevTgToken;
     if (prevTgChat === undefined) delete process.env.TELEGRAM_CHAT_ID;
     else process.env.TELEGRAM_CHAT_ID = prevTgChat;
+  }
+});
+
+test('formatCallbackNotificationText and notifyNewCallback send callback lead to MAX', async () => {
+  const lead = {
+    id: 'cb_1',
+    name: 'Анна',
+    phone: '+7 (920) 273-43-77',
+    createdAt: '10.12, 15:54',
+    comment: 'Пишите в WhatsApp',
+  };
+  const text = formatCallbackNotificationText(lead);
+  assert.match(text, /Заявка на обратный звонок/);
+  assert.match(text, /Анна/);
+  assert.match(text, /\+7 \(920\) 273-43-77/);
+  assert.match(text, /Пишите в WhatsApp/);
+
+  const skipped = await notifyNewCallback(null);
+  assert.equal(skipped.skipped, 'empty_lead');
+
+  const received = [];
+  const fakeFetch = async (url, init) => {
+    received.push({ url, body: JSON.parse(init.body) });
+    return new Response(JSON.stringify({ message: { id: 'mid_cb' } }), { status: 200 });
+  };
+
+  const prevToken = process.env.MAX_BOT_TOKEN;
+  const prevChat = process.env.MAX_CHAT_ID;
+  process.env.MAX_BOT_TOKEN = 'max_cb_token';
+  process.env.MAX_CHAT_ID = '-100998877';
+
+  try {
+    const res = await notifyNewCallback(lead, { fetchImpl: fakeFetch });
+    assert.equal(res.ok, true);
+    assert.deepEqual(res.sent, ['max']);
+    assert.equal(received.length, 1);
+    assert.match(received[0].body.text, /Заявка на обратный звонок/);
+  } finally {
+    if (prevToken === undefined) delete process.env.MAX_BOT_TOKEN;
+    else process.env.MAX_BOT_TOKEN = prevToken;
+    if (prevChat === undefined) delete process.env.MAX_CHAT_ID;
+    else process.env.MAX_CHAT_ID = prevChat;
   }
 });

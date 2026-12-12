@@ -15,6 +15,7 @@ import {
   hashPassword,
 } from './customer-auth-handler.mjs';
 import { handlePromos } from './promo-handler.mjs';
+import { notifyNewCallback } from './order-notifier.mjs';
 
 // Load .env manually if present
 const envPath = path.resolve(process.cwd(), '.env');
@@ -981,6 +982,7 @@ async function handleCallback(req, res, body) {
     const existing = Array.isArray(existingRaw) ? existingRaw : [];
     const updated = [lead, ...existing].slice(0, MAX_STORED_CALLBACKS);
     await kvClient.set(CALLBACKS_STORE, updated);
+    notifyNewCallback(lead).catch(() => {});
     return sendJson(res, 200, { ok: true, id: lead.id });
   } catch {
     return sendJson(res, 503, { error: 'Не удалось сохранить заявку. Попробуйте снова.' });
