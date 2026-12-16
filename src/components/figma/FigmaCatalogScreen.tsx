@@ -66,6 +66,9 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
   const CATEGORY_ITEMS = [
     { label: 'Все', path: '/', category: 'Все' },
+    { label: 'Новогодние композиции', path: '/', category: 'Новогодние композиции' },
+    { label: 'Новогодние ёлки', path: '/', category: 'Новогодние ёлки' },
+    { label: 'Подарочные наборы', path: '/', category: 'Подарочные наборы' },
     { label: 'Монобукеты', path: '/monobukety/', category: 'Монобукеты' },
     { label: 'Авторские', path: '/avtorskie-bukety/', category: 'Авторские' },
     { label: 'Цветы поштучно', path: '/', category: 'Цветы поштучно' },

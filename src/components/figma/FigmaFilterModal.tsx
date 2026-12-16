@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
-import { FilterOptions, ALL_BOUQUET_CATEGORIES } from '../../types/figma-app';
+import { FilterOptions, ALL_BOUQUET_CATEGORIES, ALL_BOUQUET_COLORS } from '../../types/figma-app';
 
 interface FigmaFilterModalProps {
   isOpen: boolean;
@@ -25,7 +25,7 @@ export const FigmaFilterModal: React.FC<FigmaFilterModalProps> = ({
   if (!isOpen) return null;
 
   const categories = ALL_BOUQUET_CATEGORIES;
-  const colors = ['Все', 'Розовый', 'Красный', 'Белый', 'Бордовый', 'Персиковый'];
+  const colors = ALL_BOUQUET_COLORS;
 
   const handleSave = () => {
     onApply({

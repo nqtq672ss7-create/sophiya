@@ -9,7 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCatalog } from '../../context/CatalogContext';
 import { useReviews } from '../../context/ReviewsContext';
 import { calculateLoyaltyTier } from '../../types/customer';
-import { Bouquet, BouquetColor, EDITABLE_CATEGORIES } from '../../types/figma-app';
+import { Bouquet, BouquetColor, EDITABLE_CATEGORIES, EDITABLE_COLORS } from '../../types/figma-app';
 import { getApiUrl } from '../../config/api';
 
 interface SalonAdminClientsModalProps {
@@ -72,7 +72,7 @@ const ORDER_STATUS_META: Record<
   delivered: { label: 'Доставлен', next: null, nextLabel: null, badge: 'bg-emerald-100 text-emerald-700' },
 };
 
-const COLORS: BouquetColor[] = ['Розовый', 'Красный', 'Белый', 'Бордовый', 'Персиковый'];
+const COLORS: BouquetColor[] = EDITABLE_COLORS;
 
 const readJsonStorage = <T,>(key: string, fallback: T): T => {
   try {
@@ -1097,7 +1097,7 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     ['inStock', 'В наличии'],
                     ['low', 'Мало (≤2)'],
                     ['hidden', 'Скрытые / Стоп'],
-                    ...EDITABLE_CATEGORIES.slice(0, 5).map((c) => [c, c]),
+                    ...EDITABLE_CATEGORIES.map((c) => [c, c]),
                   ].map(([id, label]) => (
                     <button
                       key={id}
