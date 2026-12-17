@@ -1,12 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient, kv } from '@vercel/kv';
 import crypto from 'crypto';
+import { handleCallbackRequest } from '../server/callback-handler.mjs';
 
 const SECRET_SALT = process.env.AUTH_SECRET || '';
 const SECRET_OK = SECRET_SALT.length >= 32;
-const CALLBACKS_STORE = 'sophiya_callbacks_v1';
-const MAX_CALLBACKS_PER_HOUR = 4;
-const MAX_STORED_CALLBACKS = 200;
 
 export interface CallbackLead {
   id: string;
@@ -131,103 +129,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const client = getKVClient();
 
-  if (req.method === 'GET') {
-    if (!verifyToken(bearerToken(req))) {
-      return res.status(401).json({ error: 'Unauthorized' });
-    }
+  let body: any = {};
+  if (req.method === 'POST') {
     try {
-      const list = await client.get<CallbackLead[]>(CALLBACKS_STORE);
-      return res.status(200).json({ callbacks: Array.isArray(list) ? list : [] });
+      body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
     } catch {
-      return res.status(503).json({ error: 'Сервис заявок временно недоступен' });
+      return res.status(400).json({ error: 'Некорректный формат запроса' });
     }
   }
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  let body: any;
-  try {
-    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
-  } catch {
-    return res.status(400).json({ error: 'Некорректный формат запроса' });
-  }
-
-  if (body?.action === 'done' || body?.action === 'delete') {
-    if (!verifyToken(bearerToken(req))) {
-      return res.status(401).json({ error: 'Unauthorized' });
-    }
-    const targetId = String(body?.id || '').trim();
-    if (!targetId) {
-      return res.status(400).json({ error: 'Не указан id заявки' });
-    }
-    try {
-      const existing: CallbackLead[] = (await client.get<CallbackLead[]>(CALLBACKS_STORE)) || [];
-      const updated =
-        body.action === 'delete'
-          ? existing.filter((item) => item?.id !== targetId)
-          : existing.map((item) => (item?.id === targetId ? { ...item, status: 'done' as const } : item));
-      await client.set(CALLBACKS_STORE, updated);
-      return res.status(200).json({ ok: true, callbacks: updated });
-    } catch {
-      return res.status(503).json({ error: 'Не удалось обновить заявку' });
-    }
-  }
-
-  if (body?.company_website || body?.honeypot || body?.hp_token) {
-    return res.status(400).json({ error: 'Bad request' });
-  }
-
-  if (body?.consent !== true) {
-    return res.status(400).json({ error: 'Подтвердите согласие на обработку персональных данных' });
-  }
-
-  const digits = normalizePhoneDigits(body?.phone);
-  if (!/^7\d{10}$/.test(digits)) {
-    return res.status(400).json({ error: 'Укажите корректный российский номер телефона (+7...)' });
-  }
-
-  const ip = getClientIp(req);
-  try {
-    const rlStore = 'ratelimit_callback_' + ip.replace(/[^a-zA-Z0-9_.:-]/g, '_');
-    const count = await client.incr(rlStore);
-    if (count === 1) await client.expire(rlStore, 3600);
-    if (count > MAX_CALLBACKS_PER_HOUR) {
-      return res.status(429).json({
-        error: 'Слишком много заявок с одного адреса. Позвоните нам напрямую: +7 (917) 256-32-35.',
-      });
-    }
-  } catch {
-    return res.status(503).json({ error: 'Сервис заявок временно недоступен' });
-  }
-
-  const name = String(body?.name || '').trim().slice(0, 80) || 'Клиент';
-  const comment = String(body?.comment || '').trim().slice(0, 500);
-  const createdAt = new Date().toLocaleString('ru-RU', {
-    timeZone: 'Europe/Moscow',
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
+  return handleCallbackRequest(req, res, body, {
+    kvClient: client,
+    verifyAdminToken: (r: VercelRequest) => verifyToken(bearerToken(r)),
+    getClientIp,
   });
-
-  const lead: CallbackLead = {
-    id: `cb_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`,
-    createdAt,
-    name,
-    phone: formatRussianPhone(digits),
-    ...(comment ? { comment } : {}),
-    status: 'new',
-  };
-
-  try {
-    const existingRaw = await client.get<CallbackLead[]>(CALLBACKS_STORE);
-    const existing = Array.isArray(existingRaw) ? existingRaw : [];
-    const updated = [lead, ...existing].slice(0, MAX_STORED_CALLBACKS);
-    await client.set(CALLBACKS_STORE, updated);
-    return res.status(200).json({ ok: true, id: lead.id });
-  } catch {
-    return res.status(503).json({ error: 'Не удалось сохранить заявку. Попробуйте снова.' });
-  }
 }

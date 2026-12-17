@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Truck, ShieldCheck, Heart, Sparkles, MapPin, Clock, Droplets, Calendar, Flower2, Check, Plus, Minus, Phone, CheckCircle2, Loader2 } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Truck, ShieldCheck, Heart, Sparkles, MapPin, Clock, Droplets, Calendar, Flower2, Check, Plus, Minus, Phone, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 import { SeoRoute, getRouteByPath } from '../../utils/routes';
 import { SALON_MAX_URL } from '../../config/contacts';
 import { getApiUrl } from '../../config/api';
@@ -14,9 +14,27 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
   const [cbName, setCbName] = useState('');
   const [cbPhone, setCbPhone] = useState('');
   const [cbComment, setCbComment] = useState('');
+  const [cbWebsite, setCbWebsite] = useState('');
+  const [cbChallenge, setCbChallenge] = useState<{ token: string; question: string }|null>(null);
+  const [cbCaptchaAnswer, setCbCaptchaAnswer] = useState('');
   const [cbAgreed, setCbAgreed] = useState(false);
   const [cbStatus, setCbStatus] = useState<'idle'|'sending'|'sent'|'error'>('idle');
   const [cbError, setCbError] = useState('');
+
+  const loadCallbackChallenge = useCallback(async () => {
+    try {
+      const res = await fetch(getApiUrl('/api/callback?challenge=1'));
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.token && data?.question) {
+        setCbChallenge({ token: String(data.token), question: String(data.question) });
+        setCbCaptchaAnswer('');
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    loadCallbackChallenge();
+  }, [loadCallbackChallenge]);
 
   useEffect(() => {
     if (propRoute) return;
@@ -49,6 +67,17 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
       setCbError('Подтвердите согласие на обработку персональных данных.');
       return;
     }
+    if (!cbChallenge?.token) {
+      setCbStatus('error');
+      setCbError('Проверка от роботов загружается, нажмите кнопку ещё раз.');
+      loadCallbackChallenge();
+      return;
+    }
+    if (!cbCaptchaAnswer.trim()) {
+      setCbStatus('error');
+      setCbError('Введите ответ на проверочный пример.');
+      return;
+    }
     setCbError('');
     setCbStatus('sending');
 
@@ -61,7 +90,10 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
           phone: cbPhone.trim(),
           comment: cbComment.trim(),
           consent: true,
-          honeypot: '',
+          website: cbWebsite,
+          honeypot: cbWebsite,
+          captchaToken: cbChallenge.token,
+          captchaAnswer: cbCaptchaAnswer.trim(),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -69,9 +101,12 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
         throw new Error(data.error || 'Не удалось отправить заявку. Позвоните нам: +7 (917) 256-32-35.');
       }
       setCbStatus('sent');
+      setCbCaptchaAnswer('');
+      loadCallbackChallenge();
     } catch (err: any) {
       setCbStatus('error');
       setCbError(err?.message || 'Ошибка соединения. Позвоните нам по номеру +7 (917) 256-32-35.');
+      loadCallbackChallenge();
     }
   };
 
@@ -444,6 +479,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                     onClick={() => {
                       setCbStatus('idle');
                       setCbComment('');
+                      loadCallbackChallenge();
                     }}
                     className="px-4 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-medium cursor-pointer"
                   >
@@ -452,7 +488,22 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleCallbackSubmit} className="space-y-3">
+              <form onSubmit={handleCallbackSubmit} className="relative space-y-3">
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none"
+                >
+                  <label htmlFor="cb-website">Ваш сайт</label>
+                  <input
+                    id="cb-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={cbWebsite}
+                    onChange={(e) => setCbWebsite(e.target.value)}
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="cb-name" className="block text-[11px] font-medium text-[#5C454C] mb-1">
@@ -494,6 +545,36 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                     placeholder="Например: розы до 4 000 ₽ на день рождения к 18:00"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs sm:text-sm text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
                   />
+                </div>
+                <div className="p-3 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2 text-xs text-[#1C1215]">
+                    <ShieldCheck className="w-4 h-4 text-[#922E3D] shrink-0" />
+                    <label htmlFor="cb-captcha" className="font-medium">
+                      {cbChallenge ? cbChallenge.question : 'Загрузка проверки от ботов...'}
+                    </label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="cb-captcha"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      required
+                      value={cbCaptchaAnswer}
+                      onChange={(e) => setCbCaptchaAnswer(e.target.value.replace(/\D/g, '').slice(0, 3))}
+                      placeholder="Ответ"
+                      className="w-20 px-3 py-1.5 rounded-lg bg-white border border-[#E5DDD9] text-xs sm:text-sm text-center font-semibold text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
+                    />
+                    <button
+                      type="button"
+                      onClick={loadCallbackChallenge}
+                      title="Обновить пример"
+                      aria-label="Обновить пример"
+                      className="p-1.5 rounded-lg border border-[#E5DDD9] bg-white text-[#5C454C] hover:text-[#922E3D] transition-colors cursor-pointer"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
                 {cbError && (
                   <p className="text-xs text-[#922E3D] font-medium">{cbError}</p>
