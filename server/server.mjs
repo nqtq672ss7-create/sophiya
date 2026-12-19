@@ -57,9 +57,11 @@ const redisConn = parseRedisUrl(process.env.REDIS_URL);
 function sendRespCommand(args) {
   return new Promise((resolve, reject) => {
     const socket = net.createConnection(redisConn.port, redisConn.host);
-    socket.setTimeout(5000);
+    socket.setTimeout(15000);
 
     let chunks = [];
+    let totalBytes = 0;
+    let expectedBulkTotal = -1;
     let resolved = false;
 
     const finish = (err, val) => {
@@ -91,7 +93,24 @@ function sendRespCommand(args) {
 
     socket.on('data', (chunk) => {
       chunks.push(chunk);
-      const buf = Buffer.concat(chunks);
+      totalBytes += chunk.length;
+
+      // Fast path for large bulk strings ($LEN\r\n...\r\n): avoid O(N^2) Buffer.concat on every TCP packet
+      if (expectedBulkTotal === -1 && chunks[0][0] === 36 /* '$' */) {
+        const probe = chunks.length === 1 ? chunks[0] : Buffer.concat(chunks);
+        const crlf = probe.indexOf('\r\n');
+        if (crlf !== -1) {
+          const len = Number(probe.slice(1, crlf).toString('utf8'));
+          if (len >= 0) {
+            expectedBulkTotal = crlf + 2 + len + 2;
+          }
+        }
+      }
+      if (expectedBulkTotal > 0 && totalBytes < expectedBulkTotal) {
+        return;
+      }
+
+      const buf = chunks.length === 1 ? chunks[0] : Buffer.concat(chunks);
       const parsed = tryParseResp(buf);
       if (parsed.done) {
         if (parsed.error) finish(new Error(parsed.error));

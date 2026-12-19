@@ -122,7 +122,13 @@ const compressImageFile = (file: File): Promise<string> =>
           resolve(raw);
         }
       };
-      img.onerror = () => resolve(raw);
+      img.onerror = () => {
+        if (raw.length > 2_500_000) {
+          reject(new Error('Фото слишком тяжёлое или в неподдерживаемом формате. Попробуйте скриншот или JPG.'));
+        } else {
+          resolve(raw);
+        }
+      };
       img.src = raw;
     };
     reader.onerror = () => reject(new Error('Ошибка чтения файла'));

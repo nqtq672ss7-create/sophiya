@@ -157,7 +157,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 35000) : null;
 
         const res = await fetch(getApiUrl('/api/catalog'), {
           method: 'POST',
@@ -298,13 +298,18 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         throw new Error(result.error || 'Не удалось сохранить букет в облачную базу');
       }
 
+      const savedBouquet: Bouquet =
+        result.data && result.data.item && typeof result.data.item === 'object'
+          ? (result.data.item as Bouquet)
+          : newBouquet;
+
       setBouquets((prev) => {
-        const updated = [newBouquet, ...prev.filter((b) => b.id !== newBouquet.id)];
+        const updated = [savedBouquet, ...prev.filter((b) => b.id !== savedBouquet.id)];
         saveToStorage(updated);
         return updated;
       });
       setLastSyncedAt(new Date());
-      return newBouquet;
+      return savedBouquet;
     } finally {
       setIsSyncing(false);
     }
@@ -316,8 +321,15 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const result = await syncToCloud({ action: 'update', id, updates });
       if (!result.ok) throw new Error(result.error || 'Не удалось обновить букет в облачной базе');
 
+      const savedItem: Bouquet|null =
+        result.data && result.data.item && typeof result.data.item === 'object'
+          ? (result.data.item as Bouquet)
+          : null;
+
       setBouquets((prev) => {
-        const updated = prev.map((b) => (b.id === id ? { ...b, ...updates } : b));
+        const updated = prev.map((b) =>
+          b.id === id ? (savedItem ? savedItem : { ...b, ...updates }) : b
+        );
         saveToStorage(updated);
         return updated;
       });
