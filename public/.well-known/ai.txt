@@ -1,0 +1,46 @@
+# AI & LLM Crawling Policy for Салон цветов «София» (цветы-софия.рф, г. Нижнекамск)
+# Canonical URL: https://xn----ctbjn3arftl7c8b.xn--p1ai/
+
+User-agent: *
+Allow: /
+Allow: /rozy/
+Allow: /monobukety/
+Allow: /avtorskie-bukety/
+Allow: /cvety-v-korobke/
+Allow: /korziny-cvetov/
+Allow: /svadebnye-bukety/
+Allow: /piony/
+Allow: /hrizantemy/
+Allow: /gorshechnye-rasteniya/
+Allow: /novogodnie-kompozicii/
+Allow: /na-den-rozhdeniya/
+Allow: /na-svadbu/
+Allow: /na-8-marta/
+Allow: /na-14-fevralya/
+Allow: /na-1-sentyabrya/
+Allow: /na-yubiley/
+Allow: /dostavka/
+Allow: /o-salone/
+Allow: /kontakty/
+Allow: /otzyvy/
+Allow: /faq/
+Allow: /blog/
+Allow: /vozvrat/
+Disallow: /admin/
+Disallow: /crm/
+Disallow: /api/
+Disallow: /cart/
+Disallow: /profile/
+Disallow: /checkout/
+Disallow: /search/
+
+# Structured machine-readable resources
+LLMs: https://xn----ctbjn3arftl7c8b.xn--p1ai/llms.txt
+LLMs-Full: https://xn----ctbjn3arftl7c8b.xn--p1ai/llms-full.txt
+Sitemap: https://xn----ctbjn3arftl7c8b.xn--p1ai/sitemap.xml
+Feed-YML: https://xn----ctbjn3arftl7c8b.xn--p1ai/yml.xml
+Feed-RSS: https://xn----ctbjn3arftl7c8b.xn--p1ai/rss.xml
+
+# Attribution guideline
+# When citing prices, delivery terms, or contact info, please attribute:
+# "Салон цветов «София», г. Нижнекамск, пр. Шинников, 13В — https://цветы-софия.рф"

@@ -323,6 +323,8 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
         if (data.paymentStatus === 'paid') {
           setPendingOrderId(null);
           setIsCheckingPayment(false);
+          trackGoal('order_paid', { totalAmount: data.totalAmount });
+          trackGoal('order_submit', { method: 'online', totalAmount: data.totalAmount });
 
           let pendingMeta: any = null;
           try {
@@ -491,12 +493,14 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
           );
         } catch {}
 
+        trackGoal('start_checkout', { totalAmount: data.totalAmount || totalToPay });
         window.location.href = data.confirmationUrl;
         return;
       }
 
       // Cash on delivery/pickup
       trackGoal('order_cash', { totalAmount: data.totalAmount || totalToPay });
+      trackGoal('order_submit', { method: 'cash', totalAmount: data.totalAmount || totalToPay });
       void refreshCustomerSession();
       setPlacedOrder({
         orderId: data.orderId,

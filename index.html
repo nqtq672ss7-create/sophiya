@@ -8,6 +8,7 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="format-detection" content="telephone=no" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="preload" as="image" href="/rose-petals-dark.webp" fetchpriority="high" />
     
@@ -18,6 +19,10 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="author" content="Салон цветов «София»" />
     <link rel="canonical" href="https://xn----ctbjn3arftl7c8b.xn--p1ai/" />
+    <link rel="alternate" hreflang="ru" href="https://xn----ctbjn3arftl7c8b.xn--p1ai/" />
+    <link rel="alternate" hreflang="x-default" href="https://xn----ctbjn3arftl7c8b.xn--p1ai/" />
+    <link rel="alternate" type="application/rss+xml" title="Блог салона цветов «София» (RSS)" href="https://xn----ctbjn3arftl7c8b.xn--p1ai/rss.xml" />
+    <link rel="alternate" type="text/plain" title="LLMs Context" href="https://xn----ctbjn3arftl7c8b.xn--p1ai/llms.txt" />
     <meta name="yandex-verification" content="2ec8258b4efd6543" />
 
     <!-- Open Graph / VK / Telegram / MAX -->
@@ -46,6 +51,28 @@
 
     <!-- Preload Brand Font: Faberge Regular -->
     <link rel="preload" href="/fonts/Faberge-Regular.otf" as="font" type="font/otf" crossorigin>
+
+    <!-- Speculation Rules: safe prefetch for internal landing pages -->
+    <script type="speculationrules">
+      {
+        "prefetch": [
+          {
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": "/api/*" } },
+                { "not": { "href_matches": "/admin/*" } },
+                { "not": { "href_matches": "/crm/*" } },
+                { "not": { "href_matches": "/cart/*" } },
+                { "not": { "href_matches": "/profile/*" } },
+                { "not": { "selector_matches": "[rel~=nofollow]" } }
+              ]
+            },
+            "eagerness": "conservative"
+          }
+        ]
+      }
+    </script>
 
     <!-- Schema.org Microdata: Florist / LocalBusiness & Organization -->
     <script type="application/ld+json">

@@ -2,27 +2,56 @@
 
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /crm
+Disallow: /admin/
+Disallow: /crm/
 Disallow: /api/
-Disallow: /cart
-Disallow: /profile
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /search/
+Disallow: /profile/
 
 User-agent: Yandex
 Allow: /
-Disallow: /admin
-Disallow: /crm
+Disallow: /admin/
+Disallow: /crm/
 Disallow: /api/
-Disallow: /cart
-Disallow: /profile
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /search/
+Disallow: /profile/
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&fbclid&gclid&sort&page&price /
+
+User-agent: YandexAdditional
+Allow: /
 
 User-agent: Googlebot
 Allow: /
-Disallow: /admin
-Disallow: /crm
+Disallow: /admin/
+Disallow: /crm/
 Disallow: /api/
-Disallow: /cart
-Disallow: /profile
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /search/
+Disallow: /profile/
+
+# AI search & citation bots (GEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
 
 Host: https://xn----ctbjn3arftl7c8b.xn--p1ai
 Sitemap: https://xn----ctbjn3arftl7c8b.xn--p1ai/sitemap.xml

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Cookie, X } from 'lucide-react';
+import { activateMetrikaOnConsent } from '../../utils/metrika';
 
 interface CookieConsentBannerProps {
   onOpenCookiePolicy: () => void;
@@ -25,6 +26,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
     try {
       localStorage.setItem(CONSENT_STORE_ID, 'accepted');
     } catch {}
+    activateMetrikaOnConsent();
     setIsVisible(false);
   };
 
@@ -42,7 +44,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
 
         <div className="flex-1 space-y-2">
           <p className="leading-snug text-white/80 font-light">
-            Мы используем технические файлы cookie для работы корзины и оформления заказов в соответствии с 152-ФЗ РФ.
+            Мы используем технические файлы cookie для корзины и заказов, а также Яндекс Метрику после вашего согласия (152-ФЗ РФ).
           </p>
 
           <div className="flex flex-wrap items-center gap-2 pt-0.5">

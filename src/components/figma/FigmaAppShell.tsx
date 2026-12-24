@@ -10,6 +10,7 @@ import { Bouquet, CartItem, FilterOptions } from '../../types/figma-app';
 import { useAuth } from '../../context/AuthContext';
 import { useCatalog } from '../../context/CatalogContext';
 import { getRouteByPath, SEO_ROUTES, SeoRoute, filterBouquetsForRoute } from '../../utils/routes';
+import { trackGoal } from '../../utils/metrika';
 
 const FigmaSplashScreen = lazy(() =>
   import('./FigmaSplashScreen').then((m) => ({ default: m.FigmaSplashScreen }))
@@ -155,6 +156,7 @@ export const FigmaAppShell: React.FC = () => {
 
     setToastBouquet(bouquet);
     setIsToastOpen(true);
+    trackGoal('add_to_cart', { id: bouquet.id, price: bouquet.price });
   };
 
   const handleUpdateQuantity = (bouquetId: string, delta: number) => {
@@ -186,6 +188,7 @@ export const FigmaAppShell: React.FC = () => {
         setActiveTab(options.tab);
       } else if (newPath.startsWith('/cart')) {
         setActiveTab('cart');
+        trackGoal('open_cart');
       } else if (newPath.startsWith('/profile')) {
         setActiveTab('profile');
       } else {
@@ -343,7 +346,10 @@ export const FigmaAppShell: React.FC = () => {
           {activeTab === 'catalog' && (
             <FigmaCatalogScreen
               bouquets={filteredBouquets}
-              onSelectBouquet={(b) => setSelectedBouquet(b)}
+              onSelectBouquet={(b) => {
+                trackGoal('view_bouquet', { id: b.id, price: b.price });
+                setSelectedBouquet(b);
+              }}
               onAddToCart={handleAddToCart}
               onOpenFilter={() => setIsFilterOpen(true)}
               activeCategory={filters.category}

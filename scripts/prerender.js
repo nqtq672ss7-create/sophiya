@@ -1,6 +1,19 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import {
+  SALON_INFO,
+  FAQ_HOME,
+  FAQ_DELIVERY,
+  FAQ_GENERAL,
+  BLOG_ARTICLES,
+  BLOG_TOPIC_PLAN,
+  generateLlmsTxt,
+  generateLlmsFullTxt,
+  generateSitemapXml,
+  generateRssXml,
+  generateYmlXml,
+} from './seo-generators.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -128,7 +141,7 @@ const ROUTES = [
   {
     path: '/rozy/',
     slug: 'rozy',
-    title: 'Розы в Нижнекамске — купить с быстрой доставкой',
+    title: 'Розы в Нижнекамске: купить свежий букет с доставкой',
     description: 'Купить свежие розы в Нижнекамске с доставкой. Сортовые и французские розы в салоне «София» на Шинников, 13В. Фото в MAX перед отправкой.',
     h1: 'Купить розы в Нижнекамске с доставкой — Салон «София»',
     targetTag: 'розы',
@@ -144,7 +157,7 @@ const ROUTES = [
   {
     path: '/monobukety/',
     slug: 'monobukety',
-    title: 'Монобукеты в Нижнекамске — заказать с доставкой',
+    title: 'Монобукеты в Нижнекамске: заказать букет с доставкой',
     description: 'Стильные монобукеты из роз и пионов в Нижнекамске. Доставка из салона «София». Фото букета перед выездом курьера. Тел: +7 (917) 256-32-35',
     h1: 'Монобукеты в Нижнекамске с быстрой доставкой',
     targetCategory: 'Монобукеты',
@@ -160,7 +173,7 @@ const ROUTES = [
   {
     path: '/avtorskie-bukety/',
     slug: 'avtorskie-bukety',
-    title: 'Авторские букеты в Нижнекамске — салон «София»',
+    title: 'Авторские букеты в Нижнекамске с доставкой — «София»',
     description: 'Авторские букеты от флористов в Нижнекамске. Неповторимые композиции со свежей срезкой. Доставка от 30 минут. Салон «София», пр. Шинников, 13В.',
     h1: 'Авторские букеты ручной работы в Нижнекамске',
     targetCategory: 'Авторские',
@@ -176,7 +189,7 @@ const ROUTES = [
   {
     path: '/cvety-v-korobke/',
     slug: 'cvety-v-korobke',
-    title: 'Цветы в коробке в Нижнекамске с доставкой — София',
+    title: 'Цветы в коробке в Нижнекамске с доставкой — «София»',
     description: 'Композиции и цветы в шляпных коробках в Нижнекамске. Доставка курьером. Подарочная открытка. Салон «София», пр. Шинников, 13В.',
     h1: 'Цветы в шляпных коробках с доставкой в Нижнекамске',
     targetCategory: 'Коробки',
@@ -192,7 +205,7 @@ const ROUTES = [
   {
     path: '/korziny-cvetov/',
     slug: 'korziny-cvetov',
-    title: 'Корзины цветов в Нижнекамске — заказ и доставка',
+    title: 'Корзины цветов в Нижнекамске: заказ и доставка — София',
     description: 'Праздничные корзины с живыми цветами в Нижнекамске под заказ. Фото в MAX перед выездом. Салон «София»: +7 (917) 256-32-35',
     h1: 'Праздничные корзины цветов в Нижнекамске',
     targetCategory: 'Корзины',
@@ -208,7 +221,7 @@ const ROUTES = [
   {
     path: '/svadebnye-bukety/',
     slug: 'svadebnye-bukety',
-    title: 'Свадебные букеты в Нижнекамске — салон «София»',
+    title: 'Свадебные букеты в Нижнекамске под заказ — «София»',
     description: 'Свадебные букеты невесты в Нижнекамске. Индивидуальный подбор цветов под образ. Свежесть и стойкость. Салон «София», пр. Шинников, 13В.',
     h1: 'Свадебные букеты для невесты в Нижнекамске',
     targetTag: 'свадебные',
@@ -224,7 +237,7 @@ const ROUTES = [
   {
     path: '/piony/',
     slug: 'piony',
-    title: 'Пионы в Нижнекамске — купить букет с доставкой',
+    title: 'Пионы в Нижнекамске: купить свежий букет с доставкой',
     description: 'Купить свежие сортовые пионы в Нижнекамске. Крупные бутоны, нежные оттенки, доставка курьером. Фото букета перед вручением. Салон цветов «София».',
     h1: 'Свежие пионы в Нижнекамске с бережной доставкой',
     targetTag: 'пионы',
@@ -254,9 +267,24 @@ const ROUTES = [
     pageType: 'category'
   },
   {
+    path: '/novogodnie-kompozicii/',
+    slug: 'novogodnie-kompozicii',
+    title: 'Новогодние композиции в Нижнекамске с доставкой — София',
+    description: 'Новогодние композиции из живой ели нобилис и подарочные наборы в Нижнекамске. Доставка от 30 минут, фото в MAX до выезда. Салон «София».',
+    h1: 'Новогодние композиции и ёлки в Нижнекамске',
+    targetCategory: 'Новогодние композиции',
+    breadcrumbLabel: 'Новогодние композиции',
+    introHeading: 'Зимние композиции из свежей хвои и праздничные наборы',
+    introText: [
+      'В салоне цветов «София» на проспекте Шинников, 13В доступны новогодние композиции из свежей ароматной хвои, декоративные настольные ёлки и подарочные наборы. Каждая работа собирается вручную на влажном флористическом оазисе, поэтому ветки долго сохраняют цвет и аромат.',
+      'Доставляем новогодние композиции по Нижнекамску за 30-60 минут бесплатно (0 ₽), а в пригород и промзону за 400 ₽. Перед выездом курьера отправляем фото готовой композиции в MAX.'
+    ],
+    pageType: 'category'
+  },
+  {
     path: '/gorshechnye-rasteniya/',
     slug: 'gorshechnye-rasteniya',
-    title: 'Горшечные растения в Нижнекамске — салон «София»',
+    title: 'Горшечные растения в Нижнекамске с доставкой — «София»',
     description: 'Комнатные и горшечные растения в Нижнекамске. Растения для дома и офиса. Консультация флориста. Салон «София», пр. Шинников, 13В.',
     h1: 'Горшечные комнатные растения в Нижнекамске',
     targetCategory: 'Горшечные',
@@ -272,7 +300,7 @@ const ROUTES = [
   {
     path: '/traurnye-venki/',
     slug: 'traurnye-venki',
-    title: 'Траурные венки в Нижнекамске — доставка и заказ',
+    title: 'Траурные венки в Нижнекамске: заказ и доставка — «София»',
     description: 'Траурная флористика, венки и траурные корзины в Нижнекамске под заказ. Сдержанные композиции. Доставка к назначенному времени.',
     h1: 'Траурная флористика и венки в Нижнекамске',
     targetCategory: 'Траурные',
@@ -322,7 +350,7 @@ const ROUTES = [
   {
     path: '/kontakty/',
     slug: 'kontakty',
-    title: 'Контакты салона цветов «София» в Нижнекамске',
+    title: 'Контакты салона цветов «София» в Нижнекамске: адрес',
     description: 'Адрес и контакты салона цветов «София»: Нижнекамск, пр. Шинников, 13В. Телефон: +7 (917) 256-32-35. Режим работы: 08:00–21:00.',
     h1: 'Контакты, адрес и режим работы салона «София»',
     targetCategory: 'Все',
@@ -337,7 +365,7 @@ const ROUTES = [
   {
     path: '/otzyvy/',
     slug: 'otzyvy',
-    title: 'Отзывы о салоне цветов «София» в Нижнекамске',
+    title: 'Отзывы о салоне цветов «София» в Нижнекамске (Яндекс)',
     description: 'Отзывы клиентов о салоне цветов «София» в Нижнекамске. Контроль качества сборки и фотоотчет в MAX. Тел: +7 (917) 256-32-35',
     h1: 'Отзывы клиентов о салоне цветов «София»',
     targetCategory: 'Все',
@@ -352,8 +380,8 @@ const ROUTES = [
   {
     path: '/faq/',
     slug: 'faq',
-    title: 'Вопросы и ответы о доставке цветов в Нижнекамске',
-    description: 'Ответы на частые вопросы о заказе, оплате и доставке цветов по Нижнекамску. Фото перед отправкой. Салон цветов «София».',
+    title: 'Вопросы и ответы о доставке цветов в Нижнекамске — София',
+    description: 'Ответы на частые вопросы о заказе, онлайн-оплате и доставке цветов по Нижнекамску за 30-60 минут. Фото в MAX до выезда курьера.',
     h1: 'Частые вопросы о заказе и доставке цветов',
     targetCategory: 'Все',
     breadcrumbLabel: 'Вопросы и ответы',
@@ -367,8 +395,8 @@ const ROUTES = [
   {
     path: '/blog/',
     slug: 'blog',
-    title: 'Блог о цветах и флористике — салон «София»',
-    description: 'Статьи о флористике, уходе за срезанными цветами и выборе букетов в Нижнекамске от салона «София».',
+    title: 'Блог о цветах и уходе в Нижнекамске — салон «София»',
+    description: 'Практические статьи флористов салона «София» в Нижнекамске: как продлить жизнь букету, выбрать цветы на праздник и условия доставки.',
     h1: 'Блог флористов салона цветов «София» в Нижнекамске',
     targetCategory: 'Все',
     breadcrumbLabel: 'Блог',
@@ -478,7 +506,7 @@ const ROUTES = [
   {
     path: '/privacy/',
     slug: 'privacy',
-    title: 'Политика конфиденциальности (152-ФЗ) — салон «София»',
+    title: 'Политика конфиденциальности (152-ФЗ) — «София» Нижнекамск',
     description: 'Политика обработки персональных данных салона цветов «София» в Нижнекамске по 152-ФЗ РФ. ИП Обручников Д. В., ИНН 165115143005.',
     h1: 'Политика обработки персональных данных (152-ФЗ)',
     categoryFilter: 'Все',
@@ -524,7 +552,7 @@ const ROUTES = [
   {
     path: '/vozvrat/',
     slug: 'vozvrat',
-    title: 'Оплата, доставка и возврат — салон цветов «София»',
+    title: 'Оплата, доставка и возврат цветов — «София» Нижнекамск',
     description: 'Условия оплаты (карты МИР, Visa, Mastercard, СБП, ЮKassa), зоны доставки по Нижнекамску и правила возврата букетов по Постановлению РФ № 2463.',
     h1: 'Оплата, доставка и правила возврата — салон «София»',
     categoryFilter: 'Все',
@@ -1019,6 +1047,7 @@ function generatePreRenderedHtml(route) {
     { label: 'Свадебные', href: '/svadebnye-bukety/' },
     { label: 'Пионы', href: '/piony/' },
     { label: 'Хризантемы', href: '/hrizantemy/' },
+    { label: 'Новый год', href: '/novogodnie-kompozicii/' },
     { label: 'Доставка', href: '/dostavka/' },
     { label: 'Контакты', href: '/kontakty/' }
   ];
@@ -1200,6 +1229,70 @@ function generatePreRenderedHtml(route) {
         </div>
       </section>
 
+      <!-- 7.2 GEO Blog & FAQ Sections (crawlable HTML synced with JSON-LD) -->
+      ${route.path === '/blog/' ? `
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 mb-8 font-sans text-[#1C1215] space-y-6">
+        <div class="bg-white rounded-xl border border-[#E5DDD9] p-6 sm:p-8 shadow-sm">
+          <h2 class="text-xl font-semibold text-[#1C1215] mb-3">Содержание блога</h2>
+          <ol class="list-decimal list-inside space-y-1.5 text-sm text-[#922E3D]">
+            ${BLOG_ARTICLES.map((a) => `<li><a href="#${a.slug}" class="hover:underline">${a.title}</a></li>`).join('\n            ')}
+          </ol>
+        </div>
+        ${BLOG_ARTICLES.map((a) => `
+        <article id="${a.slug}" class="bg-white rounded-xl border border-[#E5DDD9] p-6 sm:p-8 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center gap-3 text-xs text-[#7C636B]">
+            <time datetime="${a.datePublished}">Опубликовано: ${a.datePublished}</time>
+            <span>Время чтения: ${a.readTime}</span>
+            <span>Автор: флористы салона «София»</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-semibold text-[#1C1215]">${a.title}</h2>
+          <div class="p-4 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-sm text-[#1C1215] leading-relaxed">
+            <strong>Коротко:</strong> ${a.abstract}
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-collapse border border-[#E5DDD9]">
+              <thead>
+                <tr class="bg-[#FAF7F5]">
+                  ${a.table[0].map((th) => `<th class="border border-[#E5DDD9] px-3 py-2 text-left font-semibold">${th}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${a.table.slice(1).map((row) => `<tr>${row.map((td) => `<td class="border border-[#E5DDD9] px-3 py-2 text-[#5C454C]">${td}</td>`).join('')}</tr>`).join('\n                ')}
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-[#1C1215] mb-2">Чек-лист от флориста</h3>
+            <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-[#5C454C]">
+              ${a.checklist.map((item) => `<li>${item}</li>`).join('\n              ')}
+            </ul>
+          </div>
+          <div class="pt-3 border-t border-[#F1EAE6] flex flex-wrap gap-2">
+            ${a.relatedLinks.map((lnk) => `<a href="${lnk.href}" class="px-3 py-1.5 rounded-lg bg-[#FDF2F4] text-[#922E3D] text-xs font-medium hover:underline">${lnk.label}</a>`).join('\n            ')}
+          </div>
+        </article>`).join('\n')}
+        <div class="bg-white rounded-xl border border-[#E5DDD9] p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 class="text-lg font-semibold text-[#1C1215]">Темы будущих публикаций о цветах в Нижнекамске</h2>
+          <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm text-[#5C454C]">
+            ${BLOG_TOPIC_PLAN.map((topic) => `<li>${topic}</li>`).join('\n            ')}
+          </ol>
+        </div>
+      </section>` : ''}
+
+      ${(route.path === '/' || route.path === '/dostavka/' || route.path === '/faq/') ? `
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 mb-8 font-sans text-[#1C1215]">
+        <div class="bg-white rounded-xl border border-[#E5DDD9] p-6 sm:p-8 shadow-sm space-y-4">
+          <h2 class="text-xl sm:text-2xl font-semibold text-[#1C1215]">Частые вопросы о доставке и заказе</h2>
+          <div class="space-y-3">
+            ${(route.path === '/dostavka/' ? FAQ_DELIVERY : route.path === '/faq/' ? FAQ_GENERAL : FAQ_HOME).map((f) => `
+            <details class="p-4 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9]">
+              <summary class="text-sm font-semibold text-[#1C1215] cursor-pointer">${f.q}</summary>
+              <p class="text-xs sm:text-sm text-[#5C454C] leading-relaxed mt-2">${f.a}</p>
+            </details>`).join('\n')}
+          </div>
+        </div>
+      </section>` : ''}
+
       <!-- 7.2 Quick Request / Callback Form -->
       <section id="quick-request" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 mb-8 font-sans text-[#1C1215]">
         <div class="bg-white rounded-xl border border-[#E5DDD9] p-6 sm:p-8 shadow-sm">
@@ -1362,8 +1455,10 @@ function generatePreRenderedHtml(route) {
 
 function generateJsonLd(route) {
   const filteredBouquets = filterBouquetsForRoute(route);
+  const priceValues = activeBouquets.map((b) => Number(b.price) || 0).filter((p) => p > 0);
+  const minCatalogPrice = priceValues.length ? Math.min(...priceValues) : 450;
+  const maxCatalogPrice = priceValues.length ? Math.max(...priceValues) : 53000;
 
-  // 1. Breadcrumbs Schema
   const breadcrumbItems = [
     {
       "@type": "ListItem",
@@ -1382,109 +1477,119 @@ function generateJsonLd(route) {
     });
   }
 
-  const breadcrumbsSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": breadcrumbItems
-  };
-
-  // 2. Organization Schema
-  const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": `${CANONICAL_BASE}/#organization`,
-    "name": "Салон цветов «София»",
-    "url": `${CANONICAL_BASE}/`,
-    "logo": {
-      "@type": "ImageObject",
-      "url": `${CANONICAL_BASE}/logo.png`
+  const graph = [
+    {
+      "@type": "WebSite",
+      "@id": `${CANONICAL_BASE}/#website`,
+      "url": `${CANONICAL_BASE}/`,
+      "name": SALON_INFO.name,
+      "inLanguage": "ru-RU",
+      "publisher": { "@id": `${CANONICAL_BASE}/#florist` }
     },
-    "telephone": "+79172563235",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "проспект Шинников, д. 13В",
-      "addressLocality": "Нижнекамск",
-      "addressRegion": "Республика Татарстан",
-      "postalCode": "423570",
-      "addressCountry": "RU"
-    },
-    "sameAs": [
-      "https://yandex.ru/maps/org/sofiya/105599949171",
-      "https://max.ru/u/f9LHodD0cOKG3_iDtqDpdmSTjHzJbBZW3_A7Z5AqjsHJp3XnDn_JixYJu6c"
-    ]
-  };
-
-  // 3. Florist / LocalBusiness Schema with AggregateRating & Reviews
-  const floristSchema = {
-    "@context": "https://schema.org",
-    "@type": "Florist",
-    "@id": `${CANONICAL_BASE}/#florist`,
-    "name": "Салон цветов «София»",
-    "alternateName": ["Цветы София", "Цветы Нижнекамск", "Доставка цветов София"],
-    "url": `${CANONICAL_BASE}${route.path}`,
-    "logo": `${CANONICAL_BASE}/logo.png`,
-    "image": `${CANONICAL_BASE}/bouquet-1.jpg`,
-    "telephone": "+79172563235",
-    "priceRange": "₽₽",
-    "currenciesAccepted": "RUB",
-    "paymentAccepted": "Cash, Credit Card, Bank Transfer, SberPay, Mir",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "проспект Шинников, д. 13В",
-      "addressLocality": "Нижнекамск",
-      "addressRegion": "Республика Татарстан",
-      "postalCode": "423570",
-      "addressCountry": "RU"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 55.6358,
-      "longitude": 51.8173
-    },
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        "opens": "08:00",
-        "closes": "21:00"
-      }
-    ],
-    "hasMap": "https://yandex.ru/maps/org/sofiya/105599949171",
-    "sameAs": [
-      "https://yandex.ru/maps/org/sofiya/105599949171",
-      "https://max.ru/u/f9LHodD0cOKG3_iDtqDpdmSTjHzJbBZW3_A7Z5AqjsHJp3XnDn_JixYJu6c"
-    ],
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "5.0",
-      "reviewCount": 101,
-      "bestRating": "5",
-      "worstRating": "1"
-    },
-    "review": REVIEWS.map(rev => ({
-      "@type": "Review",
-      "author": {
-        "@type": "Person",
-        "name": rev.author
+    {
+      "@type": "Organization",
+      "@id": `${CANONICAL_BASE}/#organization`,
+      "name": SALON_INFO.name,
+      "legalName": SALON_INFO.legalName,
+      "taxID": SALON_INFO.inn,
+      "url": `${CANONICAL_BASE}/`,
+      "logo": {
+        "@type": "ImageObject",
+        "url": `${CANONICAL_BASE}/logo.png`
       },
-      "datePublished": rev.isoDate,
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": rev.rating,
-        "bestRating": 5,
-        "worstRating": 1
+      "telephone": SALON_INFO.phoneRaw,
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": SALON_INFO.streetAddress,
+        "addressLocality": SALON_INFO.city,
+        "addressRegion": SALON_INFO.region,
+        "postalCode": SALON_INFO.postalCode,
+        "addressCountry": "RU"
       },
-      "reviewBody": rev.comment
-    }))
-  };
+      "sameAs": [
+        SALON_INFO.yandexMapsUrl,
+        SALON_INFO.maxUrl
+      ]
+    },
+    {
+      "@type": "Florist",
+      "@id": `${CANONICAL_BASE}/#florist`,
+      "name": SALON_INFO.name,
+      "alternateName": ["Цветы София", "Цветы Нижнекамск", "Доставка цветов София"],
+      "url": `${CANONICAL_BASE}/`,
+      "logo": `${CANONICAL_BASE}/logo.png`,
+      "image": `${CANONICAL_BASE}/bouquet-1.jpg`,
+      "telephone": SALON_INFO.phoneRaw,
+      "priceRange": `${minCatalogPrice}–${maxCatalogPrice} RUB`,
+      "currenciesAccepted": "RUB",
+      "paymentAccepted": "Cash, Credit Card, Bank Transfer, SberPay, T-Pay, Mir",
+      "areaServed": [
+        { "@type": "City", "name": "Нижнекамск" },
+        { "@type": "Place", "name": "Красный Ключ" },
+        { "@type": "Place", "name": "Большое Афанасово" },
+        { "@type": "Place", "name": "Нижнее Афанасово" },
+        { "@type": "Place", "name": "БСИ, ТАНЕКО, НКНХ, ТАИФ-НК" }
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": SALON_INFO.streetAddress,
+        "addressLocality": SALON_INFO.city,
+        "addressRegion": SALON_INFO.region,
+        "postalCode": SALON_INFO.postalCode,
+        "addressCountry": "RU"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": SALON_INFO.lat,
+        "longitude": SALON_INFO.lon
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "08:00",
+          "closes": "21:00"
+        }
+      ],
+      "hasMap": SALON_INFO.yandexMapsUrl,
+      "sameAs": [
+        SALON_INFO.yandexMapsUrl,
+        SALON_INFO.maxUrl
+      ],
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "5.0",
+        "reviewCount": 101,
+        "bestRating": "5",
+        "worstRating": "1"
+      },
+      "review": REVIEWS.map(rev => ({
+        "@type": "Review",
+        "author": {
+          "@type": "Person",
+          "name": rev.author
+        },
+        "datePublished": rev.isoDate,
+        "reviewRating": {
+          "@type": "Rating",
+          "ratingValue": rev.rating,
+          "bestRating": 5,
+          "worstRating": 1
+        },
+        "reviewBody": rev.comment
+      }))
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${CANONICAL_BASE}${route.path}#breadcrumb`,
+      "itemListElement": breadcrumbItems
+    }
+  ];
 
-  let extraSchemas = '';
-
-  // 3. ItemList with Product + Offer Schema
-  if (filteredBouquets.length > 0) {
-    const itemListSchema = {
-      "@context": "https://schema.org",
+  if (filteredBouquets.length > 0 && route.pageType !== 'info') {
+    graph.push({
       "@type": "ItemList",
+      "@id": `${CANONICAL_BASE}${route.path}#itemlist`,
       "name": route.h1,
       "numberOfItems": filteredBouquets.length,
       "itemListElement": filteredBouquets.map((b, idx) => ({
@@ -1492,85 +1597,70 @@ function generateJsonLd(route) {
         "position": idx + 1,
         "item": {
           "@type": "Product",
+          "@id": `${CANONICAL_BASE}/#product-${b.id}`,
+          "sku": String(b.id),
           "name": b.title,
-          "image": b.image && b.image.startsWith('http') ? b.image : `${CANONICAL_BASE}${b.image}`,
-          "description": b.description,
+          "image": b.image && b.image.startsWith('http') ? b.image : `${CANONICAL_BASE}${b.image || '/bouquet-1.jpg'}`,
+          "description": b.description || `${b.title} с доставкой по Нижнекамску от 30 минут.`,
           "category": b.category,
           "offers": {
             "@type": "Offer",
             "priceCurrency": "RUB",
-            "price": b.price,
-            "priceValidUntil": "2026-12-31",
+            "price": Number(b.price) || 0,
             "availability": b.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
             "url": `${CANONICAL_BASE}${route.path}#product-${b.id}`,
-            "seller": {
-              "@type": "Florist",
-              "name": "Салон цветов «София»"
-            }
+            "seller": { "@id": `${CANONICAL_BASE}/#florist` }
           }
         }
       }))
-    };
-
-    extraSchemas += `
-      <script type="application/ld+json">
-        ${JSON.stringify(itemListSchema, null, 2)}
-      </script>
-    `;
+    });
   }
 
-  // 4. FAQPage Schema for /faq/
-  if (route.path === '/faq/') {
-    const faqSchema = {
-      "@context": "https://schema.org",
+  const faqList =
+    route.path === '/' ? FAQ_HOME :
+    route.path === '/dostavka/' ? FAQ_DELIVERY :
+    route.path === '/faq/' ? FAQ_GENERAL :
+    null;
+
+  if (faqList) {
+    graph.push({
       "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Как быстро вы доставляете цветы по Нижнекамску?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Стандартное время доставки готового букета по Нижнекамску составляет от 30 до 60 минут с момента подтверждения заказа."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Присылаете ли вы фото букета до отправки?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Да, обязательно. Мы отправляем детальные фотографии собранной композиции в MAX перед передачей курьеру, чтобы вы могли оценить результат."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Что входит в стоимость букета?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "В каждый заказ входит авторская флористическая сборка, защитная транспортировочная упаковка и предварительный фотоотчет в MAX перед выездом курьера."
-          }
+      "@id": `${CANONICAL_BASE}${route.path}#faq`,
+      "mainEntity": faqList.map((f) => ({
+        "@type": "Question",
+        "name": f.q,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": f.a
         }
-      ]
-    };
-
-    extraSchemas += `
-      <script type="application/ld+json">
-        ${JSON.stringify(faqSchema, null, 2)}
-      </script>
-    `;
+      }))
+    });
   }
 
-  return `
-    <script type="application/ld+json">
-      ${JSON.stringify(organizationSchema, null, 2)}
-    </script>
-    <script type="application/ld+json">
-      ${JSON.stringify(floristSchema, null, 2)}
-    </script>
-    <script type="application/ld+json">
-      ${JSON.stringify(breadcrumbsSchema, null, 2)}
-    </script>
-    ${extraSchemas}
-  `;
+  if (route.path === '/blog/') {
+    for (const a of BLOG_ARTICLES) {
+      graph.push({
+        "@type": "BlogPosting",
+        "@id": `${CANONICAL_BASE}/blog/#article-${a.slug}`,
+        "headline": a.title,
+        "abstract": a.abstract,
+        "datePublished": a.datePublished,
+        "dateModified": a.dateModified,
+        "inLanguage": "ru-RU",
+        "mainEntityOfPage": `${CANONICAL_BASE}/blog/#${a.slug}`,
+        "author": { "@id": `${CANONICAL_BASE}/#florist` },
+        "publisher": { "@id": `${CANONICAL_BASE}/#florist` },
+        "image": `${CANONICAL_BASE}/bouquet-1.jpg`
+      });
+    }
+  }
+
+  const unified = {
+    "@context": "https://schema.org",
+    "@graph": graph
+  };
+
+  return `<script type="application/ld+json">\n${JSON.stringify(unified, null, 2)}\n</script>`;
 }
 
 function materializeBouquetImages(bouquets) {
@@ -1622,18 +1712,20 @@ function materializeBouquetImages(bouquets) {
 async function runPrerender() {
   process.stdout.write(`[SSG] Starting SSG Pre-rendering for ${ROUTES.length} landing pages...\n`);
 
-  // Try to load live catalog from cloud backend or local snapshot
+  // Try to load live catalog from production VPS backend or fallback snapshot
   try {
-    const res = await fetch('https://sitesophiya.vercel.app/api/catalog?t=' + Date.now());
+    const res = await fetch(`${CANONICAL_BASE}/api/catalog?t=${Date.now()}`, {
+      signal: AbortSignal.timeout(10000),
+    });
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
-        process.stdout.write(`[Cloud] Fetched ${data.length} live bouquets from cloud for pre-rendering!\n`);
+        process.stdout.write(`[Cloud] Fetched ${data.length} live bouquets from production API for pre-rendering!\n`);
         activeBouquets = data;
       }
     }
   } catch (err) {
-    process.stdout.write(`[Warn] Cloud fetch skipped during build, checking snapshot: ${err.message}\n`);
+    process.stdout.write(`[Warn] Production catalog fetch skipped during build, checking snapshot: ${err.message}\n`);
   }
 
   if (activeBouquets === BOUQUETS) {
@@ -1693,8 +1785,10 @@ async function runPrerender() {
     // 3. Remove keywords if present
     pageHtml = pageHtml.replace(/<meta name="keywords".*?>\s*/gi, '');
 
-    // 4. Canonical replacement
+    // 4. Canonical & hreflang replacement
     pageHtml = pageHtml.replace(/<link rel="canonical" href=".*?" \/>/s, `<link rel="canonical" href="${canonicalUrl}" />`);
+    pageHtml = pageHtml.replace(/<link rel="alternate" hreflang="ru" href=".*?" \/>/s, `<link rel="alternate" hreflang="ru" href="${canonicalUrl}" />`);
+    pageHtml = pageHtml.replace(/<link rel="alternate" hreflang="x-default" href=".*?" \/>/s, `<link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`);
 
     // 5. Open Graph updates
     pageHtml = pageHtml.replace(/<meta property="og:title" content=".*?" \/>/s, `<meta property="og:title" content="${route.title}" />`);
@@ -1746,7 +1840,21 @@ async function runPrerender() {
     process.stdout.write(`[SSG] SPA Fallback generated: /${spa.slug}/ -> /dist/${spa.slug}/index.html\n`);
   }
 
-  process.stdout.write(`\n[SSG] Successfully pre-rendered all ${generatedCount} landing pages + 4 SPA routes with raw HTML, strict filtering, and Stage 3 Schema.org!\n`);
+  // 11. Auto-generate SEO & GEO files (sitemap.xml, llms.txt, llms-full.txt, rss.xml, yml.xml, feed.yml)
+  const generatedFiles = [
+    ['sitemap.xml', generateSitemapXml(ROUTES, CANONICAL_BASE)],
+    ['llms.txt', generateLlmsTxt(ROUTES, activeBouquets, CANONICAL_BASE)],
+    ['llms-full.txt', generateLlmsFullTxt(ROUTES, activeBouquets, CANONICAL_BASE)],
+    ['rss.xml', generateRssXml(CANONICAL_BASE)],
+    ['yml.xml', generateYmlXml(activeBouquets, CANONICAL_BASE)],
+    ['feed.yml', generateYmlXml(activeBouquets, CANONICAL_BASE)],
+  ];
+  for (const [name, content] of generatedFiles) {
+    fs.writeFileSync(path.resolve(DIST_DIR, name), content, 'utf8');
+    process.stdout.write(`[SEO/GEO] Generated: /dist/${name}\n`);
+  }
+
+  process.stdout.write(`\n[SSG] Successfully pre-rendered all ${generatedCount} landing pages + 4 SPA routes + SEO/GEO manifests!\n`);
 }
 
 runPrerender().catch(err => {

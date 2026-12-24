@@ -1,0 +1,17 @@
+/* Салон цветов «София» (г. Нижнекамск) */
+/* Site: https://цветы-софия.рф (https://xn----ctbjn3arftl7c8b.xn--p1ai/) */
+
+/* TEAM */
+Business: Салон цветов «София» (ИП Обручников Дмитрий Владимирович)
+Location: г. Нижнекамск, пр. Шинников, д. 13В, Республика Татарстан, Россия
+Contact: +7 (917) 256-32-35
+MAX: https://max.ru/u/f9LHodD0cOKG3_iDtqDpdmSTjHzJbBZW3_A7Z5AqjsHJp3XnDn_JixYJu6c
+Yandex Maps: https://yandex.ru/maps/org/sofiya/105599949171
+
+Developer: bypetrov (https://bypetrov.com)
+
+/* SITE */
+Language: Russian (ru-RU)
+Standards: HTML5, CSS3, Schema.org JSON-LD @graph, Open Graph, RSS 2.0, YML, llms.txt
+Fonts: Manrope Variable (local woff2), Faberge Regular (local otf)
+Compliance: 152-FZ (Russian hosting, no third-party foreign fonts or trackers)
