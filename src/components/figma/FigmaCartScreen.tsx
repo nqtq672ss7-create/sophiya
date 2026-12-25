@@ -808,48 +808,57 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
   if (items.length === 0) {
     return (
       <div className="min-h-[60vh] bg-[#FAF7F5] flex flex-col items-center justify-center p-6 text-center my-8">
-        <div className="w-20 h-20 rounded-xl bg-white border border-[#E5DDD9] flex items-center justify-center mb-5 shadow-xs">
-          <ShoppingBag className="w-8 h-8 text-[#C5A880]" />
+        <div className="bg-white rounded-[28px] p-10 sm:p-12 max-w-md w-full flex flex-col items-center">
+          <div className="w-16 h-16 rounded-[999px] bg-[#F2ECE7] flex items-center justify-center mb-5">
+            <ShoppingBag className="w-7 h-7 text-[#922E3D]" />
+          </div>
+          <h2 className="font-sans font-semibold text-2xl text-[#1C1215] mb-2">
+            Ваша корзина пуста
+          </h2>
+          <p className="text-xs sm:text-sm text-[#6E565E] max-w-xs mb-7 leading-relaxed">
+            Выберите свежие букеты из каталога, и мы бережно доставим их по Нижнекамску.
+          </p>
+          <button
+            onClick={onExploreCatalog}
+            className="h-12 px-7 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer active:scale-95"
+          >
+            <span>Перейти в каталог</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
-        <h2 className="font-sans font-semibold text-2xl sm:text-3xl text-[#1C1215] mb-2">
-          Ваша корзина пуста
-        </h2>
-        <p className="text-xs sm:text-sm text-[#5C454C] font-light max-w-sm mb-8 leading-relaxed">
-          Выберите свежие авторские букеты из нашего каталога, и мы бережно доставим их по Нижнекамску.
-        </p>
-        <button
-          onClick={onExploreCatalog}
-          className="px-8 py-4 rounded-xl bg-[#6C1E26] hover:bg-[#5A121A] text-white text-xs uppercase tracking-[0.15em] font-medium inline-flex items-center gap-2 shadow-md transition-colors"
-        >
-          <span>Перейти в каталог</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
       </div>
     );
   }
 
-  // 4. Variant 2 Checkout: 2 Columns on Desktop + Sticky Summary
-  return (
-    <div className="min-h-screen bg-[#FAF7F5] py-8 sm:py-12 pb-28 sm:pb-14 px-4 sm:px-6 animate-fadeIn">
-      <div className="max-w-5xl mx-auto">
-        <h1 className="font-sans font-semibold text-2xl sm:text-3xl text-[#1C1215] mb-6">
-          Ваш заказ
-        </h1>
+  // 4. Airy Couture Checkout: 2 Columns on Desktop + Sticky Summary
+  const totalItemsCount = items.reduce((sum, i) => sum + i.quantity, 0);
 
-        <form onSubmit={handleCheckout} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start ym-hide-content">
-          {/* Left Column: Items + Delivery & Recipient Form */}
-          <div className="lg:col-span-7 min-w-0 space-y-4">
-            {/* Cart items list */}
-            <div className="space-y-3">
+  return (
+    <div className="min-h-screen bg-[#FAF7F5] py-7 sm:py-11 pb-28 sm:pb-16 px-4 sm:px-6 animate-fadeIn">
+      <div className="max-w-[1160px] mx-auto">
+        <div className="flex items-baseline justify-between gap-4 mb-6 sm:mb-7">
+          <h1 className="font-sans font-semibold text-2xl sm:text-[32px] tracking-tight text-[#1C1215]">
+            Ваш заказ
+          </h1>
+          <span className="text-xs sm:text-sm text-[#7C636B] font-medium">
+            {totalItemsCount} {totalItemsCount === 1 ? 'позиция' : totalItemsCount < 5 ? 'позиции' : 'позиций'}
+          </span>
+        </div>
+
+        <form onSubmit={handleCheckout} className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start ym-hide-content">
+          {/* Left Column: Items + Upsells + Delivery & Recipient Form */}
+          <div className="lg:col-span-7 min-w-0 space-y-5">
+            {/* Cart items list (Single airy borderless card) */}
+            <div className="bg-white rounded-[24px] divide-y divide-[#F3ECE8] overflow-hidden">
               {items.map((item) => (
                 <div
                   key={item.bouquet.id}
-                  className="bg-white rounded-xl p-3.5 sm:p-4 border border-[#EAE2DF] shadow-xs flex items-center gap-3.5 relative"
+                  className="p-4 sm:p-5 flex items-center gap-4 relative"
                 >
                   <button
                     type="button"
                     onClick={() => onRemoveItem(item.bouquet.id)}
-                    className="absolute top-3 right-3 p-1 text-[#A8969C] hover:text-[#6C1E26] transition-colors"
+                    className="absolute top-4 right-4 w-7 h-7 rounded-[999px] hover:bg-[#F5F0EC] text-[#A8969C] hover:text-[#922E3D] flex items-center justify-center transition-colors cursor-pointer"
                     aria-label="Удалить товар"
                   >
                     <X className="w-4 h-4" />
@@ -858,55 +867,55 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                   <img
                     src={item.bouquet.image || '/bouquet-1.jpg'}
                     alt={formatBouquetAlt(item.bouquet.title)}
-                    className={`w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-xl object-cover shrink-0 bg-[#FAF7F5] ${
+                    className={`w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] rounded-[16px] object-cover shrink-0 bg-[#FAF7F5] ${
                       !item.bouquet.inStock ? 'grayscale opacity-70' : ''
                     }`}
                   />
 
-                  <div className="flex-1 min-w-0 pr-5">
-                    <span className="text-[10px] uppercase tracking-widest text-[#922E3D] font-semibold">
+                  <div className="flex-1 min-w-0 pr-7">
+                    <span className="text-[10px] uppercase tracking-[0.12em] text-[#922E3D] font-semibold">
                       {item.bouquet.category}
                     </span>
-                    <h3 className="text-sm sm:text-base font-medium text-[#1C1215] leading-snug line-clamp-2">
+                    <h3 className="text-sm sm:text-[15px] font-medium text-[#1C1215] leading-snug line-clamp-2 mt-0.5">
                       {item.bouquet.title}
                     </h3>
 
                     {!item.bouquet.inStock ? (
-                      <div className="mt-1.5">
-                        <span className="text-xs font-bold text-[#6C1E26] block">Нет в наличии</span>
+                      <div className="mt-2">
+                        <span className="text-xs font-semibold text-[#922E3D] block">Нет в наличии</span>
                         <button
                           type="button"
                           onClick={onExploreCatalog}
-                          className="text-[11px] italic underline text-[#6E565B] hover:text-[#6C1E26]"
+                          className="text-[11px] underline text-[#6E565B] hover:text-[#922E3D] cursor-pointer"
                         >
                           Подобрать похожее
                         </button>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between mt-2.5">
-                        <div className="inline-flex items-center border border-[#EAE2DF] rounded-xl bg-[#FAF7F5] h-8">
+                      <div className="flex items-center justify-between gap-3 mt-3">
+                        <div className="inline-flex items-center rounded-[999px] bg-[#F5F0EC] h-9 px-1">
                           <button
                             type="button"
                             onClick={() => onUpdateQuantity(item.bouquet.id, -1)}
-                            className="w-8 h-full flex items-center justify-center text-[#1C1215] hover:text-[#6C1E26]"
+                            className="w-8 h-full flex items-center justify-center text-[#5C454C] hover:text-[#922E3D] cursor-pointer transition-colors"
                             aria-label="Уменьшить"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="w-7 text-center text-xs font-semibold text-[#1C1215]">
+                          <span className="w-7 text-center text-xs font-semibold text-[#1C1215] tabular-nums">
                             {item.quantity}
                           </span>
                           <button
                             type="button"
                             onClick={() => onUpdateQuantity(item.bouquet.id, 1)}
-                            className="w-8 h-full flex items-center justify-center text-[#1C1215] hover:text-[#6C1E26]"
+                            className="w-8 h-full flex items-center justify-center text-[#5C454C] hover:text-[#922E3D] cursor-pointer transition-colors"
                             aria-label="Увеличить"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
-                        <strong className="text-base sm:text-lg font-bold text-[#6C1E26]">
+                        <strong className="text-base sm:text-[17px] font-bold text-[#1C1215] tabular-nums">
                           {(item.bouquet.price * item.quantity).toLocaleString('ru-RU')} ₽
                         </strong>
                       </div>
@@ -916,45 +925,43 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
               ))}
             </div>
 
-            {/* Cross-sell Upsell Strip */}
+            {/* Cross-sell Upsell Strip (Flowwow-style borderless edge-to-edge cards) */}
             {onAddToCart && upsellCandidates.length > 0 && (
-              <div className="bg-white rounded-xl p-4 border border-[#EAE2DF] shadow-xs space-y-2.5">
+              <div className="bg-white rounded-[24px] p-5 sm:p-6 space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-semibold text-[#1C1215]">
+                  <span className="text-sm sm:text-[15px] font-semibold text-[#1C1215]">
                     Сделайте подарок ещё приятнее
                   </span>
-                  <span className="text-[11px] text-[#7C636B]">В 1 клик к букету</span>
+                  <span className="text-[11px] text-[#8E7A80]">В 1 клик к букету</span>
                 </div>
-                <div className="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                <div className="flex gap-3 overflow-x-auto pb-1 no-scrollbar">
                   {upsellCandidates.map((b) => (
                     <div
                       key={b.id}
-                      className="w-40 shrink-0 rounded-xl border border-[#EAE2DF] bg-[#FAF7F5] p-2 flex flex-col justify-between gap-2"
+                      className="w-[152px] shrink-0 rounded-[18px] bg-[#FAF7F5] overflow-hidden flex flex-col justify-between"
                     >
-                      <div className="space-y-1.5">
+                      <div>
                         <img
                           src={b.image || '/bouquet-1.jpg'}
                           alt={formatBouquetAlt(b.title)}
-                          className="w-full h-24 rounded-lg object-cover bg-white"
+                          className="w-full h-[112px] object-cover bg-[#F2ECE7]"
                           loading="lazy"
                         />
-                        <div className="text-[11px] font-medium text-[#1C1215] line-clamp-2 leading-snug">
+                        <div className="px-2.5 pt-2.5 pb-1.5 text-[11.5px] font-medium text-[#1C1215] line-clamp-2 leading-snug min-h-[38px]">
                           {b.title}
                         </div>
                       </div>
-                      <div className="flex items-center justify-between gap-1 pt-1">
-                        <span className="text-xs font-bold text-[#1C1215] tabular-nums">
-                          {b.price.toLocaleString('ru-RU')} ₽
-                        </span>
+                      <div className="px-2.5 pb-2.5 pt-1">
                         <button
                           type="button"
                           onClick={() => {
                             onAddToCart(b);
                             trackGoal('add_to_cart', { source: 'cart_upsell', id: b.id });
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-[#6C1E26] hover:bg-[#521319] text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                          className="w-full h-8 rounded-[999px] bg-[#F2ECE7] hover:bg-[#922E3D] text-[#1C1215] hover:text-white text-xs font-semibold cursor-pointer transition-colors flex items-center justify-center gap-1.5 tabular-nums active:scale-95"
                         >
-                          + Добавить
+                          <span>{b.price.toLocaleString('ru-RU')} ₽</span>
+                          <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
@@ -964,14 +971,14 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
             )}
 
             {/* Delivery & Form Card */}
-            <div className="bg-white rounded-xl p-4 sm:p-6 border border-[#EAE2DF] shadow-xs space-y-4">
-              {/* Burgundy Toggle: Доставка / Самовывоз */}
-              <div className="p-1 rounded-xl bg-[#6C1E26] grid grid-cols-2 gap-1">
+            <div className="bg-white rounded-[24px] p-5 sm:p-7 space-y-5">
+              {/* Soft Capsule Toggle: Доставка / Самовывоз */}
+              <div className="p-1 rounded-[999px] bg-[#F2ECE7] grid grid-cols-2 gap-1">
                 <button
                   type="button"
                   onClick={() => setDeliveryType('delivery')}
-                  className={`py-2.5 rounded-lg text-xs font-semibold transition-colors ${
-                    deliveryType === 'delivery' ? 'bg-white text-[#6C1E26] shadow-xs' : 'text-white/90'
+                  className={`h-10 rounded-[999px] text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer ${
+                    deliveryType === 'delivery' ? 'bg-[#922E3D] text-white' : 'text-[#5C454C] hover:text-[#1C1215]'
                   }`}
                 >
                   Доставка ({deliveryCost > 0 ? `${deliveryCost} ₽` : '0 ₽'})
@@ -979,8 +986,8 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setDeliveryType('pickup')}
-                  className={`py-2.5 rounded-lg text-xs font-semibold transition-colors ${
-                    deliveryType === 'pickup' ? 'bg-white text-[#6C1E26] shadow-xs' : 'text-white/90'
+                  className={`h-10 rounded-[999px] text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer ${
+                    deliveryType === 'pickup' ? 'bg-[#922E3D] text-white' : 'text-[#5C454C] hover:text-[#1C1215]'
                   }`}
                 >
                   Самовывоз
@@ -988,13 +995,13 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
               </div>
 
               {deliveryType === 'pickup' && (
-                <div className="text-center text-xs text-[#6C1E26] font-medium bg-[#FAF7F5] py-2 px-3 rounded-xl border border-[#EAE2DF]">
-                  г. Нижнекамск, пр. Шинников, 13В, Ежедневно 08:00–21:00
+                <div className="text-center text-xs text-[#922E3D] font-medium bg-[#FAF7F5] py-2.5 px-4 rounded-[14px]">
+                  г. Нижнекамск, пр. Шинников, 13В, ежедневно 08:00–21:00
                 </div>
               )}
 
               {/* Переключатель Получу сам / В подарок */}
-              <div className="grid grid-cols-2 p-1 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] gap-1">
+              <div className="grid grid-cols-2 p-1 rounded-[999px] bg-[#F5F0EC] gap-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -1003,8 +1010,8 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                     setIsAnonymous(false);
                     setDoNotCallRecipient(false);
                   }}
-                  className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                    samePerson ? 'bg-white text-[#6C1E26] shadow-xs border border-[#EAE2DF]' : 'text-[#5C454C] hover:text-[#1C1215]'
+                  className={`h-9 rounded-[999px] text-xs font-semibold transition-colors cursor-pointer ${
+                    samePerson ? 'bg-white text-[#1C1215]' : 'text-[#7C636B] hover:text-[#1C1215]'
                   }`}
                 >
                   Получу сам
@@ -1012,8 +1019,8 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setSamePerson(false)}
-                  className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                    !samePerson ? 'bg-white text-[#6C1E26] shadow-xs border border-[#EAE2DF]' : 'text-[#5C454C] hover:text-[#1C1215]'
+                  className={`h-9 rounded-[999px] text-xs font-semibold transition-colors cursor-pointer ${
+                    !samePerson ? 'bg-white text-[#1C1215]' : 'text-[#7C636B] hover:text-[#1C1215]'
                   }`}
                 >
                   Отправляю в подарок
@@ -1021,36 +1028,36 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
               </div>
 
               {/* О получателе / Ваши контакты */}
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">
                   {samePerson ? 'Ваши контакты' : 'О получателе'}
                 </div>
-                <div className="h-11 px-3.5 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] focus-within:border-[#6C1E26] flex items-center gap-3">
-                  <Smile className="w-4 h-4 text-[#6C1E26] shrink-0" />
+                <div className="h-12 px-4 rounded-[14px] bg-[#F5F0EC] focus-within:bg-[#EFEAE5] flex items-center gap-3 transition-colors">
+                  <Smile className="w-4 h-4 text-[#922E3D] shrink-0" />
                   <input
                     type="text"
                     required
                     value={recipientName}
                     onChange={(e) => setRecipientName(e.target.value)}
                     placeholder={samePerson ? 'Ваше имя' : 'Имя получателя'}
-                    className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
+                    className="w-full text-xs sm:text-sm text-[#1C1215] placeholder:text-[#9A878D] bg-transparent focus:outline-none"
                   />
                 </div>
 
-                <div className="h-11 px-3.5 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] focus-within:border-[#6C1E26] flex items-center gap-3">
-                  <Phone className="w-4 h-4 text-[#6C1E26] shrink-0" />
+                <div className="h-12 px-4 rounded-[14px] bg-[#F5F0EC] focus-within:bg-[#EFEAE5] flex items-center gap-3 transition-colors">
+                  <Phone className="w-4 h-4 text-[#922E3D] shrink-0" />
                   <input
                     type="tel"
                     required
                     value={recipientPhone}
                     onChange={(e) => setRecipientPhone(e.target.value)}
                     placeholder="+7 (___) ___-__-__"
-                    className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
+                    className="w-full text-xs sm:text-sm text-[#1C1215] placeholder:text-[#9A878D] bg-transparent focus:outline-none"
                   />
                 </div>
 
                 {deliveryType === 'delivery' && (
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {!samePerson && (
                       <label className="flex items-center gap-2.5 pt-0.5 cursor-pointer">
                         <input
@@ -1064,7 +1071,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                               setManualZone('city');
                             }
                           }}
-                          className="w-4 h-4 rounded accent-[#6C1E26]"
+                          className="w-4 h-4 rounded accent-[#922E3D]"
                         />
                         <span className="text-xs text-[#5C454C]">
                           Не знаю адрес, уточните у получателя по телефону
@@ -1076,11 +1083,11 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                       <>
                         <div className="relative">
                           <div
-                            className={`h-11 px-3.5 rounded-xl bg-[#FAF7F5] border flex items-center gap-3 transition-colors ${
-                              isAddressFocused || showDeliveryMap ? 'border-[#6C1E26]' : 'border-[#EAE2DF]'
+                            className={`h-12 px-4 rounded-[14px] flex items-center gap-3 transition-colors ${
+                              isAddressFocused || showDeliveryMap ? 'bg-[#EFEAE5]' : 'bg-[#F5F0EC]'
                             }`}
                           >
-                            <MapPin className="w-4 h-4 text-[#6C1E26] shrink-0" />
+                            <MapPin className="w-4 h-4 text-[#922E3D] shrink-0" />
                             <input
                               type="text"
                               required
@@ -1097,19 +1104,19 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                                 setManualZone(null);
                               }}
                               placeholder="Улица, дом, квартира или пригород"
-                              className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
+                              className="w-full text-xs sm:text-sm text-[#1C1215] placeholder:text-[#9A878D] bg-transparent focus:outline-none"
                             />
                             <button
                               type="button"
                               onClick={() => setShowDeliveryMap((v) => !v)}
-                              className="text-[11px] font-medium text-[#6C1E26] shrink-0 hover:underline"
+                              className="text-xs font-medium text-[#922E3D] shrink-0 hover:underline cursor-pointer"
                             >
                               {showDeliveryMap ? 'Скрыть карту' : 'Карта'}
                             </button>
                           </div>
 
                           {isAddressFocused && filteredSuggestions.length > 0 && (
-                            <div className="absolute left-0 right-0 top-12 z-20 bg-white border border-[#EAE2DF] rounded-xl shadow-lg max-h-52 overflow-y-auto divide-y divide-[#F3ECE9]">
+                            <div className="absolute left-0 right-0 top-[52px] z-20 bg-white ring-1 ring-[#EAE2DF] rounded-[18px] max-h-52 overflow-y-auto divide-y divide-[#F3ECE9]">
                               {filteredSuggestions.map((s) => (
                                 <button
                                   key={s.label}
@@ -1121,11 +1128,11 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                                     setIsAddressFocused(false);
                                     setShowDeliveryMap(true);
                                   }}
-                                  className="w-full px-3.5 py-2.5 text-left hover:bg-[#FAF7F5] flex items-center justify-between gap-2 text-xs transition-colors"
+                                  className="w-full px-4 py-2.5 text-left hover:bg-[#FAF7F5] flex items-center justify-between gap-2 text-xs transition-colors"
                                 >
                                   <span className="text-[#1C1215] font-medium truncate">{s.label}</span>
                                   <span
-                                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${
+                                    className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-[999px] shrink-0 ${
                                       s.zone === 'suburb'
                                         ? 'bg-amber-100 text-amber-800'
                                         : 'bg-emerald-100 text-emerald-800'
@@ -1140,18 +1147,18 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                         </div>
 
                         {showDeliveryMap && (
-                          <div className="rounded-xl border border-[#EAE2DF] bg-[#FAF7F5] p-2.5 space-y-2 animate-fadeIn">
+                          <div className="rounded-[18px] bg-[#FAF7F5] p-3.5 space-y-2.5 animate-fadeIn">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-[11px] font-medium text-[#5C454C]">
                                 Зона доставки на карте Нижнекамска:
                               </span>
-                              <div className="inline-flex rounded-lg bg-white border border-[#EAE2DF] p-0.5 gap-0.5">
+                              <div className="inline-flex rounded-[999px] bg-[#EFEAE5] p-0.5 gap-0.5">
                                 <button
                                   type="button"
                                   onClick={() => setManualZone('city')}
-                                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                                  className={`px-3 py-1 rounded-[999px] text-[11px] font-semibold transition-colors cursor-pointer ${
                                     deliveryZone === 'city'
-                                      ? 'bg-[#6C1E26] text-white'
+                                      ? 'bg-[#922E3D] text-white'
                                       : 'text-[#5C454C] hover:text-[#1C1215]'
                                   }`}
                                 >
@@ -1160,9 +1167,9 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setManualZone('suburb')}
-                                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                                  className={`px-3 py-1 rounded-[999px] text-[11px] font-semibold transition-colors cursor-pointer ${
                                     deliveryZone === 'suburb'
-                                      ? 'bg-[#6C1E26] text-white'
+                                      ? 'bg-[#922E3D] text-white'
                                       : 'text-[#5C454C] hover:text-[#1C1215]'
                                   }`}
                                 >
@@ -1171,7 +1178,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                               </div>
                             </div>
 
-                            <div className="w-full h-44 rounded-lg overflow-hidden border border-[#EAE2DF] bg-white">
+                            <div className="w-full h-44 rounded-[14px] overflow-hidden bg-white">
                               <iframe
                                 src={buildYandexMapSearchUrl(debouncedMapQuery)}
                                 title="Карта доставки Нижнекамска"
@@ -1190,19 +1197,19 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                         )}
                       </>
                     ) : (
-                      <div className="p-3 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-[11px] text-[#5C454C] leading-relaxed">
+                      <div className="p-3.5 rounded-[14px] bg-[#FAF7F5] text-xs text-[#5C454C] leading-relaxed">
                         Флорист сам свяжется с получателем, уточнит удобный адрес и время вручения.
                       </div>
                     )}
 
                     {!samePerson && (
-                      <div className="space-y-1.5 pt-0.5">
+                      <div className="space-y-2 pt-0.5">
                         <label className="flex items-center gap-2.5 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={isAnonymous}
                             onChange={(e) => setIsAnonymous(e.target.checked)}
-                            className="w-4 h-4 rounded accent-[#6C1E26]"
+                            className="w-4 h-4 rounded accent-[#922E3D]"
                           />
                           <span className="text-xs text-[#5C454C]">Доставить анонимно (не говорить, от кого букет)</span>
                         </label>
@@ -1211,7 +1218,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                             type="checkbox"
                             checked={doNotCallRecipient}
                             onChange={(e) => setDoNotCallRecipient(e.target.checked)}
-                            className="w-4 h-4 rounded accent-[#6C1E26]"
+                            className="w-4 h-4 rounded accent-[#922E3D]"
                           />
                           <span className="text-xs text-[#5C454C]">Не звонить получателю заранее (сюрприз)</span>
                         </label>
@@ -1225,7 +1232,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                     type="checkbox"
                     checked={addPostcard}
                     onChange={(e) => setAddPostcard(e.target.checked)}
-                    className="w-4 h-4 rounded accent-[#6C1E26]"
+                    className="w-4 h-4 rounded accent-[#922E3D]"
                   />
                   <span className="text-xs text-[#5C454C]">Добавить открытку с текстом (бесплатно)</span>
                 </label>
@@ -1236,15 +1243,15 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                     value={postcardText}
                     onChange={(e) => setPostcardText(e.target.value)}
                     placeholder="Напишите текст для открытки..."
-                    className="w-full p-3 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-xs sm:text-sm text-[#1C1215] focus:border-[#6C1E26] focus:outline-none resize-none"
+                    className="w-full p-3.5 rounded-[14px] bg-[#F5F0EC] focus:bg-[#EFEAE5] text-xs sm:text-sm text-[#1C1215] placeholder:text-[#9A878D] focus:outline-none resize-none transition-colors"
                   />
                 )}
               </div>
 
               {/* Время доставки */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">Время доставки</div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <input
                     type="date"
                     min={getTodayIso()}
@@ -1257,12 +1264,12 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                         setDeliveryDay(nextDay);
                       }
                     }}
-                    className="w-full min-w-0 h-11 px-3 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-xs text-[#1C1215] focus:border-[#6C1E26] focus:outline-none"
+                    className="w-full min-w-0 h-12 px-3.5 rounded-[14px] bg-[#F5F0EC] focus:bg-[#EFEAE5] text-xs sm:text-sm text-[#1C1215] focus:outline-none transition-colors"
                   />
                   <select
                     value={deliverySlot}
                     onChange={(e) => setDeliverySlot(e.target.value)}
-                    className="w-full min-w-0 h-11 px-2.5 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-xs text-[#1C1215] focus:border-[#6C1E26] focus:outline-none"
+                    className="w-full min-w-0 h-12 px-3.5 rounded-[14px] bg-[#F5F0EC] focus:bg-[#EFEAE5] text-xs sm:text-sm text-[#1C1215] focus:outline-none transition-colors"
                   >
                     {(availableSlots.length > 0 ? availableSlots : TIME_SLOTS).map((slot) => (
                       <option key={slot} value={slot}>
@@ -1274,73 +1281,73 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
               </div>
 
               {/* О заказчике (если отправка в подарок) + чек и комментарий */}
-              <div className="space-y-2.5 pt-1">
+              <div className="space-y-3 pt-1">
                 {!samePerson && (
-                  <div className="space-y-2.5 pt-1">
+                  <div className="space-y-3 pt-1">
                     <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">
                       Ваши контакты (для фотоотчёта и чека)
                     </div>
-                    <div className="h-11 px-3.5 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] focus-within:border-[#6C1E26] flex items-center gap-3">
-                      <Smile className="w-4 h-4 text-[#6C1E26] shrink-0" />
+                    <div className="h-12 px-4 rounded-[14px] bg-[#F5F0EC] focus-within:bg-[#EFEAE5] flex items-center gap-3 transition-colors">
+                      <Smile className="w-4 h-4 text-[#922E3D] shrink-0" />
                       <input
                         type="text"
                         required
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="Ваше имя"
-                        className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
+                        className="w-full text-xs sm:text-sm text-[#1C1215] placeholder:text-[#9A878D] bg-transparent focus:outline-none"
                       />
                     </div>
-                    <div className="h-11 px-3.5 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] focus-within:border-[#6C1E26] flex items-center gap-3">
-                      <Phone className="w-4 h-4 text-[#6C1E26] shrink-0" />
+                    <div className="h-12 px-4 rounded-[14px] bg-[#F5F0EC] focus-within:bg-[#EFEAE5] flex items-center gap-3 transition-colors">
+                      <Phone className="w-4 h-4 text-[#922E3D] shrink-0" />
                       <input
                         type="tel"
                         required
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         placeholder="Ваш телефон +7 (___) ___-__-__"
-                        className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
+                        className="w-full text-xs sm:text-sm text-[#1C1215] placeholder:text-[#9A878D] bg-transparent focus:outline-none"
                       />
                     </div>
                   </div>
                 )}
 
-                <div className="h-11 px-3.5 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] focus-within:border-[#6C1E26] flex items-center gap-3">
-                  <Mail className="w-4 h-4 text-[#6C1E26] shrink-0" />
+                <div className="h-12 px-4 rounded-[14px] bg-[#F5F0EC] focus-within:bg-[#EFEAE5] flex items-center gap-3 transition-colors">
+                  <Mail className="w-4 h-4 text-[#922E3D] shrink-0" />
                   <input
                     type="email"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder="Email для электронного чека (необязательно)"
-                    className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
+                    className="w-full text-xs sm:text-sm text-[#1C1215] placeholder:text-[#9A878D] bg-transparent focus:outline-none"
                   />
                 </div>
 
-                <div className="h-11 px-3.5 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] focus-within:border-[#6C1E26] flex items-center gap-3">
-                  <MessageSquare className="w-4 h-4 text-[#6C1E26] shrink-0" />
+                <div className="h-12 px-4 rounded-[14px] bg-[#F5F0EC] focus-within:bg-[#EFEAE5] flex items-center gap-3 transition-colors">
+                  <MessageSquare className="w-4 h-4 text-[#922E3D] shrink-0" />
                   <input
                     type="text"
                     value={orderComment}
                     onChange={(e) => setOrderComment(e.target.value)}
-                    placeholder="Комментарии к заказу"
-                    className="w-full text-xs sm:text-sm text-[#1C1215] bg-transparent focus:outline-none"
+                    placeholder="Комментарий к заказу"
+                    className="w-full text-xs sm:text-sm text-[#1C1215] placeholder:text-[#9A878D] bg-transparent focus:outline-none"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Sticky Payment & Summary */}
-          <div className="lg:col-span-5 min-w-0 lg:sticky lg:top-24 bg-white rounded-xl p-5 sm:p-6 border border-[#EAE2DF] shadow-sm space-y-4">
-            <div className="space-y-2">
-              <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">Способ оплаты</div>
+          {/* Right Column: Airy Borderless Sticky Payment & Summary */}
+          <div className="lg:col-span-5 min-w-0 lg:sticky lg:top-24 bg-white rounded-[24px] p-6 sm:p-7 space-y-5">
+            <div className="space-y-2.5">
+              <div className="text-sm font-semibold text-[#1C1215]">Способ оплаты</div>
 
               <label
                 onClick={() => setPaymentMethod('yookassa')}
-                className={`p-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-colors ${
+                className={`p-4 rounded-[16px] flex items-start gap-3 cursor-pointer transition-colors ${
                   paymentMethod === 'yookassa'
-                    ? 'border-[#6C1E26] bg-[#FDF8F8]'
-                    : 'border-[#EAE2DF] bg-[#FAF7F5]'
+                    ? 'bg-[#F2ECE7]'
+                    : 'bg-[#FAF7F5] hover:bg-[#F5F0EC]'
                 }`}
               >
                 <input
@@ -1348,24 +1355,24 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                   name="paymentMethod"
                   checked={paymentMethod === 'yookassa'}
                   onChange={() => setPaymentMethod('yookassa')}
-                  className="mt-1 accent-[#6C1E26]"
+                  className="mt-0.5 w-4 h-4 accent-[#922E3D]"
                 />
                 <div className="flex-1">
                   <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">
                     Оплатить через ЮKassa
                   </div>
                   <div className="text-[11px] text-[#6E5A60] mt-0.5">
-                    Карта, СБП, SberPay, T-Pay, Чек по 54-ФЗ
+                    Карта, СБП, SberPay, T-Pay, чек по 54-ФЗ
                   </div>
                 </div>
               </label>
 
               <label
                 onClick={() => setPaymentMethod('cash')}
-                className={`p-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-colors ${
+                className={`p-4 rounded-[16px] flex items-start gap-3 cursor-pointer transition-colors ${
                   paymentMethod === 'cash'
-                    ? 'border-[#6C1E26] bg-[#FDF8F8]'
-                    : 'border-[#EAE2DF] bg-[#FAF7F5]'
+                    ? 'bg-[#F2ECE7]'
+                    : 'bg-[#FAF7F5] hover:bg-[#F5F0EC]'
                 }`}
               >
                 <input
@@ -1373,7 +1380,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                   name="paymentMethod"
                   checked={paymentMethod === 'cash'}
                   onChange={() => setPaymentMethod('cash')}
-                  className="mt-1 accent-[#6C1E26]"
+                  className="mt-0.5 w-4 h-4 accent-[#922E3D]"
                 />
                 <div className="flex-1">
                   <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">
@@ -1387,7 +1394,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
             </div>
 
             {/* Promo code input */}
-            <div className="border-t border-[#EAE2DF] pt-3 space-y-2">
+            <div className="pt-1 space-y-2">
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -1397,7 +1404,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                     if (promoError) setPromoError('');
                   }}
                   placeholder="Промокод"
-                  className="flex-1 min-w-0 h-9 px-3 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-xs text-[#1C1215] uppercase focus:outline-none focus:border-[#6C1E26]"
+                  className="flex-1 min-w-0 h-11 px-4 rounded-[999px] bg-[#F5F0EC] focus:bg-[#EFEAE5] text-xs text-[#1C1215] placeholder:text-[#9A878D] uppercase focus:outline-none transition-colors"
                 />
                 {appliedPromo ? (
                   <button
@@ -1407,7 +1414,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                       setPromoInput('');
                       setPromoError('');
                     }}
-                    className="h-9 px-3 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] text-xs font-semibold text-[#5C454C] hover:text-[#1C1215] cursor-pointer shrink-0"
+                    className="h-11 px-4 rounded-[999px] bg-[#F2ECE7] text-xs font-semibold text-[#5C454C] hover:text-[#1C1215] cursor-pointer shrink-0 transition-colors"
                   >
                     Сбросить
                   </button>
@@ -1416,38 +1423,38 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                     type="button"
                     disabled={isValidatingPromo || !promoInput.trim()}
                     onClick={handleApplyPromo}
-                    className="h-9 px-3.5 rounded-xl bg-[#6C1E26] hover:bg-[#521319] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer shrink-0"
+                    className="h-11 px-5 rounded-[999px] bg-[#F2ECE7] hover:bg-[#922E3D] text-[#1C1215] hover:text-white text-xs font-semibold disabled:opacity-40 cursor-pointer shrink-0 transition-colors"
                   >
                     {isValidatingPromo ? '...' : 'Применить'}
                   </button>
                 )}
               </div>
-              {promoError && <p className="text-[11px] text-red-600">{promoError}</p>}
+              {promoError && <p className="text-[11px] text-red-600 px-2">{promoError}</p>}
               {appliedPromo && (
-                <p className="text-[11px] text-emerald-700 font-medium">
+                <p className="text-[11px] text-emerald-700 font-medium px-2">
                   Промокод {appliedPromo.code} применён{appliedPromo.description ? ` (${appliedPromo.description})` : ''}.
                 </p>
               )}
             </div>
 
-            <div className="border-t border-[#EAE2DF] pt-3 space-y-1.5">
-              <div className="flex justify-between text-xs text-[#6E5A60]">
-                <span>Товар</span>
-                <span>{rawSubtotal.toLocaleString('ru-RU')} ₽</span>
+            <div className="border-t border-[#F3ECE8] pt-4 space-y-2">
+              <div className="flex justify-between text-xs sm:text-[13px] text-[#6E5A60]">
+                <span>Товары</span>
+                <span className="tabular-nums text-[#1C1215] font-medium">{rawSubtotal.toLocaleString('ru-RU')} ₽</span>
               </div>
               {discountAmount > 0 && (
-                <div className="flex justify-between text-xs text-emerald-700 font-medium">
+                <div className="flex justify-between text-xs sm:text-[13px] text-emerald-700 font-medium">
                   <span>
                     {usePromoDiscount && appliedPromo
                       ? `Промокод ${appliedPromo.code}`
                       : `Клубная скидка (${userDiscount}%)`}
                   </span>
-                  <span>-{discountAmount.toLocaleString('ru-RU')} ₽</span>
+                  <span className="tabular-nums">-{discountAmount.toLocaleString('ru-RU')} ₽</span>
                 </div>
               )}
-              <div className="flex justify-between text-xs text-[#6E5A60]">
+              <div className="flex justify-between text-xs sm:text-[13px] text-[#6E5A60]">
                 <span>Доставка</span>
-                <span className="text-[#6C1E26] font-medium">
+                <span className="text-[#922E3D] font-medium tabular-nums">
                   {deliveryType === 'pickup'
                     ? 'Самовывоз (0 ₽)'
                     : deliveryCost > 0
@@ -1455,9 +1462,9 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                     : 'Бесплатно (0 ₽)'}
                 </span>
               </div>
-              <div className="flex justify-between items-baseline pt-2">
+              <div className="flex justify-between items-baseline pt-2.5">
                 <span className="text-base font-semibold text-[#1C1215]">Итого</span>
-                <span className="text-2xl font-bold text-[#6C1E26]">
+                <span className="text-2xl sm:text-[26px] font-bold text-[#1C1215] tabular-nums">
                   {totalToPay.toLocaleString('ru-RU')} ₽
                 </span>
               </div>
@@ -1472,9 +1479,9 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                     setIsPdAgreed(e.target.checked);
                     if (e.target.checked) setConsentError('');
                   }}
-                  className="mt-0.5 w-4 h-4 rounded accent-[#6C1E26]"
+                  className="mt-0.5 w-4 h-4 rounded accent-[#922E3D]"
                 />
-                <span className="text-[11px] text-[#5C454C] leading-snug">
+                <span className="text-[11px] text-[#6E565E] leading-relaxed">
                   Я даю{' '}
                   <a href="/soglasie/" target="_blank" rel="noopener noreferrer" className="text-[#922E3D] underline">
                     согласие на обработку персональных данных
@@ -1494,7 +1501,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
             </div>
 
             {paymentError && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
+              <div className="p-3.5 rounded-[14px] bg-red-50 text-xs text-red-700 flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div className="flex-1 space-y-1.5">
                   <p>{paymentError}</p>
@@ -1502,7 +1509,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => checkYookassaOrderStatus(pendingOrderId, 0)}
-                      className="underline font-semibold text-red-800"
+                      className="underline font-semibold text-red-800 cursor-pointer"
                     >
                       Проверить статус оплаты снова
                     </button>
@@ -1512,14 +1519,14 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
             )}
 
             {hasOutOfStockItems && (
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+              <div className="p-3.5 rounded-[14px] bg-amber-50 text-xs text-amber-900">
                 В корзине есть закончившийся букет. Удалите его крестиком слева, чтобы оформить заказ.
               </div>
             )}
 
             <button
               disabled={isCreatingPayment || hasOutOfStockItems || inStockItems.length === 0}
-              className="w-full py-4 rounded-xl bg-[#6C1E26] hover:bg-[#5A121A] text-white font-semibold text-sm shadow-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full h-13 py-3.5 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer active:scale-[0.99]"
             >
               {isCreatingPayment ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
