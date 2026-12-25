@@ -61,32 +61,30 @@ export const FigmaReviewsSection: React.FC = () => {
 
       {/* Hybrid Layout: Left Blush Trust Card + Right Airy Review Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left: Editorial Rating Card */}
-        <aside className="lg:col-span-4 xl:col-span-3 bg-[#F2ECE7] rounded-[24px] p-6 sm:p-7 flex flex-col justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[999px] bg-white text-xs font-semibold text-[#1C1215] mb-5">
+        {/* Left: Pure White Symmetrical Rating Card */}
+        <aside className="lg:col-span-4 xl:col-span-3 bg-white rounded-[24px] p-6 sm:p-7 flex flex-col justify-between items-center text-center gap-6">
+          <div className="flex flex-col items-center">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-[999px] bg-[#FAF7F5] text-xs font-semibold text-[#1C1215] mb-5">
               <YandexIcon className="w-4 h-4 shrink-0" />
               <span>Яндекс Карты</span>
             </div>
 
-            <div className="flex items-baseline gap-3">
-              <span className="text-5xl sm:text-6xl font-bold text-[#1C1215] tracking-tight leading-none">
-                5.0
-              </span>
-              <div>
-                <div className="flex items-center gap-0.5 text-amber-400">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <span className="text-xs text-[#6E565E] block mt-1">
-                  101 оценка покупателей
-                </span>
-              </div>
+            <span className="text-5xl sm:text-6xl font-bold text-[#1C1215] tracking-tight leading-none">
+              5.0
+            </span>
+
+            <div className="flex items-center justify-center gap-1 text-amber-400 mt-3">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+              ))}
             </div>
+
+            <span className="text-xs text-[#6E565E] block mt-1.5">
+              101 оценка покупателей
+            </span>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="w-full flex flex-col gap-2">
             <button
               type="button"
               onClick={() => setIsReviewModalOpen(true)}
@@ -100,7 +98,7 @@ export const FigmaReviewsSection: React.FC = () => {
               href="https://yandex.ru/maps/org/sofiya/105599949171/reviews/"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full h-10 px-4 rounded-[999px] bg-white hover:bg-[#FAF7F5] text-[#1C1215] hover:text-[#922E3D] text-xs font-medium transition-colors flex items-center justify-center gap-2"
+              className="w-full h-10 px-4 rounded-[999px] bg-[#FAF7F5] hover:bg-[#F2ECE7] text-[#1C1215] hover:text-[#922E3D] text-xs font-medium transition-colors flex items-center justify-center gap-2"
               title="Открыть все отзывы на Яндекс Картах"
             >
               <span>Все отзывы на Яндекс</span>
