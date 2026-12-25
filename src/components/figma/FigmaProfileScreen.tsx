@@ -49,24 +49,28 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
   // 1. Not Logged In State
   if (!customer) {
     return (
-      <div className="min-h-[68vh] flex flex-col items-center justify-center p-6 text-center max-w-lg mx-auto my-8">
-        <div className="w-16 h-16 rounded-xl bg-[#922E3D]/10 border border-[#922E3D]/20 flex items-center justify-center mb-5 text-[#922E3D]">
-          <User className="w-8 h-8" />
+      <div className="min-h-[70vh] bg-[#FAF7F5] flex items-center justify-center px-4 py-12 font-sans">
+        <div className="w-full max-w-md bg-white rounded-[24px] p-8 sm:p-10 text-center space-y-5">
+          <div className="w-16 h-16 rounded-[999px] bg-[#F2ECE7] flex items-center justify-center mx-auto text-[#922E3D]">
+            <User className="w-7 h-7" />
+          </div>
+
+          <div className="space-y-2">
+            <h1 className="font-sans text-2xl sm:text-3xl text-[#1C1215] font-semibold tracking-tight">
+              Личный кабинет
+            </h1>
+            <p className="text-xs sm:text-sm text-[#6E565E] leading-relaxed">
+              Войдите по номеру телефона, чтобы видеть статусы доставки, историю покупок и копить скидку до 10% в салоне «София».
+            </p>
+          </div>
+
+          <button
+            onClick={onOpenAuth}
+            className="w-full h-12 px-7 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95 cursor-pointer"
+          >
+            Войти или зарегистрироваться
+          </button>
         </div>
-
-        <h1 className="font-sans text-2xl sm:text-3xl text-[#1C1215] font-semibold mb-2.5">
-          Личный кабинет
-        </h1>
-        <p className="text-xs sm:text-sm text-[#5C454C] font-light max-w-md mb-7 leading-relaxed">
-          Войдите или зарегистрируйтесь по номеру телефона, чтобы отслеживать статус сборки букетов, историю доставок и копить персональные скидки до 10% в салоне «София».
-        </p>
-
-        <button
-          onClick={onOpenAuth}
-          className="px-7 py-3.5 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-medium transition-colors shadow-md active:scale-95 cursor-pointer"
-        >
-          Войти или зарегистрироваться
-        </button>
       </div>
     );
   }
@@ -95,26 +99,26 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
   );
   const completedOrders = allOrders.filter((o) => o.status === 'Доставлен');
 
-  // 2. Logged In State (Hybrid Bento + Wallet Card Focus)
+  // 2. Logged In State (Airy Borderless Bento)
   return (
     <div className="min-h-screen bg-[#FAF7F5] pb-28 text-[#1C1215] font-sans">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-5">
         {/* Top Profile Strip */}
-        <div className="bg-white rounded-xl border border-[#E5DDD9] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-[#922E3D] text-white font-bold text-base flex items-center justify-center shrink-0 tracking-wide shadow-sm">
+        <div className="bg-white rounded-[24px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-12 h-12 rounded-[999px] bg-[#922E3D] text-white font-semibold text-base flex items-center justify-center shrink-0 tracking-wide">
               {initials}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-base sm:text-lg font-bold text-[#1C1215] truncate">
+                <h1 className="text-lg sm:text-xl font-semibold text-[#1C1215] truncate tracking-tight">
                   {customer.firstName} {customer.lastName}
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-md bg-[#922E3D]/10 text-[#922E3D] text-[11px] font-semibold">
+                <span className="px-3 py-0.5 rounded-[999px] bg-[#F2ECE7] text-[#922E3D] text-[11px] font-semibold">
                   {customer.tier}
                 </span>
               </div>
-              <p className="text-xs text-[#7C636B] mt-0.5">
+              <p className="text-xs sm:text-[13px] text-[#6E565E] mt-0.5">
                 {customer.phone}, клуб постоянных клиентов «София»
               </p>
             </div>
@@ -122,23 +126,33 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
 
           <button
             onClick={logout}
-            className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#FAF7F5] hover:bg-[#EFE7E3] border border-[#E5DDD9] text-xs font-medium text-[#5C454C] hover:text-[#1C1215] flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            className="self-start sm:self-auto h-10 px-4 rounded-[999px] bg-[#FAF7F5] hover:bg-[#F2ECE7] text-xs font-semibold text-[#5C454C] hover:text-[#1C1215] flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 active:scale-95"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Выйти</span>
           </button>
         </div>
 
-        {/* Hero Bento Row: Wallet Club Card (Left) + KPIs & Concierge (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          {/* Wallet-style Club Card */}
-          <div className="lg:col-span-6 bg-[#6C1E26] text-white rounded-xl p-6 flex flex-col justify-between gap-6 shadow-md border border-[#E5C398]/35 relative overflow-hidden">
+        {/* Hero Bento Row: Club Card (Left) + KPIs & Concierge (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Couture Cherry Club Card */}
+          <div className="lg:col-span-6 bg-[#7A1624] text-white rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-6 relative overflow-hidden">
+            <img
+              src="/hero-cherry-silk.webp"
+              alt=""
+              aria-hidden="true"
+              width={1600}
+              height={500}
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-right opacity-25 pointer-events-none select-none"
+            />
+
             <div className="flex items-center justify-between gap-2 relative z-10">
-              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-[#E5C398] font-semibold">
+              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-[#F6E6CE] font-semibold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Клубная карта «София»</span>
               </span>
-              <span className="px-2.5 py-0.5 rounded-lg bg-white/15 border border-white/20 text-[11px] font-medium">
+              <span className="px-3 py-1 rounded-[999px] bg-white/15 text-[11px] font-semibold text-white">
                 {customer.tier}
               </span>
             </div>
@@ -146,26 +160,26 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
             <div className="flex items-end justify-between gap-4 relative z-10">
               <div>
                 <span className="text-xs text-white/75 block">Ваша постоянная скидка</span>
-                <span className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-none mt-1 block">
+                <span className="text-5xl sm:text-6xl font-bold tracking-tight leading-none mt-1.5 block">
                   {customer.discountPercent}%
                 </span>
               </div>
-              <div className="text-right text-[11px] text-[#FAF0F2]/85 space-y-0.5">
+              <div className="text-right text-[11.5px] text-white/85 space-y-1">
                 <div>Фотоотчёт в MAX до выезда</div>
                 <div>Доставка по городу от 30 мин</div>
               </div>
             </div>
 
-            <div className="space-y-1.5 pt-3 border-t border-white/15 relative z-10">
-              <div className="flex justify-between text-[11px] text-white/85">
+            <div className="space-y-2 pt-3 relative z-10">
+              <div className="flex justify-between text-[11.5px] text-white/85">
                 <span>Накоплено: {customer.totalSpent.toLocaleString('ru-RU')} ₽</span>
-                <span className="text-[#E5C398] font-medium">
+                <span className="text-[#F6E6CE] font-semibold">
                   До скидки {nextTierPercent}%: {remainingToNext.toLocaleString('ru-RU')} ₽
                 </span>
               </div>
-              <div className="w-full h-1.5 bg-black/30 rounded-lg overflow-hidden">
+              <div className="w-full h-1.5 bg-black/25 rounded-[999px] overflow-hidden">
                 <div
-                  className="h-full bg-[#E5C398] rounded-lg transition-[width] duration-500"
+                  className="h-full bg-[#F6E6CE] rounded-[999px] transition-[width] duration-500"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -175,32 +189,32 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
           {/* Right Bento Stack: 3 KPIs + MAX Concierge */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-4">
             <div className="grid grid-cols-3 gap-3 sm:gap-4">
-              <div className="bg-white rounded-xl border border-[#E5DDD9] p-4 flex flex-col justify-between shadow-sm">
-                <span className="text-[11px] text-[#7C636B]">Всего покупок</span>
-                <span className="text-base sm:text-xl font-bold text-[#1C1215] mt-2">
+              <div className="bg-white rounded-[22px] p-5 flex flex-col justify-between">
+                <span className="text-xs text-[#6E565E]">Всего покупок</span>
+                <span className="text-lg sm:text-2xl font-bold text-[#1C1215] mt-2 tracking-tight">
                   {customer.totalSpent.toLocaleString('ru-RU')} ₽
                 </span>
               </div>
-              <div className="bg-white rounded-xl border border-[#E5DDD9] p-4 flex flex-col justify-between shadow-sm">
-                <span className="text-[11px] text-[#7C636B]">До скидки {nextTierPercent}%</span>
-                <span className="text-base sm:text-xl font-bold text-[#922E3D] mt-2">
+              <div className="bg-white rounded-[22px] p-5 flex flex-col justify-between">
+                <span className="text-xs text-[#6E565E]">До скидки {nextTierPercent}%</span>
+                <span className="text-lg sm:text-2xl font-bold text-[#922E3D] mt-2 tracking-tight">
                   {remainingToNext.toLocaleString('ru-RU')} ₽
                 </span>
               </div>
-              <div className="bg-white rounded-xl border border-[#E5DDD9] p-4 flex flex-col justify-between shadow-sm">
-                <span className="text-[11px] text-[#7C636B]">Заказов</span>
-                <span className="text-base sm:text-xl font-bold text-[#1C1215] mt-2">
+              <div className="bg-white rounded-[22px] p-5 flex flex-col justify-between">
+                <span className="text-xs text-[#6E565E]">Заказов</span>
+                <span className="text-lg sm:text-2xl font-bold text-[#1C1215] mt-2 tracking-tight">
                   {allOrders.length}
                 </span>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#E5DDD9] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm flex-1">
+            <div className="bg-white rounded-[22px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-1">
               <div className="space-y-1">
-                <div className="text-sm font-semibold text-[#1C1215]">
+                <div className="text-sm sm:text-[15px] font-semibold text-[#1C1215]">
                   Персональный флорист в MAX
                 </div>
-                <p className="text-xs text-[#5C454C] leading-relaxed">
+                <p className="text-xs sm:text-[13px] text-[#6E565E] leading-relaxed">
                   Подбор редких сортов, согласование открытки и фото готового букета до выезда курьера.
                 </p>
               </div>
@@ -208,7 +222,7 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
                 href={SALON_MAX_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border border-[#922E3D]/20 text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors shrink-0"
+                className="h-10 px-5 rounded-[999px] bg-[#F2ECE7] hover:bg-[#922E3D] text-[#922E3D] hover:text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors shrink-0 active:scale-95"
               >
                 <MaxIcon className="w-4 h-4" />
                 <span>Написать в MAX</span>
@@ -217,25 +231,28 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
           </div>
         </div>
 
-        {/* Orders & History Tabs */}
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 border-b border-[#E5DDD9] pb-2.5">
+        {/* Orders & History Section */}
+        <div className="space-y-4 pt-2">
+          {/* Unified White Segmented Capsule Tabs */}
+          <div className="inline-flex items-center gap-0.5 p-1 h-10 rounded-[999px] bg-white">
             <button
+              type="button"
               onClick={() => setShowHistory(false)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              className={`h-8 px-4 rounded-[999px] text-xs sm:text-[13px] transition-colors cursor-pointer ${
                 !showHistory
-                  ? 'bg-[#922E3D] text-white shadow-sm'
-                  : 'text-[#5C454C] hover:bg-white hover:text-[#1C1215]'
+                  ? 'bg-[#922E3D] text-white font-semibold'
+                  : 'text-[#5C454C] hover:text-[#1C1215] hover:bg-[#FAF7F5] font-medium'
               }`}
             >
               Текущие заказы ({activeOrders.length})
             </button>
             <button
+              type="button"
               onClick={() => setShowHistory(true)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              className={`h-8 px-4 rounded-[999px] text-xs sm:text-[13px] transition-colors cursor-pointer ${
                 showHistory
-                  ? 'bg-[#922E3D] text-white shadow-sm'
-                  : 'text-[#5C454C] hover:bg-white hover:text-[#1C1215]'
+                  ? 'bg-[#922E3D] text-white font-semibold'
+                  : 'text-[#5C454C] hover:text-[#1C1215] hover:bg-[#FAF7F5] font-medium'
               }`}
             >
               История покупок ({completedOrders.length})
@@ -244,19 +261,19 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
 
           {!showHistory && (
             activeOrders.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 {activeOrders.map((ord) => (
                   <div
                     key={ord.id}
-                    className="p-5 sm:p-6 bg-white rounded-xl border border-[#E5DDD9] shadow-sm space-y-4"
+                    className="p-6 bg-white rounded-[24px] space-y-4"
                   >
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div className="flex items-start gap-4">
-                        <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-700 shrink-0">
+                        <div className="w-11 h-11 rounded-[999px] bg-[#F2ECE7] flex items-center justify-center text-[#922E3D] shrink-0">
                           <Clock className="w-5 h-5" />
                         </div>
                         <div>
-                          <span className="text-[11px] text-amber-800 font-semibold bg-amber-50 px-2.5 py-0.5 rounded-md inline-flex items-center gap-1 border border-amber-200/60">
+                          <span className="text-[11px] text-[#922E3D] font-semibold bg-[#F2ECE7] px-3 py-1 rounded-[999px] inline-flex items-center gap-1.5">
                             <CheckCircle className="w-3 h-3" />
                             <span>
                               {ord.orderNumber ? `${ord.orderNumber}: ` : ''}
@@ -265,31 +282,31 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
                                 : 'Подтверждён, собирается флористом'}
                             </span>
                           </span>
-                          <h4 className="text-sm sm:text-base font-semibold text-[#1C1215] mt-1.5">
+                          <h4 className="text-sm sm:text-base font-semibold text-[#1C1215] mt-2">
                             {ord.items.join(', ')}
                           </h4>
-                          <span className="text-xs text-[#7C636B] block mt-0.5">
+                          <span className="text-xs text-[#6E565E] block mt-0.5">
                             Дата заказа: {ord.date}, г. Нижнекамск
                           </span>
                         </div>
                       </div>
 
                       <div className="sm:text-right shrink-0">
-                        <span className="text-xs text-[#7C636B] block">К оплате</span>
-                        <span className="font-sans text-2xl text-[#922E3D] font-bold">
+                        <span className="text-xs text-[#6E565E] block">Сумма заказа</span>
+                        <span className="font-sans text-2xl text-[#1C1215] font-bold">
                           {ord.finalAmount.toLocaleString('ru-RU')} ₽
                         </span>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#EFE7E3] flex flex-wrap gap-2.5">
+                    <div className="pt-2 flex flex-wrap gap-2.5">
                       <a
                         href={SALON_MAX_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-2.5 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border border-[#922E3D]/20 text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+                        className="h-9 px-4 rounded-[999px] bg-[#F2ECE7] hover:bg-[#922E3D] text-[#922E3D] hover:text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors"
                       >
-                        <MaxIcon className="w-4 h-4" />
+                        <MaxIcon className="w-3.5 h-3.5" />
                         <span>Уточнить детали в MAX</span>
                       </a>
                     </div>
@@ -297,15 +314,15 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="p-8 sm:p-10 bg-white rounded-xl border border-[#E5DDD9] shadow-sm text-center space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-[#922E3D]/10 text-[#922E3D] flex items-center justify-center mx-auto">
-                  <ShoppingBag className="w-5 h-5" />
+              <div className="p-10 sm:p-12 bg-white rounded-[24px] text-center space-y-4">
+                <div className="w-14 h-14 rounded-[999px] bg-[#F2ECE7] text-[#922E3D] flex items-center justify-center mx-auto">
+                  <ShoppingBag className="w-6 h-6" />
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <h4 className="font-sans text-lg sm:text-xl text-[#1C1215] font-semibold">
                     У вас пока нет активных заказов
                   </h4>
-                  <p className="text-xs sm:text-sm text-[#5C454C] font-light max-w-md mx-auto leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#6E565E] max-w-md mx-auto leading-relaxed">
                     Когда вы оформите доставку букета, здесь появится статус сборки цветов флористом и время выезда курьера.
                   </p>
                 </div>
@@ -313,7 +330,7 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
                   <div className="pt-1">
                     <button
                       onClick={onGoToCatalog}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-medium transition-colors shadow-sm active:scale-95 cursor-pointer"
+                      className="inline-flex items-center gap-2 h-11 px-6 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95 cursor-pointer"
                     >
                       <span>Выбрать букет в каталоге</span>
                       <ArrowRight className="w-4 h-4" />
@@ -330,21 +347,21 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
                 {completedOrders.map((ord) => (
                   <div
                     key={ord.id}
-                    className="p-4 sm:p-5 bg-white rounded-xl border border-[#E5DDD9] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="p-5 sm:p-6 bg-white rounded-[22px] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-[999px] bg-emerald-50 flex items-center justify-center shrink-0">
                         <CheckCircle className="w-5 h-5 text-emerald-600" />
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-md">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-0.5 rounded-[999px]">
                             Доставлен
                           </span>
                           {ord.orderNumber && (
                             <span className="text-[11px] font-semibold text-[#922E3D]">{ord.orderNumber}</span>
                           )}
-                          <span className="text-xs text-[#7C636B]">{ord.date}</span>
+                          <span className="text-xs text-[#6E565E]">{ord.date}</span>
                         </div>
                         <h4 className="text-xs sm:text-sm font-semibold text-[#1C1215] mt-1">
                           {ord.items.join(', ')}
@@ -360,20 +377,20 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
                         href={SALON_MAX_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-lg bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] text-xs font-medium transition-colors"
+                        className="px-3.5 py-1.5 rounded-[999px] bg-[#F2ECE7] hover:bg-[#922E3D] text-[#922E3D] hover:text-white text-xs font-semibold transition-colors"
                       >
-                        Повторить заказ →
+                        Повторить заказ
                       </a>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="p-8 bg-white rounded-xl border border-dashed border-[#E5DDD9] text-center space-y-1.5">
+              <div className="p-10 bg-white rounded-[24px] text-center space-y-1.5">
                 <span className="font-sans text-base text-[#1C1215] font-semibold block">
-                  История заказов пуста
+                  История покупок пока пуста
                 </span>
-                <span className="text-xs text-[#7C636B] block">
+                <span className="text-xs text-[#6E565E] block">
                   После оформления первой покупки здесь сохранится ваш электронный чек и состав композиции.
                 </span>
               </div>
@@ -381,169 +398,177 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
           )}
         </div>
 
-        {/* Password Change */}
-        <div className="pt-4 border-t border-[#E5DDD9] space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="text-sm font-semibold text-[#1C1215]">Пароль от личного кабинета</div>
-              <div className="text-xs text-[#7C636B]">
-                Вы можете обновить пароль для входа по номеру телефона.
-              </div>
-            </div>
-            {!isChangingPass && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsChangingPass(true);
-                  setPassError('');
-                  setPassSuccess('');
-                }}
-                className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-white border border-[#E5DDD9] text-[#1C1215] hover:border-[#922E3D]/40 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
-              >
-                <Lock className="w-3.5 h-3.5 text-[#922E3D]" />
-                <span>Сменить пароль</span>
-              </button>
-            )}
-          </div>
-
-          {passSuccess && (
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
-              {passSuccess}
-            </div>
-          )}
-
-          {isChangingPass && (
-            <div className="p-4 rounded-xl bg-white border border-[#E5DDD9] space-y-3">
-              {passError && (
-                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
-                  {passError}
+        {/* Security & Data Card (Password + 152-FZ) */}
+        <div className="bg-white rounded-[24px] p-6 sm:p-7 space-y-5">
+          {/* Password Row */}
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-semibold text-[#1C1215]">Пароль от личного кабинета</div>
+                <div className="text-xs text-[#6E565E] mt-0.5">
+                  Вы можете обновить пароль для входа по номеру телефона.
                 </div>
-              )}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="Текущий пароль"
-                  className="h-10 px-3 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
-                />
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Новый пароль (от 6 символов)"
-                  className="h-10 px-3 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
-                />
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  value={confirmNewPassword}
-                  onChange={(e) => setConfirmNewPassword(e.target.value)}
-                  placeholder="Повторите новый пароль"
-                  className="h-10 px-3 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
-                />
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={isSavingPass}
-                  onClick={async () => {
-                    setPassError('');
-                    setPassSuccess('');
-                    if (!currentPassword) {
-                      setPassError('Введите текущий пароль');
-                      return;
-                    }
-                    if (newPassword.length < 6) {
-                      setPassError('Новый пароль должен содержать минимум 6 символов');
-                      return;
-                    }
-                    if (newPassword !== confirmNewPassword) {
-                      setPassError('Новые пароли не совпадают');
-                      return;
-                    }
-                    setIsSavingPass(true);
-                    const res = await changeCustomerPassword(currentPassword, newPassword);
-                    setIsSavingPass(false);
-                    if (!res.ok) {
-                      setPassError(res.error || 'Не удалось сменить пароль');
-                    } else {
-                      setCurrentPassword('');
-                      setNewPassword('');
-                      setConfirmNewPassword('');
-                      setIsChangingPass(false);
-                      setPassSuccess('Пароль успешно обновлён.');
-                    }
-                  }}
-                  className="px-4 py-2 rounded-xl bg-[#922E3D] hover:bg-[#7A2331] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
-                >
-                  {isSavingPass ? 'Сохранение...' : 'Сохранить пароль'}
-                </button>
+              {!isChangingPass && (
                 <button
                   type="button"
                   onClick={() => {
-                    setIsChangingPass(false);
-                    setCurrentPassword('');
-                    setNewPassword('');
-                    setConfirmNewPassword('');
+                    setIsChangingPass(true);
                     setPassError('');
+                    setPassSuccess('');
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs text-[#5C454C] cursor-pointer"
+                  className="self-start sm:self-auto h-9 px-4 rounded-[999px] bg-[#FAF7F5] hover:bg-[#F2ECE7] text-[#1C1215] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 active:scale-95"
+                >
+                  <Lock className="w-3.5 h-3.5 text-[#922E3D]" />
+                  <span>Сменить пароль</span>
+                </button>
+              )}
+            </div>
+
+            {passSuccess && (
+              <div className="px-4 py-3 rounded-[16px] bg-emerald-50 text-xs text-emerald-800 font-medium">
+                {passSuccess}
+              </div>
+            )}
+
+            {isChangingPass && (
+              <div className="p-4 sm:p-5 rounded-[18px] bg-[#FAF7F5] space-y-3">
+                {passError && (
+                  <div className="px-3.5 py-2.5 rounded-[14px] bg-rose-50 text-xs text-rose-700 font-medium">
+                    {passError}
+                  </div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Текущий пароль"
+                    className="h-10 px-4 rounded-[14px] bg-white text-xs sm:text-[13px] text-[#1C1215] placeholder:text-[#9E878F] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
+                  />
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Новый пароль (от 6 символов)"
+                    className="h-10 px-4 rounded-[14px] bg-white text-xs sm:text-[13px] text-[#1C1215] placeholder:text-[#9E878F] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
+                  />
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={confirmNewPassword}
+                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                    placeholder="Повторите новый пароль"
+                    className="h-10 px-4 rounded-[14px] bg-white text-xs sm:text-[13px] text-[#1C1215] placeholder:text-[#9E878F] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isSavingPass}
+                    onClick={async () => {
+                      setPassError('');
+                      setPassSuccess('');
+                      if (!currentPassword) {
+                        setPassError('Введите текущий пароль');
+                        return;
+                      }
+                      if (newPassword.length < 6) {
+                        setPassError('Новый пароль должен содержать минимум 6 символов');
+                        return;
+                      }
+                      if (newPassword !== confirmNewPassword) {
+                        setPassError('Новые пароли не совпадают');
+                        return;
+                      }
+                      setIsSavingPass(true);
+                      const res = await changeCustomerPassword(currentPassword, newPassword);
+                      setIsSavingPass(false);
+                      if (!res.ok) {
+                        setPassError(res.error || 'Не удалось сменить пароль');
+                      } else {
+                        setCurrentPassword('');
+                        setNewPassword('');
+                        setConfirmNewPassword('');
+                        setIsChangingPass(false);
+                        setPassSuccess('Пароль успешно обновлён.');
+                      }
+                    }}
+                    className="h-9 px-5 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-xs font-semibold cursor-pointer disabled:opacity-50 transition-colors"
+                  >
+                    {isSavingPass ? 'Сохранение...' : 'Сохранить пароль'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsChangingPass(false);
+                      setCurrentPassword('');
+                      setNewPassword('');
+                      setConfirmNewPassword('');
+                      setPassError('');
+                    }}
+                    className="h-9 px-4 rounded-[999px] bg-white hover:bg-[#F2ECE7] text-xs font-medium text-[#5C454C] cursor-pointer transition-colors"
+                  >
+                    Отмена
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="h-px bg-[#F2ECE7]" />
+
+          {/* 152-FZ Delete Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="text-sm font-semibold text-[#1C1215]">Персональные данные (152-ФЗ)</div>
+              <div className="text-xs text-[#6E565E] mt-0.5">
+                Вы можете в любой момент удалить профиль и обезличить свои данные.
+              </div>
+            </div>
+            {!confirmDelete ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteError('');
+                  setConfirmDelete(true);
+                }}
+                className="self-start sm:self-auto h-9 px-4 rounded-[999px] bg-[#FAF7F5] hover:bg-rose-50 text-[#6E565E] hover:text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 active:scale-95"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Удалить профиль</span>
+              </button>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                {deleteError && <span className="text-xs text-rose-700">{deleteError}</span>}
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={async () => {
+                    setIsDeleting(true);
+                    setDeleteError('');
+                    const res = await forgetCustomerData();
+                    setIsDeleting(false);
+                    if (!res.ok) {
+                      setDeleteError(res.error || 'Ошибка удаления');
+                    }
+                  }}
+                  className="h-9 px-4 rounded-[999px] bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50 transition-colors"
+                >
+                  {isDeleting ? 'Удаление...' : 'Подтвердить удаление'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="h-9 px-4 rounded-[999px] bg-[#FAF7F5] hover:bg-[#F2ECE7] text-xs font-medium text-[#5C454C] cursor-pointer transition-colors"
                 >
                   Отмена
                 </button>
               </div>
-            </div>
-          )}
-        </div>
-
-        {/* 152-FZ Right to be Forgotten */}
-        <div className="pt-4 border-t border-[#E5DDD9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="text-xs text-[#7C636B]">
-            Вы можете в любой момент удалить свой профиль и обезличить персональные данные (152-ФЗ).
+            )}
           </div>
-          {!confirmDelete ? (
-            <button
-              type="button"
-              onClick={() => {
-                setDeleteError('');
-                setConfirmDelete(true);
-              }}
-              className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Удалить профиль</span>
-            </button>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              {deleteError && <span className="text-xs text-rose-700">{deleteError}</span>}
-              <button
-                type="button"
-                disabled={isDeleting}
-                onClick={async () => {
-                  setIsDeleting(true);
-                  setDeleteError('');
-                  const res = await forgetCustomerData();
-                  setIsDeleting(false);
-                  if (!res.ok) {
-                    setDeleteError(res.error || 'Ошибка удаления');
-                  }
-                }}
-                className="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
-              >
-                {isDeleting ? 'Удаление...' : 'Подтвердить удаление'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="px-3.5 py-2 rounded-xl bg-white border border-[#E5DDD9] text-xs text-[#5C454C] cursor-pointer"
-              >
-                Отмена
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>
