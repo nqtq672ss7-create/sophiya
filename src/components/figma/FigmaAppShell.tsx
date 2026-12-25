@@ -350,7 +350,7 @@ export const FigmaAppShell: React.FC = () => {
       </div>
 
       {/* 2. Main Content Area */}
-      <main className="flex-1 w-full flex flex-col justify-between md:pt-[62px] lg:pt-[66px]">
+      <main className="flex-1 w-full flex flex-col justify-between md:pt-[58px] lg:pt-[62px]">
         <div>
           {activeTab === 'catalog' && (
             <FigmaCatalogScreen

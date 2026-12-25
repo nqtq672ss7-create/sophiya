@@ -245,7 +245,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
       )}
 
       {/* 3. Primary Hero Banner: Single H1 Tag (Visible on ALL devices) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8 w-full">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 md:pt-2 w-full">
         <div
           className="relative overflow-hidden rounded-[22px] text-white p-6 sm:p-9 lg:p-12"
           style={{ backgroundColor: '#7D1D2B' }}
