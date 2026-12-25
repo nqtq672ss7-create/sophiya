@@ -63,7 +63,7 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
         <button
           type="button"
           onClick={() => scrollByAmount('left')}
-          className="hidden md:flex absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-[14px] bg-white hover:bg-[#FAF7F5] text-[#1C1215] shadow-[0_6px_20px_rgba(28,18,21,0.12)] items-center justify-center transition-colors active:scale-95 cursor-pointer"
+          className="hidden md:flex absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-[14px] bg-[#FAF7F5] hover:bg-[#EFE7E3] text-[#1C1215] items-center justify-center transition-colors active:scale-95 cursor-pointer"
           aria-label="Предыдущие категории"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -135,7 +135,7 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
         <button
           type="button"
           onClick={() => scrollByAmount('right')}
-          className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-[14px] bg-white hover:bg-[#FAF7F5] text-[#1C1215] shadow-[0_6px_20px_rgba(28,18,21,0.12)] items-center justify-center transition-colors active:scale-95 cursor-pointer"
+          className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-[14px] bg-[#FAF7F5] hover:bg-[#EFE7E3] text-[#1C1215] items-center justify-center transition-colors active:scale-95 cursor-pointer"
           aria-label="Следующие категории"
         >
           <ArrowRight className="w-5 h-5" />

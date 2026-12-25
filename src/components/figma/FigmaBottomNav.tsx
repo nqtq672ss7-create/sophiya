@@ -29,7 +29,7 @@ export const FigmaBottomNav: React.FC<FigmaBottomNavProps> = ({
 
   return (
     <div className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-0 right-0 z-40 flex justify-center pointer-events-none px-3 ${className}`}>
-      <nav className="pointer-events-auto bg-white rounded-[999px] p-1.5 shadow-[0_10px_30px_rgba(28,18,21,0.12)] flex items-center gap-1">
+      <nav className="pointer-events-auto bg-white rounded-[999px] p-1.5 flex items-center gap-1">
         <a
           href="/"
           onClick={(e) => handleClick(e, '/', 'catalog')}

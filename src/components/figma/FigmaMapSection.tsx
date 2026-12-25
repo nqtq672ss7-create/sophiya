@@ -32,7 +32,7 @@ export const FigmaMapSection: React.FC = () => {
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 mb-8 font-sans text-[#1C1215] select-none">
-      <div className="bg-white rounded-xl p-6 sm:p-8 lg:p-10 shadow-[0_2px_18px_rgba(28,18,21,0.04)] overflow-hidden">
+      <div className="bg-white rounded-[20px] p-6 sm:p-8 lg:p-10 overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left Column: Salon Info & Route Actions */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
@@ -89,7 +89,7 @@ export const FigmaMapSection: React.FC = () => {
                 href="https://yandex.ru/maps/org/sofiya/105599949171"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-3 px-4 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white font-medium text-xs sm:text-sm text-center flex items-center justify-center gap-2 transition-colors shadow-sm active:scale-95"
+                className="py-3 px-4 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white font-medium text-xs sm:text-sm text-center flex items-center justify-center gap-2 transition-colors active:scale-95"
                 title="Открыть на Яндекс Картах и построить маршрут"
               >
                 <Navigation className="w-4 h-4" />
@@ -141,7 +141,7 @@ export const FigmaMapSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShouldLoadMap(true)}
-                    className="py-2.5 px-4 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white font-medium text-xs transition-colors shadow-sm cursor-pointer active:scale-95"
+                    className="py-2.5 px-4 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white font-medium text-xs transition-colors cursor-pointer active:scale-95"
                   >
                     Показать интерактивную карту
                   </button>

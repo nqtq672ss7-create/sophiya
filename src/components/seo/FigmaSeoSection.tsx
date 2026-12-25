@@ -152,7 +152,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
         {featureHighlights.map(({ metric, unit, title, description, Icon }) => (
           <div
             key={title}
-            className="bg-white rounded-xl p-5 sm:p-6 shadow-[0_2px_14px_rgba(28,18,21,0.04)] flex flex-col justify-between gap-3"
+            className="bg-white rounded-[20px] p-5 sm:p-6 flex flex-col justify-between gap-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-baseline gap-1.5">
@@ -180,7 +180,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
 
       {/* 3. Main Narrative: Category Subpage or Occasion Page Context */}
       {(isOccasionPage || isCategorySubpage) && currentRoute && (
-        <div className="space-y-5 bg-white rounded-xl p-6 sm:p-8 lg:p-10 shadow-[0_2px_16px_rgba(28,18,21,0.04)] mb-12">
+        <div className="space-y-5 bg-white rounded-[20px] p-6 sm:p-8 lg:p-10 mb-12">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#922E3D]/10 text-[#922E3D] text-xs font-semibold">
               {isOccasionPage ? <Calendar className="w-3.5 h-3.5" /> : <Flower2 className="w-3.5 h-3.5" />}
@@ -203,7 +203,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
         <div className="space-y-6 mb-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
             {/* Left: Burgundy Logistics Card */}
-            <div className="lg:col-span-5 bg-[#781F2A] text-white rounded-xl p-6 sm:p-7 shadow-[0_8px_28px_rgba(120,31,42,0.14)] flex flex-col justify-between gap-5">
+            <div className="lg:col-span-5 bg-[#781F2A] text-white rounded-[20px] p-6 sm:p-7 flex flex-col justify-between gap-5">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#E8D5B7]">
@@ -263,7 +263,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
               {/* Accordion Item 1: Occasions */}
               <div
                 className={`bg-white rounded-xl border transition-colors ${
-                  openAccordion === 0 ? 'border-[#922E3D] shadow-sm' : 'border-[#E5DDD9]'
+                  openAccordion === 0 ? 'bg-[#FDF2F4]' : 'bg-[#FAF7F5]'
                 }`}
               >
                 <button
@@ -301,7 +301,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
               {/* Accordion Item 2: Care Guide */}
               <div
                 className={`bg-white rounded-xl border transition-colors ${
-                  openAccordion === 1 ? 'border-[#922E3D] shadow-sm' : 'border-[#E5DDD9]'
+                  openAccordion === 1 ? 'bg-[#FDF2F4]' : 'bg-[#FAF7F5]'
                 }`}
               >
                 <button
@@ -339,7 +339,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
               {/* Accordion Item 3: Custom Photo Order */}
               <div
                 className={`bg-white rounded-xl border transition-colors ${
-                  openAccordion === 2 ? 'border-[#922E3D] shadow-sm' : 'border-[#E5DDD9]'
+                  openAccordion === 2 ? 'bg-[#FDF2F4]' : 'bg-[#FAF7F5]'
                 }`}
               >
                 <button
@@ -412,7 +412,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
       {/* 5. Quick Callback / Bouquet Request Form (Airy, borderless) */}
       <div
         id="quick-request"
-        className="bg-white rounded-xl p-6 sm:p-8 shadow-[0_2px_16px_rgba(28,18,21,0.04)] mt-8"
+        className="bg-white rounded-[20px] p-6 sm:p-8 mt-8"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-5 space-y-2">
@@ -572,7 +572,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                   </label>
                   <button
                     disabled={cbStatus === 'sending'}
-                    className="px-6 py-2.5 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer active:scale-95 shrink-0 inline-flex items-center gap-2 disabled:opacity-60"
+                    className="px-6 py-2.5 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer active:scale-95 shrink-0 inline-flex items-center gap-2 disabled:opacity-60"
                   >
                     {cbStatus === 'sending' && <Loader2 className="w-4 h-4 animate-spin" />}
                     <span>{cbStatus === 'sending' ? 'Отправка...' : 'Заказать звонок флориста'}</span>

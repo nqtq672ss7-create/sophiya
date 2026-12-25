@@ -76,7 +76,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
         {/* 2. Center: Pure White Floating Capsule (Mathematically Centered) */}
         <nav
           aria-label="Основная навигация"
-          className="hidden md:flex items-center justify-self-center gap-1 p-1.5 rounded-[999px] bg-white shadow-[0_8px_26px_rgba(28,18,21,0.07)]"
+          className="hidden md:flex items-center justify-self-center gap-1 p-1.5 rounded-[999px] bg-white"
         >
           <a
             href="/"
@@ -120,7 +120,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
         <div className="flex items-center justify-self-end gap-2">
           <a
             href="tel:+79172563235"
-            className="w-11 h-11 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95 shadow-[0_4px_18px_rgba(28,18,21,0.06)]"
+            className="w-11 h-11 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95"
             title="Позвонить в салон: +7 (917) 256-32-35"
             aria-label="Позвонить в салон"
           >
@@ -131,7 +131,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
             href={SALON_MAX_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-11 h-11 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95 shadow-[0_4px_18px_rgba(28,18,21,0.06)]"
+            className="w-11 h-11 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95"
             title="Написать в MAX"
             aria-label="Написать в MAX"
           >
@@ -141,7 +141,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
           <a
             href="/cart/"
             onClick={(e) => handleLinkClick(e, '/cart/', 'cart')}
-            className={`h-11 px-4 sm:px-5 rounded-[999px] text-[13.5px] font-semibold transition-colors flex items-center gap-2 active:scale-95 cursor-pointer shadow-[0_4px_18px_rgba(28,18,21,0.06)] ${
+            className={`h-11 px-4 sm:px-5 rounded-[999px] text-[13.5px] font-semibold transition-colors flex items-center gap-2 active:scale-95 cursor-pointer ${
               activeTab === 'cart'
                 ? 'bg-[#922E3D] text-white'
                 : 'bg-white hover:bg-[#922E3D] text-[#1C1215] hover:text-white'

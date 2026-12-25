@@ -171,7 +171,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
   return (
     <div className="min-h-screen bg-[#FAF7F5] pb-24 text-[#1C1215] font-sans">
       {/* 1. Mobile-only Top Brand Header */}
-      <div className="md:hidden bg-[#922E3D] text-white pt-6 pb-4 px-5 sm:px-6 shadow-md border-b border-white/10">
+      <div className="md:hidden bg-[#922E3D] text-white pt-6 pb-4 px-5 sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <div
             onClick={onOpenCrm}
@@ -191,7 +191,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <a
               href="tel:+79172563235"
-              className="w-10 h-10 rounded-xl bg-white text-[#922E3D] shadow-md flex items-center justify-center hover:bg-white/95 active:scale-95 transition-colors"
+              className="w-10 h-10 rounded-xl bg-white text-[#922E3D] flex items-center justify-center hover:bg-white/95 active:scale-95 transition-colors"
               aria-label="Позвонить в салон"
               title="Позвонить: +7 (917) 256-32-35"
             >
@@ -202,7 +202,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               href={SALON_MAX_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-10 h-10 rounded-xl bg-[#1C1215] hover:bg-[#2C1A1F] text-[#E5C398] border border-white/15 shadow-md flex items-center justify-center active:scale-95 transition-colors"
+              className="w-10 h-10 rounded-xl bg-[#1C1215] hover:bg-[#2C1A1F] text-[#E5C398] flex items-center justify-center active:scale-95 transition-colors"
               aria-label="Написать в MAX"
               title="Написать в MAX"
             >
@@ -247,7 +247,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
       {/* 3. Primary Hero Banner: Single H1 Tag (Visible on ALL devices) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8 w-full">
         <div
-          className="relative overflow-hidden rounded-xl text-white p-6 sm:p-9 lg:p-12 shadow-[0_16px_48px_rgba(78,17,27,0.18)]"
+          className="relative overflow-hidden rounded-[22px] text-white p-6 sm:p-9 lg:p-12"
           style={{ backgroundColor: '#7D1D2B' }}
         >
           {/* Macro Rose Petals Texture Background */}
@@ -337,7 +337,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
       {isDeliveryPage && (
         <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-8 w-full space-y-6">
           {/* Delivery Zones & Tariffs */}
-          <div className="bg-white rounded-xl border border-[#E5DDD9] p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="bg-white rounded-[20px] p-6 sm:p-8 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#922E3D]/10 text-[#922E3D] text-xs font-semibold">
@@ -359,7 +359,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                     onSelectCategory('Все');
                     onNavigate('/');
                   }}
-                  className="px-5 py-2.5 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors shadow-sm"
+                  className="px-5 py-2.5 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors"
                 >
                   <span>Перейти в каталог</span>
                   <ArrowRight className="w-4 h-4" />
@@ -420,7 +420,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
           {/* Key Service Conditions: Pickup, Photo Control, Hours, Payment */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-xl border border-[#E5DDD9] p-5 shadow-sm space-y-2">
+            <div className="bg-white rounded-[20px] p-5 space-y-2">
               <div className="w-9 h-9 rounded-lg bg-[#922E3D]/10 text-[#922E3D] flex items-center justify-center">
                 <MapPin className="w-4 h-4" />
               </div>
@@ -430,7 +430,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               </p>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#E5DDD9] p-5 shadow-sm space-y-2">
+            <div className="bg-white rounded-[20px] p-5 space-y-2">
               <div className="w-9 h-9 rounded-lg bg-[#922E3D]/10 text-[#922E3D] flex items-center justify-center">
                 <Camera className="w-4 h-4" />
               </div>
@@ -440,7 +440,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               </p>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#E5DDD9] p-5 shadow-sm space-y-2">
+            <div className="bg-white rounded-[20px] p-5 space-y-2">
               <div className="w-9 h-9 rounded-lg bg-[#922E3D]/10 text-[#922E3D] flex items-center justify-center">
                 <Clock className="w-4 h-4" />
               </div>
@@ -450,7 +450,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               </p>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#E5DDD9] p-5 shadow-sm space-y-2">
+            <div className="bg-white rounded-[20px] p-5 space-y-2">
               <div className="w-9 h-9 rounded-lg bg-[#922E3D]/10 text-[#922E3D] flex items-center justify-center">
                 <CreditCard className="w-4 h-4" />
               </div>
@@ -466,7 +466,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
       {/* 3.5. Info / Legal Document Narrative Block */}
       {currentRoute.pageType === 'info' && !isDeliveryPage && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 w-full">
-          <div className="space-y-5 bg-white rounded-xl border border-[#E5DDD9] p-6 sm:p-8 lg:p-10 shadow-sm">
+          <div className="space-y-5 bg-white rounded-[20px] p-6 sm:p-8 lg:p-10">
             <div className="space-y-2.5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#922E3D]/10 text-[#922E3D] text-xs font-semibold">
                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -489,7 +489,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                   onSelectCategory('Все');
                   onNavigate('/');
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-medium transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-medium transition-colors"
               >
                 <span>Перейти в каталог букетов</span>
                 <ArrowRight className="w-4 h-4" />
@@ -541,7 +541,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 placeholder="Поиск букета..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20 transition-shadow shadow-[0_1px_4px_rgba(28,18,21,0.05)]"
+                className="w-full pl-9 pr-4 py-2 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
               />
             </div>
 
@@ -550,7 +550,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               aria-label="Сортировка каталога"
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as 'default'|'price_asc'|'price_desc')}
-              className="px-3 py-2 rounded-xl bg-white text-xs font-medium text-[#1C1215] shadow-[0_1px_4px_rgba(28,18,21,0.05)] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20 cursor-pointer shrink-0"
+              className="px-3 py-2 rounded-xl bg-white text-xs font-medium text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20 cursor-pointer shrink-0"
             >
               <option value="default">По умолчанию</option>
               <option value="price_asc">Дешевле</option>
@@ -559,7 +559,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
             <button
               onClick={() => setOnlyFavorites((prev) => !prev)}
-              className={`px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer shadow-[0_1px_4px_rgba(28,18,21,0.05)] active:scale-95 ${
+              className={`px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer active:scale-95 ${
                 onlyFavorites
                   ? 'bg-[#922E3D] text-white'
                   : 'bg-white text-[#5C454C] hover:text-[#922E3D] hover:bg-[#F3ECE8]'
@@ -577,7 +577,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
             <button
               onClick={onOpenFilter}
-              className="px-3.5 py-2 rounded-xl bg-white text-[#5C454C] hover:text-[#922E3D] hover:bg-[#F3ECE8] transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer shadow-[0_1px_4px_rgba(28,18,21,0.05)] active:scale-95"
+              className="px-3.5 py-2 rounded-xl bg-white text-[#5C454C] hover:text-[#922E3D] hover:bg-[#F3ECE8] transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer active:scale-95"
               title="Открыть фильтры"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -609,7 +609,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
         </div>
 
         {displayedBouquets.length === 0 ? (
-          <div className="py-16 text-center bg-white rounded-xl border border-[#E5DDD9] p-8 shadow-sm">
+          <div className="py-16 text-center bg-white rounded-[20px] p-8">
             <div className="w-12 h-12 mx-auto rounded-xl bg-[#922E3D]/10 flex items-center justify-center text-[#922E3D] mb-4">
               <Sparkles className="w-6 h-6 text-[#922E3D]" />
             </div>
@@ -624,7 +624,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 href={SALON_MAX_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border border-[#922E3D]/20 text-xs font-medium flex items-center justify-center gap-2 shadow transition-colors"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] text-xs font-medium flex items-center justify-center gap-2 transition-colors"
               >
                 <MaxIcon className="w-4 h-4" />
                 <span>Написать в MAX</span>
@@ -664,7 +664,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  className="w-full max-w-md py-3.5 px-6 rounded-[14px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] text-xs sm:text-sm font-semibold transition-colors shadow-[0_2px_12px_rgba(28,18,21,0.05)] cursor-pointer active:scale-95"
+                  className="w-full max-w-md py-3.5 px-6 rounded-[14px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] text-xs sm:text-sm font-semibold transition-colors cursor-pointer active:scale-95"
                 >
                   Показать ещё ({Math.min(PAGE_SIZE, remainingCount)} из {remainingCount})
                 </button>

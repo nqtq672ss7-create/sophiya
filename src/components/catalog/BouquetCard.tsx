@@ -86,7 +86,7 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
   return (
     <article
       onClick={() => onSelectBouquet(bouquet)}
-      className="bg-white rounded-[22px] overflow-hidden shadow-[0_2px_14px_rgba(28,18,21,0.045)] hover:shadow-[0_12px_30px_rgba(28,18,21,0.09)] transition-shadow duration-300 flex flex-col justify-between group cursor-pointer"
+      className="bg-white rounded-[22px] overflow-hidden flex flex-col justify-between group cursor-pointer"
       id={`product-${bouquet.id}`}
     >
       {/* Full-bleed Photo Area (flush to top/side card borders, straight cut at bottom) */}
@@ -104,7 +104,7 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
 
         {/* Discount Badge */}
         {discountPct > 0 && (
-          <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-xl bg-[#922E3D] text-white text-[11px] font-bold shadow-sm select-none">
+          <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-xl bg-[#922E3D] text-white text-[11px] font-bold select-none">
             -{discountPct}%
           </span>
         )}
@@ -113,7 +113,7 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
         <button
           type="button"
           onClick={handleLikeClick}
-          className={`absolute top-2.5 right-2.5 w-8 h-8 sm:w-9 sm:h-9 rounded-[14px] flex items-center justify-center shadow-sm transition-colors cursor-pointer ${
+          className={`absolute top-2.5 right-2.5 w-8 h-8 sm:w-9 sm:h-9 rounded-[14px] flex items-center justify-center transition-colors cursor-pointer ${
             liked
               ? 'bg-[#922E3D] text-white'
               : 'bg-white/90 hover:bg-white text-[#5C454C] hover:text-[#922E3D]'
