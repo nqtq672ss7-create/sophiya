@@ -356,48 +356,30 @@ export const FigmaAppShell: React.FC = () => {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#FAF7F5] flex flex-col text-[#1C1215] selection:bg-[#6C1E26] selection:text-white">
-      {/* 0. Mobile New Year Top Ribbon */}
+      {/* 0. New Year Top Ribbon (scrolls away naturally on scroll down) */}
       {showNewYearBanner && (
-        <div className="md:hidden">
-          <NewYearBanner
-            onOpenCollection={handleOpenNewYearCollection}
-            onDismiss={handleDismissNewYearBanner}
-          />
-        </div>
+        <NewYearBanner
+          onOpenCollection={handleOpenNewYearCollection}
+          onDismiss={handleDismissNewYearBanner}
+        />
       )}
 
-      {/* 1. Header: Minimalist Luxury Navigation with Official Logo (Desktop only) */}
-      <div className="hidden md:block">
-        <FigmaDesktopHeader
-          activeTab={activeTab}
-          onTabChange={(tab) => {
-            setActiveTab(tab);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          cartCount={cartCount}
-          cartTotal={cartTotal}
-          onSecretCrmTrigger={() => setIsAdminCrmOpen(true)}
-          onNavigate={handleNavigate}
-          currentPath={currentRoute.path}
-          topBanner={
-            showNewYearBanner ? (
-              <NewYearBanner
-                onOpenCollection={handleOpenNewYearCollection}
-                onDismiss={handleDismissNewYearBanner}
-              />
-            ) : undefined
-          }
-        />
-      </div>
+      {/* 1. Header: Sticky White Capsule Navigation (Desktop, stays pinned at top-0) */}
+      <FigmaDesktopHeader
+        activeTab={activeTab}
+        onTabChange={(tab) => {
+          setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        cartCount={cartCount}
+        cartTotal={cartTotal}
+        onSecretCrmTrigger={() => setIsAdminCrmOpen(true)}
+        onNavigate={handleNavigate}
+        currentPath={currentRoute.path}
+      />
 
       {/* 2. Main Content Area */}
-      <main
-        className={`flex-1 w-full flex flex-col justify-between ${
-          showNewYearBanner
-            ? 'md:pt-[100px] lg:pt-[104px]'
-            : 'md:pt-[58px] lg:pt-[62px]'
-        }`}
-      >
+      <main className="flex-1 w-full flex flex-col justify-between">
         <div>
           {activeTab === 'catalog' && (
             <FigmaCatalogScreen
