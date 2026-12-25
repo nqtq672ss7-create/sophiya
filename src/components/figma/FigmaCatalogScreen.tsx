@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Phone, SlidersHorizontal, ShoppingCart, Search, ChevronRight, MessageSquare, Clock, MapPin, Sparkles, ShieldCheck, Truck, CreditCard, Camera, ArrowRight, Heart } from 'lucide-react';
 import { Bouquet } from '../../types/figma-app';
 import { FigmaReviewsSection } from './FigmaReviewsSection';
@@ -8,9 +8,11 @@ import { SeoRoute, formatShownCount } from '../../utils/routes';
 import { MaxIcon } from '../common/MaxIcon';
 import { SALON_MAX_URL } from '../../config/contacts';
 import { BouquetCard } from '../catalog/BouquetCard';
+import { CategoryCarousel, CategoryCarouselItem } from '../catalog/CategoryCarousel';
 
 interface FigmaCatalogScreenProps {
   bouquets: Bouquet[];
+  allBouquets?: Bouquet[];
   onSelectBouquet: (bouquet: Bouquet) => void;
   onAddToCart: (bouquet: Bouquet, e: React.MouseEvent) => void;
   onOpenFilter: () => void;
@@ -24,6 +26,7 @@ interface FigmaCatalogScreenProps {
 
 export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
   bouquets,
+  allBouquets,
   onSelectBouquet,
   onAddToCart,
   onOpenFilter,
@@ -67,24 +70,66 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
     });
   };
 
-  const CATEGORY_ITEMS = [
-    { label: 'Все', path: '/', category: 'Все' },
-    { label: 'Новогодние композиции', path: '/novogodnie-kompozicii/', category: 'Новогодние композиции' },
+  const CATEGORY_DEFS = [
+    { label: 'Все букеты', path: '/', category: 'Все', alwaysShow: true },
+    { label: 'Новогодние', path: '/novogodnie-kompozicii/', category: 'Новогодние композиции' },
+    { label: 'Авторские', path: '/avtorskie-bukety/', category: 'Авторские' },
+    { label: 'Монобукеты', path: '/monobukety/', category: 'Монобукеты' },
+    { label: 'Розы', path: '/rozy/', category: 'Розы', keyword: /роз/i },
+    { label: 'Корзины', path: '/korziny-cvetov/', category: 'Корзины' },
+    { label: 'В коробке', path: '/cvety-v-korobke/', category: 'Коробки' },
+    { label: 'Хризантемы', path: '/hrizantemy/', category: 'Хризантемы', keyword: /хризантем/i },
+    { label: 'Мягкие игрушки', path: '/', category: 'Мягкие игрушки' },
+    { label: 'Шары', path: '/', category: 'Шары' },
+    { label: 'Поштучно', path: '/', category: 'Цветы поштучно' },
+    { label: 'Комнатные', path: '/gorshechnye-rasteniya/', category: 'Комнатные растения' },
     { label: 'Новогодние ёлки', path: '/', category: 'Новогодние ёлки' },
     { label: 'Подарочные наборы', path: '/', category: 'Подарочные наборы' },
-    { label: 'Монобукеты', path: '/monobukety/', category: 'Монобукеты' },
-    { label: 'Авторские', path: '/avtorskie-bukety/', category: 'Авторские' },
-    { label: 'Цветы поштучно', path: '/', category: 'Цветы поштучно' },
-    { label: 'Коробки', path: '/cvety-v-korobke/', category: 'Коробки' },
-    { label: 'Корзины', path: '/korziny-cvetov/', category: 'Корзины' },
-    { label: 'Шары', path: '/', category: 'Шары' },
-    { label: 'Топперы', path: '/', category: 'Топперы' },
-    { label: 'Мягкие игрушки', path: '/', category: 'Мягкие игрушки' },
     { label: 'Сладости', path: '/', category: 'Сладости' },
-    { label: 'Комнатные растения', path: '/gorshechnye-rasteniya/', category: 'Комнатные растения' },
-    { label: 'Розы', path: '/rozy/', category: 'Розы' },
-    { label: 'Хризантемы', path: '/hrizantemy/', category: 'Хризантемы' },
+    { label: 'Топперы', path: '/', category: 'Топперы' },
   ];
+
+  const sourceBouquets = allBouquets && allBouquets.length > 0 ? allBouquets : bouquets;
+
+  const categoryCarouselItems: CategoryCarouselItem[] = useMemo(() => {
+    const usedImages = new Set<string>();
+    const pickImage = (candidates: Bouquet[], fallback: string) => {
+      const unique = candidates.find((b) => b.image && !usedImages.has(b.image));
+      const picked = unique?.image || candidates[0]?.image || fallback;
+      if (picked) usedImages.add(picked);
+      return picked;
+    };
+
+    const items: CategoryCarouselItem[] = [];
+    for (const def of CATEGORY_DEFS) {
+      let matching: Bouquet[];
+      if (def.category === 'Все') {
+        matching = sourceBouquets;
+      } else if (def.keyword) {
+        matching = sourceBouquets.filter(
+          (b) =>
+            b.category === def.category ||
+            def.keyword!.test(b.title) ||
+            def.keyword!.test(b.description || '')
+        );
+      } else {
+        matching = sourceBouquets.filter((b) => b.category === def.category);
+      }
+
+      if (!def.alwaysShow && matching.length === 0 && def.category !== activeCategory) {
+        continue;
+      }
+
+      items.push({
+        label: def.label,
+        path: def.path,
+        category: def.category,
+        image: pickImage(matching, '/bouquet-1.jpg'),
+        count: matching.length,
+      });
+    }
+    return items;
+  }, [sourceBouquets, activeCategory]);
 
   const BUDGET_PRESETS: Array<{ id: 'all'|'up2500'|'up4000'|'up6000'|'from6000'; label: string }> = [
     { id: 'all', label: 'Любой бюджет' },
@@ -452,41 +497,40 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
       {!isDeliveryPage && !isInfoPage && (
         <>
-      {/* 4. Filter & Category Bar with Real Canonical Links (Airy, borderless) */}
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pb-3">
-          {/* Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 scroll-smooth">
-            {CATEGORY_ITEMS.map((item) => {
-              const isActive =
-                currentRoute.path === '/'
-                  ? item.category === activeCategory
-                  : item.path === currentRoute.path ||
-                    (activeCategory !== 'Все' && item.category === activeCategory);
-              return (
-                <a
-                  key={item.category}
-                  href={item.path}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(item.path);
-                    onSelectCategory(item.category);
-                  }}
-                  className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors shrink-0 whitespace-nowrap active:scale-95 ${
-                    isActive
-                      ? 'bg-[#922E3D] text-white shadow-sm font-semibold'
-                      : 'bg-white hover:bg-[#F3ECE8] text-[#5C454C] hover:text-[#1C1215] shadow-[0_1px_4px_rgba(28,18,21,0.04)]'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
+      {/* 4. Visual Category Carousel + Search & Filter Bar */}
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-4">
+        <CategoryCarousel
+          items={categoryCarouselItems}
+          activeCategory={activeCategory}
+          currentPath={currentRoute.path}
+          onSelect={(item) => {
+            onNavigate(item.path);
+            onSelectCategory(item.category);
+          }}
+        />
+
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 pt-1">
+          {/* Quick Budget Chips */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 order-2 lg:order-1">
+            {BUDGET_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setBudgetPreset(preset.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  budgetPreset === preset.id
+                    ? 'bg-[#6C1E26] text-white'
+                    : 'bg-[#F2EAE5] text-[#5C454C] hover:bg-[#E9DDD6] hover:text-[#1C1215]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
           </div>
 
-          {/* Search Input & Filter Button */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="relative flex-1 sm:w-60">
+          {/* Search, Sort, Favorites & Filters */}
+          <div className="flex items-center gap-2 shrink-0 order-1 lg:order-2 flex-wrap sm:flex-nowrap">
+            <div className="relative flex-1 sm:w-56">
               <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A08890]" />
               <input
                 type="text"
@@ -496,6 +540,18 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 className="w-full pl-9 pr-4 py-2 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20 transition-shadow shadow-[0_1px_4px_rgba(28,18,21,0.05)]"
               />
             </div>
+
+            <select
+              id="catalog-sort"
+              aria-label="Сортировка каталога"
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value as 'default'|'price_asc'|'price_desc')}
+              className="px-3 py-2 rounded-xl bg-white text-xs font-medium text-[#1C1215] shadow-[0_1px_4px_rgba(28,18,21,0.05)] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20 cursor-pointer shrink-0"
+            >
+              <option value="default">По умолчанию</option>
+              <option value="price_asc">Дешевле</option>
+              <option value="price_desc">Дороже</option>
+            </select>
 
             <button
               onClick={() => setOnlyFavorites((prev) => !prev)}
@@ -507,7 +563,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               title="Показать избранные букеты"
             >
               <Heart className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-white' : ''}`} />
-              <span className="hidden sm:inline">Избранное</span>
+              <span className="hidden xl:inline">Избранное</span>
               {favoriteIds.length > 0 && (
                 <span className={`text-[11px] font-bold ${onlyFavorites ? 'text-white/90' : 'text-[#922E3D]'}`}>
                   {favoriteIds.length}
@@ -517,46 +573,12 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
             <button
               onClick={onOpenFilter}
-              className="px-4 py-2 rounded-xl bg-white text-[#5C454C] hover:text-[#922E3D] hover:bg-[#F3ECE8] transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer shadow-[0_1px_4px_rgba(28,18,21,0.05)] active:scale-95"
+              className="px-3.5 py-2 rounded-xl bg-white text-[#5C454C] hover:text-[#922E3D] hover:bg-[#F3ECE8] transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer shadow-[0_1px_4px_rgba(28,18,21,0.05)] active:scale-95"
               title="Открыть фильтры"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Фильтры</span>
             </button>
-          </div>
-        </div>
-
-        {/* Quick Budget Chips & Sort */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            {BUDGET_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => setBudgetPreset(preset.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                  budgetPreset === preset.id
-                    ? 'bg-[#6C1E26] text-white'
-                    : 'bg-[#F2EAE5] text-[#5C454C] hover:bg-[#E9DDD6] hover:text-[#1C1215]'
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <select
-              id="catalog-sort"
-              aria-label="Сортировка каталога"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as 'default'|'price_asc'|'price_desc')}
-              className="px-3 py-1.5 rounded-lg bg-white text-xs font-medium text-[#1C1215] shadow-[0_1px_4px_rgba(28,18,21,0.05)] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20 cursor-pointer"
-            >
-              <option value="default">По умолчанию</option>
-              <option value="price_asc">Сначала дешевле</option>
-              <option value="price_desc">Сначала дороже</option>
-            </select>
           </div>
         </div>
       </div>

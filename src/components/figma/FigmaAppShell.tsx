@@ -355,6 +355,7 @@ export const FigmaAppShell: React.FC = () => {
           {activeTab === 'catalog' && (
             <FigmaCatalogScreen
               bouquets={filteredBouquets}
+              allBouquets={bouquets}
               onSelectBouquet={(b) => {
                 trackGoal('view_bouquet', { id: b.id, price: b.price });
                 setSelectedBouquet(b);
