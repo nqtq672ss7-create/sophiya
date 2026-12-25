@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Phone, SlidersHorizontal, ShoppingCart, Search, ChevronRight, MessageSquare, Clock, MapPin, Sparkles, ShieldCheck, Truck, CreditCard, Camera, ArrowRight, Heart } from 'lucide-react';
+import { Phone, SlidersHorizontal, ShoppingCart, Search, ChevronRight, ChevronDown, MessageSquare, Clock, MapPin, Sparkles, ShieldCheck, Truck, CreditCard, Camera, ArrowRight, Heart } from 'lucide-react';
 import { Bouquet } from '../../types/figma-app';
 import { FigmaReviewsSection } from './FigmaReviewsSection';
 import { FigmaSeoSection } from '../seo/FigmaSeoSection';
@@ -566,76 +566,94 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
           }}
         />
 
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 pt-1">
-          {/* Quick Budget Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 order-2 lg:order-1">
-            {BUDGET_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => setBudgetPreset(preset.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                  budgetPreset === preset.id
-                    ? 'bg-[#6C1E26] text-white'
-                    : 'bg-[#F2EAE5] text-[#5C454C] hover:bg-[#E9DDD6] hover:text-[#1C1215]'
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 pt-1">
+          {/* Left: Unified White Segmented Budget Capsule (40px height) */}
+          <div className="overflow-x-auto no-scrollbar order-2 lg:order-1">
+            <div className="inline-flex items-center gap-0.5 p-1 h-10 rounded-[999px] bg-white">
+              {BUDGET_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setBudgetPreset(preset.id)}
+                  className={`h-8 px-3.5 rounded-[999px] text-[12.5px] whitespace-nowrap transition-colors cursor-pointer ${
+                    budgetPreset === preset.id
+                      ? 'bg-[#922E3D] text-white font-semibold'
+                      : 'text-[#5C454C] hover:text-[#1C1215] hover:bg-[#FAF7F5] font-medium'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Search, Sort, Favorites & Filters */}
+          {/* Right: Matching 40px Capsules (Search + Sort + Utility Pill) */}
           <div className="flex items-center gap-2 shrink-0 order-1 lg:order-2 flex-wrap sm:flex-nowrap">
-            <div className="relative flex-1 sm:w-56">
-              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A08890]" />
+            {/* Search Capsule */}
+            <div className="relative flex-1 sm:w-56 lg:w-60 h-10">
+              <Search className="w-3.5 h-3.5 absolute left-4 top-1/2 -translate-y-1/2 text-[#9E878F] pointer-events-none" />
               <input
                 type="text"
                 placeholder="Поиск букета..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
+                className="w-full h-10 pl-10 pr-4 rounded-[999px] bg-white text-[13px] text-[#1C1215] placeholder:text-[#9E878F] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/15"
               />
             </div>
 
-            <select
-              id="catalog-sort"
-              aria-label="Сортировка каталога"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as 'default'|'price_asc'|'price_desc')}
-              className="px-3 py-2 rounded-xl bg-white text-xs font-medium text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20 cursor-pointer shrink-0"
-            >
-              <option value="default">По умолчанию</option>
-              <option value="price_asc">Дешевле</option>
-              <option value="price_desc">Дороже</option>
-            </select>
+            {/* Custom-Chevron Sort Capsule */}
+            <div className="relative h-10 rounded-[999px] bg-white flex items-center shrink-0">
+              <select
+                id="catalog-sort"
+                aria-label="Сортировка каталога"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value as 'default'|'price_asc'|'price_desc')}
+                className="appearance-none h-full pl-4 pr-9 rounded-[999px] bg-transparent text-[13px] font-medium text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/15 cursor-pointer"
+              >
+                <option value="default">По умолчанию</option>
+                <option value="price_asc">Сначала дешевле</option>
+                <option value="price_desc">Сначала дороже</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-[#7C636B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
 
-            <button
-              onClick={() => setOnlyFavorites((prev) => !prev)}
-              className={`px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer active:scale-95 ${
-                onlyFavorites
-                  ? 'bg-[#922E3D] text-white'
-                  : 'bg-white text-[#5C454C] hover:text-[#922E3D] hover:bg-[#F3ECE8]'
-              }`}
-              title="Показать избранные букеты"
-            >
-              <Heart className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-white' : ''}`} />
-              <span className="hidden xl:inline">Избранное</span>
-              {favoriteIds.length > 0 && (
-                <span className={`text-[11px] font-bold ${onlyFavorites ? 'text-white/90' : 'text-[#922E3D]'}`}>
-                  {favoriteIds.length}
-                </span>
-              )}
-            </button>
+            {/* Unified Favorites + Filters Capsule */}
+            <div className="inline-flex items-center gap-0.5 p-1 h-10 rounded-[999px] bg-white shrink-0">
+              <button
+                type="button"
+                onClick={() => setOnlyFavorites((prev) => !prev)}
+                className={`h-8 px-3 rounded-[999px] transition-colors flex items-center gap-1.5 text-[12.5px] font-medium cursor-pointer active:scale-95 ${
+                  onlyFavorites
+                    ? 'bg-[#922E3D] text-white font-semibold'
+                    : 'text-[#5C454C] hover:text-[#1C1215] hover:bg-[#FAF7F5]'
+                }`}
+                title="Показать избранные букеты"
+              >
+                <Heart className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-white' : ''}`} />
+                <span className="hidden xl:inline">Избранное</span>
+                {favoriteIds.length > 0 && (
+                  <span
+                    className={`text-[11px] font-bold ${
+                      onlyFavorites ? 'text-white/90' : 'text-[#922E3D]'
+                    }`}
+                  >
+                    {favoriteIds.length}
+                  </span>
+                )}
+              </button>
 
-            <button
-              onClick={onOpenFilter}
-              className="px-3.5 py-2 rounded-xl bg-white text-[#5C454C] hover:text-[#922E3D] hover:bg-[#F3ECE8] transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer active:scale-95"
-              title="Открыть фильтры"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Фильтры</span>
-            </button>
+              <span className="w-px h-4 bg-[#EFE7E3]" aria-hidden="true" />
+
+              <button
+                type="button"
+                onClick={onOpenFilter}
+                className="h-8 px-3.5 rounded-[999px] text-[#5C454C] hover:text-[#1C1215] hover:bg-[#FAF7F5] transition-colors flex items-center gap-1.5 text-[12.5px] font-medium cursor-pointer active:scale-95"
+                title="Открыть фильтры"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Фильтры</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
