@@ -118,7 +118,7 @@ export const FigmaMapSection: React.FC = () => {
         >
           {shouldLoadMap ? (
             <iframe
-              src="https://yandex.ru/map-widget/v1/org/sofiya/105599949171"
+              src="https://yandex.ru/map-widget/v1/?ll=51.8173%2C55.6358&z=17&pt=51.8173%2C55.6358%2Cpm2rdm"
               width="100%"
               height="100%"
               frameBorder="0"

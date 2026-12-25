@@ -15,7 +15,13 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  color-scheme: light;
+  accent-color: #922E3D;
 }
 
 html {

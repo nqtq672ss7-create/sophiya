@@ -170,43 +170,43 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-[#FAF7F5] pb-24 text-[#1C1215] font-sans">
-      {/* 1. Mobile-only Top Brand Header */}
-      <div className="md:hidden bg-[#922E3D] text-white pt-6 pb-4 px-5 sm:px-6">
+      {/* 1. Mobile-only Top Brand Header (Airy White Style Matching Desktop) */}
+      <div className="md:hidden bg-[#FAF7F5] text-[#1C1215] pt-3 pb-1 px-4">
         <div className="flex items-center justify-between gap-3">
           <div
             onClick={onOpenCrm}
             className="flex items-center cursor-pointer group"
-            title="Салон цветов София (Панель управления)"
+            title="Салон цветов София"
           >
             <img
-              src="/logo-light.webp"
+              src="/logo.webp"
               alt="Салон цветов София"
               width={384}
               height={245}
               decoding="async"
-              className="h-16 sm:h-20 w-auto object-contain group-active:scale-95 transition-transform"
+              className="h-10 w-auto object-contain group-active:scale-95 transition-transform"
             />
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <a
               href="tel:+79172563235"
-              className="w-10 h-10 rounded-xl bg-white text-[#922E3D] flex items-center justify-center hover:bg-white/95 active:scale-95 transition-colors"
+              className="w-9 h-9 rounded-[999px] bg-white text-[#1C1215] hover:text-[#922E3D] flex items-center justify-center active:scale-95 transition-colors"
               aria-label="Позвонить в салон"
               title="Позвонить: +7 (917) 256-32-35"
             >
-              <Phone className="w-4 h-4 fill-[#922E3D]" />
+              <Phone className="w-4 h-4" />
             </a>
 
             <a
               href={SALON_MAX_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-10 h-10 rounded-xl bg-[#1C1215] hover:bg-[#2C1A1F] text-[#E5C398] flex items-center justify-center active:scale-95 transition-colors"
+              className="w-9 h-9 rounded-[999px] bg-white text-[#1C1215] hover:text-[#922E3D] flex items-center justify-center active:scale-95 transition-colors"
               aria-label="Написать в MAX"
               title="Написать в MAX"
             >
-              <MaxIcon className="w-5 h-5" />
+              <MaxIcon className="w-4 h-4" />
             </a>
           </div>
         </div>
@@ -245,42 +245,42 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
       )}
 
       {/* 3. Primary Hero Banner: Single H1 Tag (Visible on ALL devices) */}
-      <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-3 md:pt-2 w-full">
+      <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-2 w-full">
         <div
-          className="relative overflow-hidden rounded-[24px] text-white p-6 sm:p-10 lg:px-14 lg:py-12 min-h-[240px] sm:min-h-[280px] lg:min-h-[320px] flex items-center"
+          className="relative overflow-hidden rounded-[22px] sm:rounded-[24px] text-white p-5 sm:p-10 lg:px-14 lg:py-12 min-h-[215px] sm:min-h-[280px] lg:min-h-[320px] flex items-center"
           style={{ backgroundColor: '#7A1624' }}
         >
           {/* Couture Cherry Silk & Blooming Roses Background */}
-          <img
-            src="/hero-cherry-silk.webp"
-            alt=""
-            aria-hidden="true"
-            width={1600}
-            height={500}
-            fetchPriority="high"
-            decoding="async"
-            className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
-          />
+          <picture className="pointer-events-none select-none">
+            <source media="(max-width: 767px)" srcSet="/hero-cherry-silk-mobile.webp" type="image/webp" />
+            <img
+              src="/hero-cherry-silk.webp"
+              alt=""
+              aria-hidden="true"
+              width={1600}
+              height={500}
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-bottom md:object-right pointer-events-none select-none"
+            />
+          </picture>
 
-          {/* Subtle readability overlay on mobile only */}
-          <div className="md:hidden absolute inset-0 bg-[#5A111D]/50 pointer-events-none" aria-hidden="true" />
-
-          <div className="relative z-10 max-w-xl lg:max-w-[58%] space-y-4 sm:space-y-5">
-            {/* Subtle Winter Collection Pill */}
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[999px] bg-white/15 text-[#F6E6CE] text-[11px] font-semibold tracking-wide">
+          <div className="relative z-10 max-w-[78%] sm:max-w-xl lg:max-w-[58%] space-y-3 sm:space-y-5">
+            {/* Subtle Winter Collection Pill (Desktop/Tablet) */}
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-[999px] bg-white/15 text-[#F6E6CE] text-[11px] font-semibold tracking-wide">
               <Snowflake className="w-3.5 h-3.5" />
               <span>Зимняя коллекция 2026</span>
             </span>
 
             {/* THE ONLY H1 ON THE ENTIRE PAGE - ALWAYS VISIBLE */}
-            <h1 className="font-faberge text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-normal leading-[1.12] tracking-normal text-white">
+            <h1 className="font-faberge text-[23px] sm:text-3xl md:text-4xl lg:text-[46px] font-normal leading-[1.14] tracking-normal text-white">
               {currentRoute.h1}
             </h1>
 
             {/* Clean Airy Guarantees Row */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/90">
+            <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5 text-[11.5px] sm:text-sm text-white/90">
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-[#F6E6CE]" />
+                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F6E6CE]" />
                 <span>Доставка 0 ₽ от 30 мин</span>
               </span>
               <a
@@ -290,22 +290,22 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 className="inline-flex items-center gap-1.5 hover:text-[#F6E6CE] transition-colors cursor-pointer"
                 title="Салон «София» на Яндекс Картах"
               >
-                <MapPin className="w-4 h-4 text-[#F6E6CE]" />
+                <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F6E6CE]" />
                 <span>пр. Шинников, 13В</span>
               </a>
-              <span className="inline-flex items-center gap-1.5">
+              <span className="hidden sm:inline-flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-[#F6E6CE]" />
                 <span>Фото букета в MAX</span>
               </span>
             </div>
 
-            {/* Capsule CTA Row (leaves right floral side unobstructed) */}
+            {/* Capsule CTA Row (Single crisp CTA on mobile so flowers stay unobstructed) */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
                 href={SALON_MAX_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-11 px-5 sm:px-6 rounded-[999px] bg-white hover:bg-[#FAF0F2] text-[#7A1624] font-semibold text-xs sm:text-[13.5px] transition-colors inline-flex items-center justify-center gap-2 active:scale-95"
+                className="h-10 sm:h-11 px-5 sm:px-6 rounded-[999px] bg-white hover:bg-[#FAF0F2] text-[#7A1624] font-semibold text-xs sm:text-[13.5px] transition-colors inline-flex items-center justify-center gap-2 active:scale-95"
               >
                 <MaxIcon className="w-4 h-4" />
                 <span>Написать в MAX</span>
@@ -313,7 +313,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
               <a
                 href="tel:+79172563235"
-                className="h-11 px-5 rounded-[999px] bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-[13.5px] transition-colors inline-flex items-center justify-center gap-2 active:scale-95"
+                className="hidden sm:inline-flex h-11 px-5 rounded-[999px] bg-white/15 hover:bg-white/25 text-white font-semibold text-[13.5px] transition-colors items-center justify-center gap-2 active:scale-95"
               >
                 <Phone className="w-4 h-4" />
                 <span>+7 (917) 256-32-35</span>

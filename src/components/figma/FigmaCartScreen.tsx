@@ -243,7 +243,9 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
   const cartIds = new Set(items.map((i) => i.bouquet.id));
   const UPSELL_CATS = ['Шары', 'Сладости', 'Мягкие игрушки', 'Топперы', 'Цветы поштучно'];
   const upsellCandidates = [
-    ...catalogBouquets.filter((b) => b.inStock !== false && !cartIds.has(b.id) && UPSELL_CATS.includes(String(b.category))),
+    ...catalogBouquets
+      .filter((b) => b.inStock !== false && !cartIds.has(b.id) && UPSELL_CATS.includes(String(b.category)))
+      .sort((a, b) => a.price - b.price),
     ...catalogBouquets
       .filter((b) => b.inStock !== false && !cartIds.has(b.id) && !UPSELL_CATS.includes(String(b.category)))
       .sort((a, b) => a.price - b.price),
@@ -995,7 +997,12 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
               <div className="grid grid-cols-2 p-1 rounded-xl bg-[#FAF7F5] border border-[#EAE2DF] gap-1">
                 <button
                   type="button"
-                  onClick={() => setSamePerson(true)}
+                  onClick={() => {
+                    setSamePerson(true);
+                    setClarifyAddressWithRecipient(false);
+                    setIsAnonymous(false);
+                    setDoNotCallRecipient(false);
+                  }}
                   className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     samePerson ? 'bg-white text-[#6C1E26] shadow-xs border border-[#EAE2DF]' : 'text-[#5C454C] hover:text-[#1C1215]'
                   }`}
@@ -1044,24 +1051,26 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
 
                 {deliveryType === 'delivery' && (
                   <div className="space-y-2.5">
-                    <label className="flex items-center gap-2.5 pt-0.5 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={clarifyAddressWithRecipient}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setClarifyAddressWithRecipient(checked);
-                          if (checked) {
-                            setShowDeliveryMap(false);
-                            setManualZone('city');
-                          }
-                        }}
-                        className="w-4 h-4 rounded accent-[#6C1E26]"
-                      />
-                      <span className="text-xs text-[#5C454C]">
-                        Не знаю адрес, уточните у получателя по телефону
-                      </span>
-                    </label>
+                    {!samePerson && (
+                      <label className="flex items-center gap-2.5 pt-0.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={clarifyAddressWithRecipient}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setClarifyAddressWithRecipient(checked);
+                            if (checked) {
+                              setShowDeliveryMap(false);
+                              setManualZone('city');
+                            }
+                          }}
+                          className="w-4 h-4 rounded accent-[#6C1E26]"
+                        />
+                        <span className="text-xs text-[#5C454C]">
+                          Не знаю адрес, уточните у получателя по телефону
+                        </span>
+                      </label>
+                    )}
 
                     {!clarifyAddressWithRecipient ? (
                       <>
@@ -1186,26 +1195,28 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                       </div>
                     )}
 
-                    <div className="space-y-1.5 pt-0.5">
-                      <label className="flex items-center gap-2.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={isAnonymous}
-                          onChange={(e) => setIsAnonymous(e.target.checked)}
-                          className="w-4 h-4 rounded accent-[#6C1E26]"
-                        />
-                        <span className="text-xs text-[#5C454C]">Доставить анонимно (не говорить, от кого букет)</span>
-                      </label>
-                      <label className="flex items-center gap-2.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={doNotCallRecipient}
-                          onChange={(e) => setDoNotCallRecipient(e.target.checked)}
-                          className="w-4 h-4 rounded accent-[#6C1E26]"
-                        />
-                        <span className="text-xs text-[#5C454C]">Не звонить получателю заранее (сюрприз)</span>
-                      </label>
-                    </div>
+                    {!samePerson && (
+                      <div className="space-y-1.5 pt-0.5">
+                        <label className="flex items-center gap-2.5 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={isAnonymous}
+                            onChange={(e) => setIsAnonymous(e.target.checked)}
+                            className="w-4 h-4 rounded accent-[#6C1E26]"
+                          />
+                          <span className="text-xs text-[#5C454C]">Доставить анонимно (не говорить, от кого букет)</span>
+                        </label>
+                        <label className="flex items-center gap-2.5 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={doNotCallRecipient}
+                            onChange={(e) => setDoNotCallRecipient(e.target.checked)}
+                            className="w-4 h-4 rounded accent-[#6C1E26]"
+                          />
+                          <span className="text-xs text-[#5C454C]">Не звонить получателю заранее (сюрприз)</span>
+                        </label>
+                      </div>
+                    )}
                   </div>
                 )}
 

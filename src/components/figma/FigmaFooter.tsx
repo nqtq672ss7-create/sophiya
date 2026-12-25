@@ -1,5 +1,5 @@
 import React, { useState, lazy, Suspense } from 'react';
-import { Phone, MapPin, Clock, MessageSquare, Lock, ExternalLink } from 'lucide-react';
+import { Phone, MapPin, Clock, MessageSquare, ExternalLink } from 'lucide-react';
 import { FigmaTab } from './FigmaBottomNav';
 import { YandexIcon } from '../common/YandexIcon';
 import { MaxIcon } from '../common/MaxIcon';
@@ -341,18 +341,6 @@ export const FigmaFooter: React.FC<FigmaFooterProps> = ({
               >
                 Реквизиты ИП
               </button>
-              <a
-                href="/admin/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.location.hash = '#admin';
-                }}
-                className="hover:text-[#C5A880] text-white/60 transition-colors inline-flex items-center gap-1 cursor-pointer"
-                title="Вход в панель управления для владелицы салона"
-              >
-                <Lock className="w-3 h-3 text-[#C5A880]" />
-                <span>CRM</span>
-              </a>
             </div>
 
             {/* Payment Method Badges (Matching Flowwow Bottom-Right) */}
