@@ -103,7 +103,7 @@ export const FigmaMapSection: React.FC = () => {
               href={SALON_MAX_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-11 px-5 rounded-[999px] bg-[#F8E7EA] hover:bg-[#F3D8DD] text-[#922E3D] font-semibold text-xs sm:text-[13px] flex items-center justify-center gap-2 transition-colors active:scale-95"
+              className="h-11 px-5 rounded-[999px] bg-[#F2ECE7] hover:bg-[#EAE1DA] text-[#922E3D] font-semibold text-xs sm:text-[13px] flex items-center justify-center gap-2 transition-colors active:scale-95"
             >
               <MaxIcon className="w-4 h-4" />
               <span>Чат в MAX</span>
@@ -129,7 +129,7 @@ export const FigmaMapSection: React.FC = () => {
             />
           ) : (
             <div className="w-full h-full min-h-[344px] sm:min-h-[404px] rounded-[18px] flex flex-col items-center justify-center p-6 text-center bg-[#FAF7F5] space-y-4">
-              <div className="w-12 h-12 rounded-[999px] bg-[#F8E7EA] text-[#922E3D] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-[999px] bg-[#F2ECE7] text-[#922E3D] flex items-center justify-center">
                 <MapPin className="w-5 h-5" />
               </div>
               <div className="space-y-1 max-w-sm">

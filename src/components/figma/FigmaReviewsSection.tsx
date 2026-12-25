@@ -62,7 +62,7 @@ export const FigmaReviewsSection: React.FC = () => {
       {/* Hybrid Layout: Left Blush Trust Card + Right Airy Review Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left: Editorial Rating Card */}
-        <aside className="lg:col-span-4 xl:col-span-3 bg-[#F8E7EA] rounded-[24px] p-6 sm:p-7 flex flex-col justify-between gap-6">
+        <aside className="lg:col-span-4 xl:col-span-3 bg-[#F2ECE7] rounded-[24px] p-6 sm:p-7 flex flex-col justify-between gap-6">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[999px] bg-white text-xs font-semibold text-[#1C1215] mb-5">
               <YandexIcon className="w-4 h-4 shrink-0" />

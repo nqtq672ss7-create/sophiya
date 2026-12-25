@@ -92,7 +92,7 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
               }}
               className={`group relative overflow-hidden rounded-[20px] w-[136px] h-[146px] sm:w-[172px] sm:h-[168px] lg:w-[188px] lg:h-[178px] shrink-0 select-none transition-colors duration-200 active:scale-[0.98] ${
                 isActive
-                  ? 'bg-[#F8E7EA]'
+                  ? 'bg-[#F2ECE7]'
                   : 'bg-white hover:bg-[#F5EFEA]'
               }`}
             >

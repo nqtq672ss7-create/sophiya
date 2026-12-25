@@ -357,7 +357,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
             </div>
 
             {/* Right: Custom Budget Florist Card */}
-            <div className="relative overflow-hidden rounded-[20px] bg-[#F8E7EA] p-5 sm:p-7 flex flex-col justify-between gap-4 min-h-[144px] sm:min-h-[164px]">
+            <div className="relative overflow-hidden rounded-[20px] bg-[#F2ECE7] p-5 sm:p-7 flex flex-col justify-between gap-4 min-h-[144px] sm:min-h-[164px]">
               <div className="relative z-10 max-w-[65%] space-y-1.5">
                 <h2 className="text-sm sm:text-base font-semibold text-[#1C1215] leading-snug">
                   Соберём букет на ваш бюджет

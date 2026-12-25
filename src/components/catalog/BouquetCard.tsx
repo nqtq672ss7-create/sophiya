@@ -226,7 +226,7 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
               className={`w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] flex items-center justify-center transition-colors active:scale-95 shrink-0 ${
                 maxCopied
                   ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-[#FDF2F4] hover:bg-[#F7DCE2] text-[#922E3D]'
+                  : 'bg-[#F2ECE7] hover:bg-[#EAE1DA] text-[#922E3D]'
               }`}
               title={maxCopied ? 'Название и цена букета скопированы, вставьте в чат MAX' : 'Заказать в MAX (скопирует название букета)'}
               aria-label="Заказать букет в MAX"

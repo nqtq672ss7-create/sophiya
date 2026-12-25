@@ -161,7 +161,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                 </span>
                 {unit && <span className="text-xs font-semibold text-[#922E3D]">{unit}</span>}
               </div>
-              <div className="w-9 h-9 rounded-[999px] bg-[#F8E7EA] text-[#922E3D] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-[999px] bg-[#F2ECE7] text-[#922E3D] flex items-center justify-center shrink-0">
                 <Icon className="w-4 h-4" />
               </div>
             </div>
@@ -272,7 +272,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                   className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-[999px] bg-[#F8E7EA] text-[#922E3D] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-[999px] bg-[#F2ECE7] text-[#922E3D] flex items-center justify-center shrink-0">
                       <Calendar className="w-4 h-4" />
                     </div>
                     <span className="font-sans text-sm sm:text-[15px] font-semibold text-[#1C1215]">
@@ -306,7 +306,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                   className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-[999px] bg-[#F8E7EA] text-[#922E3D] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-[999px] bg-[#F2ECE7] text-[#922E3D] flex items-center justify-center shrink-0">
                       <Droplets className="w-4 h-4" />
                     </div>
                     <span className="font-sans text-sm sm:text-[15px] font-semibold text-[#1C1215]">
@@ -340,7 +340,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                   className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-[999px] bg-[#F8E7EA] text-[#922E3D] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-[999px] bg-[#F2ECE7] text-[#922E3D] flex items-center justify-center shrink-0">
                       <Sparkles className="w-4 h-4" />
                     </div>
                     <span className="font-sans text-sm sm:text-[15px] font-semibold text-[#1C1215]">
@@ -378,7 +378,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
       {/* 5. Quick Callback / Bouquet Request Bento Split */}
       <div id="quick-request" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch mt-8">
         {/* Left: Editorial Blush Card with Studio Bouquet */}
-        <div className="lg:col-span-5 relative overflow-hidden rounded-[24px] bg-[#F8E7EA] p-7 sm:p-8 flex flex-col justify-between gap-6 min-h-[260px]">
+        <div className="lg:col-span-5 relative overflow-hidden rounded-[24px] bg-[#F2ECE7] p-7 sm:p-8 flex flex-col justify-between gap-6 min-h-[260px]">
           <div className="relative z-10 max-w-[78%] space-y-2.5">
             <span className="inline-flex items-center px-3 py-1 rounded-[999px] bg-white text-[11px] font-semibold text-[#922E3D]">
               Ответ за 5–10 минут
