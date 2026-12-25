@@ -216,7 +216,7 @@ export const AuthModal: React.FC<AuthModalProps> = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 ym-hide-content">
           <div>
             <label className="block text-[11px] uppercase tracking-wider text-white/70 mb-1.5 font-light">
               Номер телефона <span className="text-[#C5A880]">*</span>
@@ -368,7 +368,16 @@ export const AuthModal: React.FC<AuthModalProps> = () => {
                 className="mt-0.5 w-4 h-4 rounded border-white/30 bg-black/40 text-[#922E3D] focus:ring-[#C5A880] shrink-0 cursor-pointer"
               />
               <span>
-                Я даю согласие на обработку персональных данных в соответствии с{' '}
+                Я даю{' '}
+                <a
+                  href="/soglasie/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#C5A880] hover:underline font-medium"
+                >
+                  согласие на обработку персональных данных
+                </a>
+                , ознакомлен(а) с{' '}
                 <a
                   href="/privacy/"
                   target="_blank"

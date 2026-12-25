@@ -488,7 +488,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleCallbackSubmit} className="relative space-y-3">
+              <form onSubmit={handleCallbackSubmit} className="relative space-y-3 ym-hide-content">
                 <div
                   aria-hidden="true"
                   className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none"
@@ -588,8 +588,12 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                       className="mt-0.5 accent-[#922E3D]"
                     />
                     <span>
-                      Согласен с{' '}
-                      <a href="/privacy/" className="text-[#922E3D] underline">
+                      Даю{' '}
+                      <a href="/soglasie/" target="_blank" rel="noopener noreferrer" className="text-[#922E3D] underline">
+                        согласие на обработку ПДн
+                      </a>{' '}
+                      и ознакомлен с{' '}
+                      <a href="/privacy/" target="_blank" rel="noopener noreferrer" className="text-[#922E3D] underline">
                         политикой 152-ФЗ
                       </a>
                     </span>

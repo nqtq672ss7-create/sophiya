@@ -20,6 +20,7 @@ export const FigmaProductDetailModal: React.FC<FigmaProductDetailModalProps> = (
 }) => {
   const [activeTab, setActiveTab] = useState<'desc'|'specs'>('desc');
   const [isAdded, setIsAdded] = useState(false);
+  const [maxCopied, setMaxCopied] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
 
   if (!bouquet) return null;
@@ -272,12 +273,25 @@ export const FigmaProductDetailModal: React.FC<FigmaProductDetailModalProps> = (
               href={SALON_MAX_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 h-12 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border border-[#922E3D]/20 inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors shadow-sm active:scale-95 shrink-0"
-              title="Задать вопрос или заказать в MAX"
-              aria-label="Заказать в MAX"
+              onClick={() => {
+                const msg = `Здравствуйте! Хочу заказать: «${bouquet.title}» (${finalPrice.toLocaleString('ru-RU')} ₽) — https://цветы-софия.рф/#product-${bouquet.id}`;
+                if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+                  navigator.clipboard.writeText(msg).then(() => {
+                    setMaxCopied(true);
+                    setTimeout(() => setMaxCopied(false), 3000);
+                  }).catch(() => {});
+                }
+              }}
+              className={`px-3.5 h-12 rounded-xl border inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors shadow-sm active:scale-95 shrink-0 ${
+                maxCopied
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                  : 'bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border-[#922E3D]/20'
+              }`}
+              title="Скопировать название и цену букета и открыть чат MAX"
+              aria-label="Заказать букет в MAX"
             >
-              <MaxIcon className="w-4 h-4 shrink-0" />
-              <span>В MAX</span>
+              {maxCopied ? <Check className="w-4 h-4 shrink-0" /> : <MaxIcon className="w-4 h-4 shrink-0" />}
+              <span>{maxCopied ? 'Вставьте в MAX' : 'В MAX'}</span>
             </a>
           </div>
         </div>

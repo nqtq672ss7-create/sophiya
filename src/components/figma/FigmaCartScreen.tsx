@@ -834,7 +834,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
           Ваш заказ
         </h1>
 
-        <form onSubmit={handleCheckout} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onSubmit={handleCheckout} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start ym-hide-content">
           {/* Left Column: Items + Delivery & Recipient Form */}
           <div className="lg:col-span-7 min-w-0 space-y-4">
             {/* Cart items list */}
@@ -1464,7 +1464,11 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                   className="mt-0.5 w-4 h-4 rounded accent-[#6C1E26]"
                 />
                 <span className="text-[11px] text-[#5C454C] leading-snug">
-                  Я согласен(на) на обработку персональных данных в соответствии с{' '}
+                  Я даю{' '}
+                  <a href="/soglasie/" target="_blank" rel="noopener noreferrer" className="text-[#922E3D] underline">
+                    согласие на обработку персональных данных
+                  </a>
+                  , ознакомлен(а) с{' '}
                   <a href="/privacy/" target="_blank" rel="noopener noreferrer" className="text-[#922E3D] underline">
                     Политикой конфиденциальности (152-ФЗ)
                   </a>{' '}

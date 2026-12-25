@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingCart, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
+import { ShoppingCart, ChevronLeft, ChevronRight, Heart, Check } from 'lucide-react';
 import { Bouquet } from '../../types/figma-app';
 import { MaxIcon } from '../common/MaxIcon';
 import { SALON_MAX_URL } from '../../config/contacts';
@@ -30,6 +30,7 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
     bouquet.images && bouquet.images.length > 0 ? bouquet.images : [bouquet.image]
   ).slice(0, 3);
   const [activePhoto, setActivePhoto] = useState(0);
+  const [maxCopied, setMaxCopied] = useState(false);
   const [localFavorite, setLocalFavorite] = useState(false);
 
   const liked = onToggleFavorite ? isFavorite : localFavorite;
@@ -196,12 +197,25 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
               href={SALON_MAX_URL}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border border-[#922E3D]/20 flex items-center justify-center transition-colors shadow-sm active:scale-95 shrink-0"
-              title="Написать в MAX"
-              aria-label="Написать в MAX"
+              onClick={(e) => {
+                e.stopPropagation();
+                const msg = `Здравствуйте! Хочу заказать: «${bouquet.title}» (${finalPrice.toLocaleString('ru-RU')} ₽) — https://цветы-софия.рф/#product-${bouquet.id}`;
+                if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+                  navigator.clipboard.writeText(msg).then(() => {
+                    setMaxCopied(true);
+                    setTimeout(() => setMaxCopied(false), 2500);
+                  }).catch(() => {});
+                }
+              }}
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition-colors shadow-sm active:scale-95 shrink-0 ${
+                maxCopied
+                  ? 'bg-emerald-100 text-emerald-700 border-emerald-300'
+                  : 'bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border-[#922E3D]/20'
+              }`}
+              title={maxCopied ? 'Название и цена букета скопированы — вставьте в чат MAX' : 'Заказать в MAX (скопирует название букета)'}
+              aria-label="Заказать букет в MAX"
             >
-              <MaxIcon className="w-3.5 h-3.5" />
+              {maxCopied ? <Check className="w-3.5 h-3.5" /> : <MaxIcon className="w-3.5 h-3.5" />}
             </a>
           </div>
         </div>

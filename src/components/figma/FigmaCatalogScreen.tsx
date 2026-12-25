@@ -47,6 +47,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
     }
   });
   const isDeliveryPage = currentRoute.slug === 'dostavka';
+  const isInfoPage = currentRoute.pageType === 'info' && !isDeliveryPage;
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -257,6 +258,30 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
         </div>
       </section>
 
+      {/* 3.2. Seasonal Holiday Notice (New Year pre-orders) */}
+      {(currentRoute.path === '/' || isDeliveryPage || currentRoute.slug === 'novogodnie-kompozicii') && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
+          <div className="rounded-xl bg-[#FDF2F4] border border-[#922E3D]/25 px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-[#1C1215]">
+            <div className="leading-relaxed">
+              <strong className="text-[#922E3D]">Новогодние заказы на 30–31 декабря:</strong> принимаем предзаказы заранее, чтобы закрепить интервал доставки и наличие ели нобилис. Праздничный режим работы 31.12–01.01 уточняйте у флориста.
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <a href="tel:+79172563235" className="text-[#922E3D] font-semibold whitespace-nowrap hover:underline">
+                +7 (917) 256-32-35
+              </a>
+              <a
+                href={SALON_MAX_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 rounded-lg bg-[#922E3D] text-white text-xs font-semibold whitespace-nowrap hover:bg-[#611720] transition-colors"
+              >
+                Уточнить в MAX
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* 3.5. Dedicated Delivery & Payment Page (/dostavka/) */}
       {isDeliveryPage && (
         <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-8 w-full space-y-6">
@@ -405,11 +430,25 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 <p key={idx}>{paragraph}</p>
               ))}
             </div>
+            <div className="pt-2">
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectCategory('Все');
+                  onNavigate('/');
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-medium transition-colors shadow-sm"
+              >
+                <span>Перейти в каталог букетов</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            </div>
           </div>
         </section>
       )}
 
-      {!isDeliveryPage && (
+      {!isDeliveryPage && !isInfoPage && (
         <>
       {/* 4. Filter & Category Bar with Real Canonical Links */}
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-8">
