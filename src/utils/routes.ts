@@ -512,6 +512,17 @@ export function filterBouquetsForRoute(
       ) {
         return true;
       }
+      if (interactiveCategory === 'Другое') {
+        const coreFlowerCats = new Set([
+          'Авторские',
+          'Монобукеты',
+          'Корзины',
+          'Коробки',
+          'Новогодние композиции',
+          'Новогодние ёлки',
+        ]);
+        return !coreFlowerCats.has(b.category);
+      }
       return false;
     });
   }

@@ -87,6 +87,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
     { label: 'Подарочные наборы', path: '/', category: 'Подарочные наборы' },
     { label: 'Сладости', path: '/', category: 'Сладости' },
     { label: 'Топперы', path: '/', category: 'Топперы' },
+    { label: 'Другое', path: '/', category: 'Другое', alwaysShow: true },
   ];
 
   const sourceBouquets = allBouquets && allBouquets.length > 0 ? allBouquets : bouquets;
@@ -105,6 +106,16 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
       let matching: Bouquet[];
       if (def.category === 'Все') {
         matching = sourceBouquets;
+      } else if (def.category === 'Другое') {
+        const coreFlowerCats = new Set([
+          'Авторские',
+          'Монобукеты',
+          'Корзины',
+          'Коробки',
+          'Новогодние композиции',
+          'Новогодние ёлки',
+        ]);
+        matching = sourceBouquets.filter((b) => !coreFlowerCats.has(b.category));
       } else if (def.keyword) {
         matching = sourceBouquets.filter(
           (b) =>
