@@ -55,12 +55,12 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
   };
 
   return (
-    <header className="w-full bg-[#FAF7F5]/95 sticky top-0 z-40 select-none font-sans py-3 sm:py-4">
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-[#FAF7F5]/95 select-none font-sans py-3 sm:py-3.5">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
         {/* 1. Left: Official Brand Logo «София» */}
         <div
           onClick={handleLogoClick}
-          className="cursor-pointer flex items-center group py-1"
+          className="cursor-pointer flex items-center justify-self-start group py-0.5"
           title="Салон цветов «София»"
         >
           <img
@@ -73,10 +73,10 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
           />
         </div>
 
-        {/* 2. Center: Noir Boutique Floating Capsule */}
+        {/* 2. Center: Pure White Floating Capsule (Mathematically Centered) */}
         <nav
           aria-label="Основная навигация"
-          className="hidden md:flex items-center gap-1 p-1.5 rounded-[999px] bg-[#1C1215] shadow-[0_10px_28px_rgba(28,18,21,0.16)]"
+          className="hidden md:flex items-center justify-self-center gap-1 p-1.5 rounded-[999px] bg-white shadow-[0_8px_26px_rgba(28,18,21,0.07)]"
         >
           <a
             href="/"
@@ -84,7 +84,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
             className={`px-5 py-2.5 rounded-[999px] text-[13.5px] transition-colors ${
               isCatalogActive
                 ? 'bg-[#922E3D] text-white font-semibold'
-                : 'text-white/75 hover:text-white hover:bg-white/10 font-medium'
+                : 'text-[#5C454C] hover:text-[#1C1215] hover:bg-[#F5EFEA] font-medium'
             }`}
           >
             Каталог
@@ -96,7 +96,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
             className={`px-5 py-2.5 rounded-[999px] text-[13.5px] transition-colors ${
               isDeliveryActive
                 ? 'bg-[#922E3D] text-white font-semibold'
-                : 'text-white/75 hover:text-white hover:bg-white/10 font-medium'
+                : 'text-[#5C454C] hover:text-[#1C1215] hover:bg-[#F5EFEA] font-medium'
             }`}
           >
             Доставка
@@ -108,7 +108,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
             className={`px-5 py-2.5 rounded-[999px] text-[13.5px] transition-colors flex items-center gap-1.5 ${
               activeTab === 'profile'
                 ? 'bg-[#922E3D] text-white font-semibold'
-                : 'text-white/75 hover:text-white hover:bg-white/10 font-medium'
+                : 'text-[#5C454C] hover:text-[#1C1215] hover:bg-[#F5EFEA] font-medium'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -117,7 +117,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
         </nav>
 
         {/* 3. Right: Floating White Pills (Phone, MAX, Cart) */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-self-end gap-2">
           <a
             href="tel:+79172563235"
             className="w-11 h-11 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95 shadow-[0_4px_18px_rgba(28,18,21,0.06)]"
