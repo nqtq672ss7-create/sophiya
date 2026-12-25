@@ -23,6 +23,8 @@ export const SALON_INFO = {
   hours: 'Ежедневно с 08:00 до 21:00',
   maxUrl: 'https://max.ru/u/f9LHodD0cOKG3_iDtqDpdmSTjHzJbBZW3_A7Z5AqjsHJp3XnDn_JixYJu6c',
   yandexMapsUrl: 'https://yandex.ru/maps/org/sofiya/105599949171',
+  vkUrl: 'https://vk.com/sweetsofi_shariki_buketiki',
+  instagramUrl: 'https://www.instagram.com/sofia_buket_nk/',
 };
 
 export const DELIVERY_ZONES = [
@@ -271,6 +273,8 @@ export function generateLlmsTxt(routes, bouquets, canonicalBase) {
 - Официальный сайт: https://цветы-софия.рф (${canonicalBase}/)
 - Мессенджер MAX: ${SALON_INFO.maxUrl}
 - Яндекс Карты: ${SALON_INFO.yandexMapsUrl}
+- ВКонтакте: ${SALON_INFO.vkUrl}
+- Instagram: ${SALON_INFO.instagramUrl}
 
 ## Доставка и оплата
 - Нижнекамск (пр. Шинников, Мира, Строителей, Сююмбике, Химиков): **0 ₽ (бесплатно)**, 30-60 минут.

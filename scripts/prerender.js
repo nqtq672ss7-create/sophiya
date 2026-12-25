@@ -1508,7 +1508,9 @@ function generateJsonLd(route) {
       },
       "sameAs": [
         SALON_INFO.yandexMapsUrl,
-        SALON_INFO.maxUrl
+        SALON_INFO.maxUrl,
+        SALON_INFO.vkUrl,
+        SALON_INFO.instagramUrl
       ]
     },
     {
@@ -1554,7 +1556,9 @@ function generateJsonLd(route) {
       "hasMap": SALON_INFO.yandexMapsUrl,
       "sameAs": [
         SALON_INFO.yandexMapsUrl,
-        SALON_INFO.maxUrl
+        SALON_INFO.maxUrl,
+        SALON_INFO.vkUrl,
+        SALON_INFO.instagramUrl
       ],
       "aggregateRating": {
         "@type": "AggregateRating",
