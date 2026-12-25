@@ -25,6 +25,7 @@ input[type="radio"] {
 }
 
 html {
+  background-color: #FAF7F5;
   font-family: 'Manrope Variable', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 17px; /* Увеличение базового размера текста для максимальной читабельности */
   -webkit-font-smoothing: antialiased;
@@ -38,24 +39,26 @@ html {
 }
 
 body {
+  background-color: #FAF7F5;
+  color: #1C1215;
   font-family: 'Manrope Variable', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   letter-spacing: -0.01em;
 }
 
-/* Luxury Slender Scrollbar */
+/* Airy Light Scrollbar Matching #FAF7F5 Canvas */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #FAF7F5;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(193, 143, 150, 0.3);
-  border-radius: 4px;
+  background: rgba(146, 46, 61, 0.22);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(193, 143, 150, 0.6);
+  background: rgba(146, 46, 61, 0.42);
 }
 
 /* No Scrollbar Utility */
