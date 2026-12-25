@@ -216,7 +216,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
       {currentRoute.path !== '/' && (
         <nav
           aria-label="Хлебные крошки"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2 text-xs text-[#7C636B] font-sans"
+          className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-2 text-xs text-[#7C636B] font-sans"
           itemScope
           itemType="https://schema.org/BreadcrumbList"
         >
@@ -245,7 +245,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
       )}
 
       {/* 3. Primary Hero Banner: Single H1 Tag (Visible on ALL devices) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 md:pt-2 w-full">
+      <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-3 md:pt-2 w-full">
         <div
           className="relative overflow-hidden rounded-[22px] text-white p-6 sm:p-9 lg:p-12"
           style={{ backgroundColor: '#7D1D2B' }}
@@ -321,12 +321,12 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
       {/* 3.2. Seasonal Holiday & Florist Bento Pair */}
       {(currentRoute.path === '/' || isDeliveryPage || currentRoute.slug === 'novogodnie-kompozicii') && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
+        <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 w-full">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {/* Left: New Year Pre-order Card */}
-            <div className="relative overflow-hidden rounded-[20px] bg-white p-5 sm:p-6 flex flex-col justify-between gap-3.5 min-h-[124px]">
-              <div className="relative z-10 max-w-[70%] space-y-1">
-                <h2 className="text-sm sm:text-[15px] font-semibold text-[#1C1215] leading-snug">
+            <div className="relative overflow-hidden rounded-[20px] bg-white p-5 sm:p-7 flex flex-col justify-between gap-4 min-h-[144px] sm:min-h-[164px]">
+              <div className="relative z-10 max-w-[65%] space-y-1.5">
+                <h2 className="text-sm sm:text-base font-semibold text-[#1C1215] leading-snug">
                   Предзаказ на 30–31 декабря
                 </h2>
                 <p className="text-xs sm:text-[13px] text-[#6E565E] leading-relaxed">
@@ -335,7 +335,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               </div>
               <a
                 href="tel:+79172563235"
-                className="relative z-10 inline-flex items-center gap-1.5 w-fit px-3.5 py-1.5 rounded-[999px] bg-[#FAF7F5] hover:bg-[#F3ECE8] text-[#922E3D] text-xs font-semibold transition-colors"
+                className="relative z-10 inline-flex items-center gap-1.5 w-fit px-4 py-2 rounded-[999px] bg-[#FAF7F5] hover:bg-[#F3ECE8] text-[#922E3D] text-xs font-semibold transition-colors"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>+7 (917) 256-32-35</span>
@@ -344,18 +344,18 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 src="/categories/newyear.webp"
                 alt=""
                 aria-hidden="true"
-                width={120}
-                height={120}
+                width={200}
+                height={200}
                 loading="lazy"
                 decoding="async"
-                className="pointer-events-none absolute right-2 -bottom-4 w-24 h-24 sm:w-28 sm:h-28 object-contain"
+                className="pointer-events-none absolute right-2 sm:right-4 -bottom-6 sm:-bottom-9 w-36 h-36 sm:w-44 sm:h-44 lg:w-52 lg:h-52 object-contain"
               />
             </div>
 
             {/* Right: Custom Budget Florist Card */}
-            <div className="relative overflow-hidden rounded-[20px] bg-[#F8E7EA] p-5 sm:p-6 flex flex-col justify-between gap-3.5 min-h-[124px]">
-              <div className="relative z-10 max-w-[70%] space-y-1">
-                <h2 className="text-sm sm:text-[15px] font-semibold text-[#1C1215] leading-snug">
+            <div className="relative overflow-hidden rounded-[20px] bg-[#F8E7EA] p-5 sm:p-7 flex flex-col justify-between gap-4 min-h-[144px] sm:min-h-[164px]">
+              <div className="relative z-10 max-w-[65%] space-y-1.5">
+                <h2 className="text-sm sm:text-base font-semibold text-[#1C1215] leading-snug">
                   Соберём букет на ваш бюджет
                 </h2>
                 <p className="text-xs sm:text-[13px] text-[#6E565E] leading-relaxed">
@@ -366,7 +366,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 href={SALON_MAX_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative z-10 inline-flex items-center gap-1.5 w-fit px-3.5 py-1.5 rounded-[999px] bg-white hover:bg-[#FAF7F5] text-[#922E3D] text-xs font-semibold transition-colors"
+                className="relative z-10 inline-flex items-center gap-1.5 w-fit px-4 py-2 rounded-[999px] bg-white hover:bg-[#FAF7F5] text-[#922E3D] text-xs font-semibold transition-colors"
               >
                 <MaxIcon className="w-3.5 h-3.5" />
                 <span>Написать флористу</span>
@@ -375,11 +375,11 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 src="/categories/all.webp"
                 alt=""
                 aria-hidden="true"
-                width={120}
-                height={120}
+                width={200}
+                height={200}
                 loading="lazy"
                 decoding="async"
-                className="pointer-events-none absolute right-2 -bottom-5 w-24 h-24 sm:w-28 sm:h-28 object-contain"
+                className="pointer-events-none absolute right-2 sm:right-4 -bottom-8 sm:-bottom-12 w-36 h-36 sm:w-44 sm:h-44 lg:w-52 lg:h-52 object-contain"
               />
             </div>
           </div>
@@ -518,7 +518,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
       {/* 3.5. Info / Legal Document Narrative Block */}
       {currentRoute.pageType === 'info' && !isDeliveryPage && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 w-full">
+        <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-8 w-full">
           <div className="space-y-5 bg-white rounded-[20px] p-6 sm:p-8 lg:p-10">
             <div className="space-y-2.5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#922E3D]/10 text-[#922E3D] text-xs font-semibold">

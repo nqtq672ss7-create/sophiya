@@ -31,7 +31,7 @@ export const FigmaMapSection: React.FC = () => {
   }, [shouldLoadMap]);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 mb-8 font-sans text-[#1C1215] select-none">
+    <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 mt-14 mb-8 font-sans text-[#1C1215] select-none">
       <div className="bg-white rounded-[20px] p-6 sm:p-8 lg:p-10 overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left Column: Salon Info & Route Actions */}
