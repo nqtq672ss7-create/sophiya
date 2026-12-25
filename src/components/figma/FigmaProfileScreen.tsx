@@ -4,7 +4,6 @@ import {
   LogOut,
   CheckCircle,
   Clock,
-  Sparkles,
   ShoppingBag,
   ArrowRight,
   Trash2,
@@ -135,52 +134,65 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
 
         {/* Hero Bento Row: Club Card (Left) + KPIs & Concierge (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          {/* Couture Cherry Club Card */}
-          <div className="lg:col-span-6 bg-[#7A1624] text-white rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-6 relative overflow-hidden">
-            <img
-              src="/hero-cherry-silk.webp"
-              alt=""
-              aria-hidden="true"
-              width={1600}
-              height={500}
-              decoding="async"
-              className="absolute inset-0 w-full h-full object-cover object-right opacity-25 pointer-events-none select-none"
-            />
-
-            <div className="flex items-center justify-between gap-2 relative z-10">
-              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-[#F6E6CE] font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Клубная карта «София»</span>
-              </span>
-              <span className="px-3 py-1 rounded-[999px] bg-white/15 text-[11px] font-semibold text-white">
+          {/* Minimalist Modern Club Card */}
+          <div className="lg:col-span-6 bg-white rounded-[24px] p-6 sm:p-7 flex flex-col justify-between gap-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/logo.webp"
+                  alt="София"
+                  width={384}
+                  height={245}
+                  decoding="async"
+                  className="h-7 w-auto object-contain"
+                />
+                <span className="text-xs font-medium text-[#8E7A80]">Клубная карта</span>
+              </div>
+              <span className="px-3.5 py-1.5 rounded-[999px] bg-[#F2ECE7] text-xs font-semibold text-[#922E3D]">
                 {customer.tier}
               </span>
             </div>
 
-            <div className="flex items-end justify-between gap-4 relative z-10">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="text-xs text-white/75 block">Ваша постоянная скидка</span>
-                <span className="text-5xl sm:text-6xl font-bold tracking-tight leading-none mt-1.5 block">
+                <span className="text-xs text-[#7C636B] block">Ваша постоянная скидка</span>
+                <span className="font-faberge text-5xl sm:text-[62px] text-[#1C1215] leading-none mt-2 block tabular-nums">
                   {customer.discountPercent}%
                 </span>
               </div>
-              <div className="text-right text-[11.5px] text-white/85 space-y-1">
-                <div>Фотоотчёт в MAX до выезда</div>
-                <div>Доставка по городу от 30 мин</div>
+
+              <div className="flex items-center gap-1.5">
+                {[0, 5, 10].map((lvl) => {
+                  const active = customer.discountPercent >= lvl;
+                  return (
+                    <span
+                      key={lvl}
+                      className={`h-8 px-3 rounded-[999px] text-xs font-semibold inline-flex items-center tabular-nums ${
+                        active
+                          ? 'bg-[#922E3D] text-white'
+                          : 'bg-[#F5F0EC] text-[#8E7A80]'
+                      }`}
+                    >
+                      {lvl}%
+                    </span>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="space-y-2 pt-3 relative z-10">
-              <div className="flex justify-between text-[11.5px] text-white/85">
-                <span>Накоплено: {customer.totalSpent.toLocaleString('ru-RU')} ₽</span>
-                <span className="text-[#F6E6CE] font-semibold">
+            <div className="bg-[#FAF7F5] rounded-[16px] p-3.5 sm:p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-[#6E565E] tabular-nums">
+                  Накоплено: <strong className="text-[#1C1215] font-semibold">{customer.totalSpent.toLocaleString('ru-RU')} ₽</strong>
+                </span>
+                <span className="text-[#922E3D] font-semibold tabular-nums">
                   До скидки {nextTierPercent}%: {remainingToNext.toLocaleString('ru-RU')} ₽
                 </span>
               </div>
-              <div className="w-full h-1.5 bg-black/25 rounded-[999px] overflow-hidden">
+              <div className="w-full h-2 bg-[#EAE2DC] rounded-[999px] overflow-hidden">
                 <div
-                  className="h-full bg-[#F6E6CE] rounded-[999px] transition-[width] duration-500"
-                  style={{ width: `${progressPercent}%` }}
+                  className="h-full bg-[#922E3D] rounded-[999px] transition-[width] duration-500"
+                  style={{ width: `${Math.max(progressPercent, customer.totalSpent > 0 ? 4 : 0)}%` }}
                 />
               </div>
             </div>
