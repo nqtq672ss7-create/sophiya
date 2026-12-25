@@ -261,11 +261,11 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               height={500}
               fetchPriority="high"
               decoding="async"
-              className="absolute inset-0 w-full h-full object-cover object-bottom md:object-right pointer-events-none select-none"
+              className="absolute inset-0 w-full h-full object-cover object-[center_74%] md:object-right pointer-events-none select-none"
             />
           </picture>
 
-          <div className="relative z-10 max-w-[78%] sm:max-w-xl lg:max-w-[58%] space-y-3 sm:space-y-5">
+          <div className="relative z-10 max-w-[76%] sm:max-w-xl lg:max-w-[58%] space-y-3 sm:space-y-5">
             {/* Subtle Winter Collection Pill (Desktop/Tablet) */}
             <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-[999px] bg-white/15 text-[#F6E6CE] text-[11px] font-semibold tracking-wide">
               <Snowflake className="w-3.5 h-3.5" />
@@ -273,12 +273,12 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
             </span>
 
             {/* THE ONLY H1 ON THE ENTIRE PAGE - ALWAYS VISIBLE */}
-            <h1 className="font-faberge text-[23px] sm:text-3xl md:text-4xl lg:text-[46px] font-normal leading-[1.14] tracking-normal text-white">
+            <h1 className="font-faberge text-[22px] sm:text-3xl md:text-4xl lg:text-[46px] font-normal leading-[1.15] tracking-normal text-white">
               {currentRoute.h1}
             </h1>
 
             {/* Clean Airy Guarantees Row */}
-            <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5 text-[11.5px] sm:text-sm text-white/90">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-x-5 gap-y-1.5 text-[11.5px] sm:text-sm text-white/95">
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F6E6CE]" />
                 <span>Доставка 0 ₽ от 30 мин</span>
