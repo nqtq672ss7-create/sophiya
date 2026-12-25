@@ -319,16 +319,69 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
         </div>
       </section>
 
-      {/* 3.2. Seasonal Holiday Notice (New Year pre-orders — compact & borderless) */}
+      {/* 3.2. Seasonal Holiday & Florist Bento Pair */}
       {(currentRoute.path === '/' || isDeliveryPage || currentRoute.slug === 'novogodnie-kompozicii') && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
-          <div className="rounded-xl bg-[#F4ECE8] px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#3D2C31]">
-            <span>
-              <strong className="text-[#922E3D]">Новый год (30–31 декабря):</strong> принимаем предзаказы заранее, праздничный график уточняйте у флориста.
-            </span>
-            <a href="tel:+79172563235" className="text-[#922E3D] font-semibold whitespace-nowrap hover:underline">
-              +7 (917) 256-32-35
-            </a>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {/* Left: New Year Pre-order Card */}
+            <div className="relative overflow-hidden rounded-[20px] bg-white p-5 sm:p-6 flex flex-col justify-between gap-3.5 min-h-[124px]">
+              <div className="relative z-10 max-w-[70%] space-y-1">
+                <h2 className="text-sm sm:text-[15px] font-semibold text-[#1C1215] leading-snug">
+                  Предзаказ на 30–31 декабря
+                </h2>
+                <p className="text-xs sm:text-[13px] text-[#6E565E] leading-relaxed">
+                  Соберём к нужному часу и пришлём фото перед выездом. График уточняйте у флориста.
+                </p>
+              </div>
+              <a
+                href="tel:+79172563235"
+                className="relative z-10 inline-flex items-center gap-1.5 w-fit px-3.5 py-1.5 rounded-[999px] bg-[#FAF7F5] hover:bg-[#F3ECE8] text-[#922E3D] text-xs font-semibold transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>+7 (917) 256-32-35</span>
+              </a>
+              <img
+                src="/categories/newyear.webp"
+                alt=""
+                aria-hidden="true"
+                width={120}
+                height={120}
+                loading="lazy"
+                decoding="async"
+                className="pointer-events-none absolute right-2 -bottom-4 w-24 h-24 sm:w-28 sm:h-28 object-contain"
+              />
+            </div>
+
+            {/* Right: Custom Budget Florist Card */}
+            <div className="relative overflow-hidden rounded-[20px] bg-[#F8E7EA] p-5 sm:p-6 flex flex-col justify-between gap-3.5 min-h-[124px]">
+              <div className="relative z-10 max-w-[70%] space-y-1">
+                <h2 className="text-sm sm:text-[15px] font-semibold text-[#1C1215] leading-snug">
+                  Соберём букет на ваш бюджет
+                </h2>
+                <p className="text-xs sm:text-[13px] text-[#6E565E] leading-relaxed">
+                  Напишите в MAX, флорист предложит 3 варианта и соберёт свежую композицию.
+                </p>
+              </div>
+              <a
+                href={SALON_MAX_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative z-10 inline-flex items-center gap-1.5 w-fit px-3.5 py-1.5 rounded-[999px] bg-white hover:bg-[#FAF7F5] text-[#922E3D] text-xs font-semibold transition-colors"
+              >
+                <MaxIcon className="w-3.5 h-3.5" />
+                <span>Написать флористу</span>
+              </a>
+              <img
+                src="/categories/all.webp"
+                alt=""
+                aria-hidden="true"
+                width={120}
+                height={120}
+                loading="lazy"
+                decoding="async"
+                className="pointer-events-none absolute right-2 -bottom-5 w-24 h-24 sm:w-28 sm:h-28 object-contain"
+              />
+            </div>
           </div>
         </section>
       )}
