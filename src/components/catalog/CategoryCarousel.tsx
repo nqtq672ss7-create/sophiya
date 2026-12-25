@@ -91,7 +91,7 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
               }}
               className={`group relative overflow-hidden rounded-[20px] w-[136px] h-[146px] sm:w-[172px] sm:h-[168px] lg:w-[188px] lg:h-[178px] shrink-0 select-none transition-colors duration-200 active:scale-[0.98] ${
                 isActive
-                  ? 'bg-[#FDF2F4] ring-2 ring-[#922E3D]/75'
+                  ? 'bg-[#F8E7EA]'
                   : 'bg-white hover:bg-[#F5EFEA]'
               }`}
             >
@@ -105,15 +105,15 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
                 {item.label}
               </span>
 
-              <div className="absolute inset-x-0 -bottom-7 sm:-bottom-9 h-[88%] flex items-end justify-center pointer-events-none px-1">
+              <div className="absolute inset-x-0 -bottom-11 sm:-bottom-14 h-[102%] sm:h-[106%] flex items-end justify-center pointer-events-none">
                 <img
                   src={item.image}
                   alt=""
-                  width={260}
-                  height={260}
+                  width={300}
+                  height={300}
                   loading="lazy"
                   decoding="async"
-                  className="w-[94%] h-full object-contain object-bottom group-hover:scale-[1.06] transition-transform duration-300"
+                  className="w-[106%] max-w-none h-full object-contain object-bottom group-hover:scale-[1.06] transition-transform duration-300"
                 />
               </div>
             </a>
