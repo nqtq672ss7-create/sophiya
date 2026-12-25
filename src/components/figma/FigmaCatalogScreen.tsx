@@ -71,36 +71,28 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
   };
 
   const CATEGORY_DEFS = [
-    { label: 'Все букеты', path: '/', category: 'Все', alwaysShow: true },
-    { label: 'Новогодние', path: '/novogodnie-kompozicii/', category: 'Новогодние композиции' },
-    { label: 'Авторские', path: '/avtorskie-bukety/', category: 'Авторские' },
-    { label: 'Монобукеты', path: '/monobukety/', category: 'Монобукеты' },
-    { label: 'Розы', path: '/rozy/', category: 'Розы', keyword: /роз/i },
-    { label: 'Корзины', path: '/korziny-cvetov/', category: 'Корзины' },
-    { label: 'В коробке', path: '/cvety-v-korobke/', category: 'Коробки' },
-    { label: 'Хризантемы', path: '/hrizantemy/', category: 'Хризантемы', keyword: /хризантем/i },
-    { label: 'Мягкие игрушки', path: '/', category: 'Мягкие игрушки' },
-    { label: 'Шары', path: '/', category: 'Шары' },
-    { label: 'Поштучно', path: '/', category: 'Цветы поштучно' },
-    { label: 'Комнатные', path: '/gorshechnye-rasteniya/', category: 'Комнатные растения' },
-    { label: 'Новогодние ёлки', path: '/', category: 'Новогодние ёлки' },
-    { label: 'Подарочные наборы', path: '/', category: 'Подарочные наборы' },
-    { label: 'Сладости', path: '/', category: 'Сладости' },
-    { label: 'Топперы', path: '/', category: 'Топперы' },
-    { label: 'Другое', path: '/', category: 'Другое', alwaysShow: true },
+    { label: 'Все букеты', path: '/', category: 'Все', image: '/categories/all.webp', alwaysShow: true },
+    { label: 'Новогодние', path: '/novogodnie-kompozicii/', category: 'Новогодние композиции', image: '/categories/newyear.webp' },
+    { label: 'Авторские', path: '/avtorskie-bukety/', category: 'Авторские', image: '/categories/author.webp' },
+    { label: 'Монобукеты', path: '/monobukety/', category: 'Монобукеты', image: '/categories/mono.webp' },
+    { label: 'Розы', path: '/rozy/', category: 'Розы', image: '/categories/roses.webp', keyword: /роз/i },
+    { label: 'Корзины', path: '/korziny-cvetov/', category: 'Корзины', image: '/categories/baskets.webp' },
+    { label: 'В коробке', path: '/cvety-v-korobke/', category: 'Коробки', image: '/categories/boxes.webp' },
+    { label: 'Хризантемы', path: '/hrizantemy/', category: 'Хризантемы', image: '/categories/chrysanthemums.webp', keyword: /хризантем/i },
+    { label: 'Мягкие игрушки', path: '/', category: 'Мягкие игрушки', image: '/categories/toys.webp' },
+    { label: 'Шары', path: '/', category: 'Шары', image: '/categories/balloons.webp' },
+    { label: 'Поштучно', path: '/', category: 'Цветы поштучно', image: '/categories/single.webp' },
+    { label: 'Комнатные', path: '/gorshechnye-rasteniya/', category: 'Комнатные растения', image: '/categories/plants.webp' },
+    { label: 'Новогодние ёлки', path: '/', category: 'Новогодние ёлки', image: '/categories/newyear.webp' },
+    { label: 'Подарочные наборы', path: '/', category: 'Подарочные наборы', image: '/categories/boxes.webp' },
+    { label: 'Сладости', path: '/', category: 'Сладости', image: '/categories/other.webp' },
+    { label: 'Топперы', path: '/', category: 'Топперы', image: '/categories/other.webp' },
+    { label: 'Другое', path: '/', category: 'Другое', image: '/categories/other.webp', alwaysShow: true },
   ];
 
   const sourceBouquets = allBouquets && allBouquets.length > 0 ? allBouquets : bouquets;
 
   const categoryCarouselItems: CategoryCarouselItem[] = useMemo(() => {
-    const usedImages = new Set<string>();
-    const pickImage = (candidates: Bouquet[], fallback: string) => {
-      const unique = candidates.find((b) => b.image && !usedImages.has(b.image));
-      const picked = unique?.image || candidates[0]?.image || fallback;
-      if (picked) usedImages.add(picked);
-      return picked;
-    };
-
     const items: CategoryCarouselItem[] = [];
     for (const def of CATEGORY_DEFS) {
       let matching: Bouquet[];
@@ -135,7 +127,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
         label: def.label,
         path: def.path,
         category: def.category,
-        image: pickImage(matching, '/bouquet-1.jpg'),
+        image: def.image,
         count: matching.length,
       });
     }

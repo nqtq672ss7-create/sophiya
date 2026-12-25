@@ -89,25 +89,23 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
                 e.preventDefault();
                 onSelect(item);
               }}
-              className={`group relative overflow-hidden rounded-[20px] w-[134px] h-[142px] sm:w-[164px] sm:h-[164px] lg:w-[180px] lg:h-[174px] shrink-0 select-none flex flex-col justify-between transition-colors duration-200 active:scale-[0.98] ${
+              className={`group relative overflow-hidden rounded-[20px] w-[136px] h-[146px] sm:w-[172px] sm:h-[168px] lg:w-[188px] lg:h-[178px] shrink-0 select-none transition-colors duration-200 active:scale-[0.98] ${
                 isActive
                   ? 'bg-[#FDF2F4] ring-2 ring-[#922E3D]/75'
                   : 'bg-white hover:bg-[#F5EFEA]'
               }`}
             >
-              <div className="px-3 pt-2.5 sm:px-3.5 sm:pt-3 pb-2 relative z-10">
-                <span
-                  className={`block text-[12.5px] sm:text-[14px] leading-[1.2] line-clamp-2 ${
-                    isActive
-                      ? 'text-[#922E3D] font-semibold'
-                      : 'text-[#1C1215] font-medium'
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </div>
+              <span
+                className={`relative z-10 block px-3.5 pt-3 sm:px-4 sm:pt-3.5 text-[13px] sm:text-[15px] leading-[1.2] max-w-[92%] ${
+                  isActive
+                    ? 'text-[#922E3D] font-semibold'
+                    : 'text-[#1C1215] font-medium'
+                }`}
+              >
+                {item.label}
+              </span>
 
-              <div className="mt-auto w-full h-[88px] sm:h-[104px] lg:h-[112px] overflow-hidden bg-[#FAF7F5]">
+              <div className="absolute inset-x-0 -bottom-2 h-[74%] flex items-end justify-center pointer-events-none px-2">
                 <img
                   src={item.image}
                   alt=""
@@ -115,7 +113,7 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
                   height={240}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                  className="max-w-[88%] max-h-full object-contain object-bottom group-hover:scale-[1.06] transition-transform duration-300"
                 />
               </div>
             </a>
