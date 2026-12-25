@@ -37,7 +37,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
   currentRoute,
   onNavigate,
 }) => {
-  const PAGE_SIZE = 12;
+  const PAGE_SIZE = 15;
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
@@ -696,7 +696,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
               {visibleBouquets.map((bouquet, idx) => (
                 <BouquetCard
                   key={bouquet.id}
