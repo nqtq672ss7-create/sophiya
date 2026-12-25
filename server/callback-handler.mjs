@@ -193,14 +193,14 @@ export async function handleCallbackRequest(req, res, body, deps) {
     );
   }
 
-  // Verify signed anti-bot captcha challenge + minimal fill time + single-use nonce
+  // Verify silent signed anti-bot timestamp token + minimal fill time + single-use nonce (no arithmetic captcha)
   const secret = getCaptchaSecret();
   const payload = verifySignedPayload(body.captchaToken, secret);
-  if (!payload || !payload.id || !payload.ansHash) {
+  if (!payload || !payload.id) {
     return send(
       res,
       400,
-      { error: 'Обновите страницу и пройдите проверку от роботов.' },
+      { error: 'Обновите страницу и отправьте заявку ещё раз.' },
       sendJson
     );
   }
@@ -210,7 +210,7 @@ export async function handleCallbackRequest(req, res, body, deps) {
     return send(
       res,
       400,
-      { error: 'Проверка устарела. Нажмите «Обновить» и введите ответ ещё раз.' },
+      { error: 'Сессия формы устарела. Попробуйте отправить заявку ещё раз.' },
       sendJson
     );
   }
@@ -220,25 +220,9 @@ export async function handleCallbackRequest(req, res, body, deps) {
     return send(
       res,
       400,
-      { error: 'Слишком быстрая отправка формы. Проверьте ответ и попробуйте через пару секунд.' },
+      { error: 'Слишком быстрая отправка формы. Попробуйте через пару секунд.' },
       sendJson
     );
-  }
-
-  const answerNormalized = String(body.captchaAnswer ?? '').trim();
-  if (!/^\d{1,3}$/.test(answerNormalized)) {
-    return send(res, 400, { error: 'Введите числовой ответ на проверочный пример.' }, sendJson);
-  }
-
-  const providedHash = crypto
-    .createHmac('sha256', secret)
-    .update(`${payload.id}:${answerNormalized}`)
-    .digest('hex');
-  if (
-    providedHash.length !== payload.ansHash.length ||
-    !crypto.timingSafeEqual(Buffer.from(providedHash), Buffer.from(payload.ansHash))
-  ) {
-    return send(res, 400, { error: 'Неверный ответ на проверочный пример.' }, sendJson);
   }
 
   const digits = normalizePhoneDigits(body.phone);

@@ -9,6 +9,7 @@ import { MaxIcon } from '../common/MaxIcon';
 import { SALON_MAX_URL } from '../../config/contacts';
 import { BouquetCard } from '../catalog/BouquetCard';
 import { CategoryCarousel, CategoryCarouselItem } from '../catalog/CategoryCarousel';
+import { WinterSnowfall } from '../common/WinterSnowfall';
 
 interface FigmaCatalogScreenProps {
   bouquets: Bouquet[];
@@ -264,6 +265,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               className="absolute inset-0 w-full h-full object-cover object-[center_74%] md:object-right pointer-events-none select-none"
             />
           </picture>
+          <WinterSnowfall />
 
           <div className="relative z-10 max-w-[76%] sm:max-w-xl lg:max-w-[58%] space-y-3 sm:space-y-5">
             {/* Subtle Winter Collection Pill (Desktop/Tablet) */}

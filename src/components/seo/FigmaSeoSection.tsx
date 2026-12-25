@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Truck, ShieldCheck, Heart, Sparkles, MapPin, Clock, Droplets, Calendar, Flower2, Check, Plus, Minus, Phone, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
+import { Truck, ShieldCheck, Heart, Sparkles, MapPin, Clock, Droplets, Calendar, Flower2, Check, Plus, Minus, Phone, CheckCircle2, Loader2 } from 'lucide-react';
 import { SeoRoute, getRouteByPath } from '../../utils/routes';
 import { SALON_MAX_URL } from '../../config/contacts';
 import { getApiUrl } from '../../config/api';
@@ -15,8 +15,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
   const [cbPhone, setCbPhone] = useState('');
   const [cbComment, setCbComment] = useState('');
   const [cbWebsite, setCbWebsite] = useState('');
-  const [cbChallenge, setCbChallenge] = useState<{ token: string; question: string }|null>(null);
-  const [cbCaptchaAnswer, setCbCaptchaAnswer] = useState('');
+  const [cbChallengeToken, setCbChallengeToken] = useState<string>('');
   const [cbAgreed, setCbAgreed] = useState(false);
   const [cbStatus, setCbStatus] = useState<'idle'|'sending'|'sent'|'error'>('idle');
   const [cbError, setCbError] = useState('');
@@ -25,9 +24,8 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
     try {
       const res = await fetch(getApiUrl('/api/callback?challenge=1'));
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data?.token && data?.question) {
-        setCbChallenge({ token: String(data.token), question: String(data.question) });
-        setCbCaptchaAnswer('');
+      if (res.ok && data?.token) {
+        setCbChallengeToken(String(data.token));
       }
     } catch {}
   }, []);
@@ -67,15 +65,10 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
       setCbError('Подтвердите согласие на обработку персональных данных.');
       return;
     }
-    if (!cbChallenge?.token) {
+    if (!cbChallengeToken) {
       setCbStatus('error');
-      setCbError('Проверка от роботов загружается, нажмите кнопку ещё раз.');
+      setCbError('Форма ещё инициализируется, нажмите кнопку ещё раз.');
       loadCallbackChallenge();
-      return;
-    }
-    if (!cbCaptchaAnswer.trim()) {
-      setCbStatus('error');
-      setCbError('Введите ответ на проверочный пример.');
       return;
     }
     setCbError('');
@@ -92,8 +85,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
           consent: true,
           website: cbWebsite,
           honeypot: cbWebsite,
-          captchaToken: cbChallenge.token,
-          captchaAnswer: cbCaptchaAnswer.trim(),
+          captchaToken: cbChallengeToken,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -101,7 +93,6 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
         throw new Error(data.error || 'Не удалось отправить заявку. Позвоните нам: +7 (917) 256-32-35.');
       }
       setCbStatus('sent');
-      setCbCaptchaAnswer('');
       loadCallbackChallenge();
     } catch (err: any) {
       setCbStatus('error');
@@ -506,36 +497,6 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                   placeholder="Например: розы до 4 000 ₽ на день рождения к 18:00"
                   className="w-full h-11 px-4 rounded-[16px] bg-[#FAF7F5] text-xs sm:text-sm text-[#1C1215] placeholder:text-[#A08890] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
                 />
-              </div>
-              <div className="px-4 py-2.5 rounded-[16px] bg-[#FAF7F5] flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2 text-xs text-[#1C1215]">
-                  <ShieldCheck className="w-4 h-4 text-[#922E3D] shrink-0" />
-                  <label htmlFor="cb-captcha" className="font-medium">
-                    {cbChallenge ? cbChallenge.question : 'Загрузка проверки...'}
-                  </label>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    id="cb-captcha"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    required
-                    value={cbCaptchaAnswer}
-                    onChange={(e) => setCbCaptchaAnswer(e.target.value.replace(/\D/g, '').slice(0, 3))}
-                    placeholder="Ответ"
-                    className="w-20 h-8 px-3 rounded-[999px] bg-white text-xs sm:text-sm text-center font-semibold text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
-                  />
-                  <button
-                    type="button"
-                    onClick={loadCallbackChallenge}
-                    title="Обновить пример"
-                    aria-label="Обновить пример"
-                    className="w-8 h-8 rounded-[999px] bg-white text-[#5C454C] hover:text-[#922E3D] flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
               </div>
               {cbError && (
                 <p className="text-xs text-[#922E3D] font-medium pl-1">{cbError}</p>

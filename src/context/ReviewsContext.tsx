@@ -35,8 +35,8 @@ interface ReviewsContextType {
 
 const ReviewsContext = createContext<ReviewsContextType|undefined>(undefined);
 
-const STORAGE_KEY = 'sophiya_salon_reviews_v4';
-const LEGACY_KEYS = ['sophiya_salon_reviews_v3', 'sophiya_salon_reviews_v2'];
+const STORAGE_KEY = 'sophiya_salon_reviews_v5';
+const LEGACY_KEYS = ['sophiya_salon_reviews_v4', 'sophiya_salon_reviews_v3', 'sophiya_salon_reviews_v2'];
 
 const LEGACY_DEMO_IDS = new Set(['1', '2', '3', '4']);
 

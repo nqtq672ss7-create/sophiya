@@ -104,9 +104,8 @@ test('GET /api/callback?challenge=1 issues signed captcha and POST blocks bots, 
   );
   assert.equal(botRes.statusCode, 400);
 
-  // 5. Wrong captcha answer -> 400
-  const wrongAns = makeRes();
-  const chWrong = makeMatureChallenge();
+  // 5. Missing/forged silent token -> 400
+  const badTokenRes = makeRes();
   await handler(
     makeReq({
       method: 'POST',
@@ -115,13 +114,12 @@ test('GET /api/callback?challenge=1 issues signed captcha and POST blocks bots, 
         name: 'Екатерина',
         phone: '+7 917 111-22-33',
         consent: true,
-        captchaToken: chWrong.captchaToken,
-        captchaAnswer: '999',
+        captchaToken: 'forged.token',
       },
     }),
-    wrongAns
+    badTokenRes
   );
-  assert.equal(wrongAns.statusCode, 400);
+  assert.equal(badTokenRes.statusCode, 400);
 
   // 6. Spam message patterns ("не отвечаю / пишите в WhatsApp +79...") -> 400
   assert.equal(

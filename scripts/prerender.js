@@ -1448,7 +1448,7 @@ function generatePreRenderedHtml(route) {
             <div class="space-y-4">
               <img src="/logo-light.webp" alt="Салон цветов София" width="384" height="245" loading="lazy" decoding="async" class="h-12 w-auto object-contain" />
               <p class="text-xs text-white/60 leading-relaxed font-light">
-                Салон цветов «София» в Нижнекамске. Авторская флористика, поставка свежих цветов каждый день.
+                Салон цветов «София» в Нижнекамске. Авторская флористика, свежие поставки цветов каждые 2–3 дня.
               </p>
             </div>
             <div class="space-y-3">

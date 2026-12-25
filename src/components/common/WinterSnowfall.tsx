@@ -32,7 +32,7 @@ export const WinterSnowfall: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="sofia-snow-layer fixed inset-0 pointer-events-none z-30 overflow-hidden"
+      className="sofia-snow-layer absolute inset-0 pointer-events-none z-[5] overflow-hidden"
     >
       {FLAKES.map((flake, idx) => (
         <span
