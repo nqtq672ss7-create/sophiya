@@ -13,6 +13,7 @@ interface FigmaDesktopHeaderProps {
   onSecretCrmTrigger?: () => void;
   onNavigate?: (path: string, options?: { tab?: FigmaTab }) => void;
   currentPath?: string;
+  topBanner?: React.ReactNode;
 }
 
 export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
@@ -23,6 +24,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
   onSecretCrmTrigger,
   onNavigate,
   currentPath,
+  topBanner,
 }) => {
   const { customer } = useAuth();
   const isDeliveryActive = activeTab === 'catalog' && currentPath === '/dostavka/';
@@ -55,8 +57,9 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 bg-[#FAF7F5] select-none font-sans py-2">
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-[#FAF7F5] select-none font-sans">
+      {topBanner}
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
         {/* 1. Left: Official Brand Logo «София» */}
         <div
           onClick={handleLogoClick}

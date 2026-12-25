@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { FigmaCatalogScreen } from './FigmaCatalogScreen';
 import { FigmaBottomNav, FigmaTab } from './FigmaBottomNav';
 import { FigmaDesktopHeader } from './FigmaDesktopHeader';
+import { NewYearBanner } from '../common/NewYearBanner';
 import { FigmaFooter } from './FigmaFooter';
 import type { LegalDocTab } from '../legal/LegalModal';
 import { CookieConsentBanner } from '../legal/CookieConsentBanner';
@@ -46,6 +47,13 @@ export const FigmaAppShell: React.FC = () => {
 
   const [currentRoute, setCurrentRoute] = useState<SeoRoute>(initialRoute);
   const [showSplash, setShowSplash] = useState(false);
+  const [showNewYearBanner, setShowNewYearBanner] = useState(() => {
+    try {
+      return sessionStorage.getItem('sophiya_ny_banner_closed') !== '1';
+    } catch {
+      return true;
+    }
+  });
   const [activeTab, setActiveTab] = useState<FigmaTab>(() => {
     if (initialPath.startsWith('/cart')) return 'cart';
     if (initialPath.startsWith('/profile')) return 'profile';
@@ -331,8 +339,33 @@ export const FigmaAppShell: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const handleOpenNewYearCollection = () => {
+    handleNavigate('/novogodnie-kompozicii/', { tab: 'catalog' });
+    setFilters((prev) => ({ ...prev, category: 'Новогодние композиции' }));
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 50);
+  };
+
+  const handleDismissNewYearBanner = () => {
+    setShowNewYearBanner(false);
+    try {
+      sessionStorage.setItem('sophiya_ny_banner_closed', '1');
+    } catch {}
+  };
+
   return (
     <div className="min-h-screen overflow-x-clip bg-[#FAF7F5] flex flex-col text-[#1C1215] selection:bg-[#6C1E26] selection:text-white">
+      {/* 0. Mobile New Year Top Ribbon */}
+      {showNewYearBanner && (
+        <div className="md:hidden">
+          <NewYearBanner
+            onOpenCollection={handleOpenNewYearCollection}
+            onDismiss={handleDismissNewYearBanner}
+          />
+        </div>
+      )}
+
       {/* 1. Header: Minimalist Luxury Navigation with Official Logo (Desktop only) */}
       <div className="hidden md:block">
         <FigmaDesktopHeader
@@ -346,11 +379,25 @@ export const FigmaAppShell: React.FC = () => {
           onSecretCrmTrigger={() => setIsAdminCrmOpen(true)}
           onNavigate={handleNavigate}
           currentPath={currentRoute.path}
+          topBanner={
+            showNewYearBanner ? (
+              <NewYearBanner
+                onOpenCollection={handleOpenNewYearCollection}
+                onDismiss={handleDismissNewYearBanner}
+              />
+            ) : undefined
+          }
         />
       </div>
 
       {/* 2. Main Content Area */}
-      <main className="flex-1 w-full flex flex-col justify-between md:pt-[58px] lg:pt-[62px]">
+      <main
+        className={`flex-1 w-full flex flex-col justify-between ${
+          showNewYearBanner
+            ? 'md:pt-[100px] lg:pt-[104px]'
+            : 'md:pt-[58px] lg:pt-[62px]'
+        }`}
+      >
         <div>
           {activeTab === 'catalog' && (
             <FigmaCatalogScreen
