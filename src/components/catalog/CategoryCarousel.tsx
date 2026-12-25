@@ -7,6 +7,7 @@ export interface CategoryCarouselItem {
   category: string;
   image: string;
   count?: number;
+  shallowCrop?: boolean;
 }
 
 interface CategoryCarouselProps {
@@ -105,7 +106,13 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
                 {item.label}
               </span>
 
-              <div className="absolute inset-x-0 -bottom-11 sm:-bottom-14 h-[102%] sm:h-[106%] flex items-end justify-center pointer-events-none">
+              <div
+                className={`absolute inset-x-0 flex items-end justify-center pointer-events-none ${
+                  item.shallowCrop
+                    ? '-bottom-3 sm:-bottom-4 h-[80%] sm:h-[82%] px-1.5'
+                    : '-bottom-11 sm:-bottom-14 h-[102%] sm:h-[106%]'
+                }`}
+              >
                 <img
                   src={item.image}
                   alt=""
@@ -113,7 +120,9 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
                   height={300}
                   loading="lazy"
                   decoding="async"
-                  className="w-[106%] max-w-none h-full object-contain object-bottom group-hover:scale-[1.06] transition-transform duration-300"
+                  className={`${
+                    item.shallowCrop ? 'w-[94%]' : 'w-[106%]'
+                  } max-w-none h-full object-contain object-bottom group-hover:scale-[1.06] transition-transform duration-300`}
                 />
               </div>
             </a>

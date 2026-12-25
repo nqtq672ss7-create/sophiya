@@ -76,18 +76,18 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
     { label: 'Авторские', path: '/avtorskie-bukety/', category: 'Авторские', image: '/categories/author.webp' },
     { label: 'Монобукеты', path: '/monobukety/', category: 'Монобукеты', image: '/categories/mono.webp' },
     { label: 'Розы', path: '/rozy/', category: 'Розы', image: '/categories/roses.webp', keyword: /роз/i },
-    { label: 'Корзины', path: '/korziny-cvetov/', category: 'Корзины', image: '/categories/baskets.webp' },
-    { label: 'В коробке', path: '/cvety-v-korobke/', category: 'Коробки', image: '/categories/boxes.webp' },
+    { label: 'Корзины', path: '/korziny-cvetov/', category: 'Корзины', image: '/categories/baskets.webp', shallowCrop: true },
+    { label: 'В коробке', path: '/cvety-v-korobke/', category: 'Коробки', image: '/categories/boxes.webp', shallowCrop: true },
     { label: 'Хризантемы', path: '/hrizantemy/', category: 'Хризантемы', image: '/categories/chrysanthemums.webp', keyword: /хризантем/i },
-    { label: 'Мягкие игрушки', path: '/', category: 'Мягкие игрушки', image: '/categories/toys.webp' },
-    { label: 'Шары', path: '/', category: 'Шары', image: '/categories/balloons.webp' },
-    { label: 'Поштучно', path: '/', category: 'Цветы поштучно', image: '/categories/single.webp' },
-    { label: 'Комнатные', path: '/gorshechnye-rasteniya/', category: 'Комнатные растения', image: '/categories/plants.webp' },
+    { label: 'Мягкие игрушки', path: '/', category: 'Мягкие игрушки', image: '/categories/toys.webp', shallowCrop: true },
+    { label: 'Шары', path: '/', category: 'Шары', image: '/categories/balloons.webp', shallowCrop: true },
+    { label: 'Поштучно', path: '/', category: 'Цветы поштучно', image: '/categories/single.webp', shallowCrop: true },
+    { label: 'Комнатные', path: '/gorshechnye-rasteniya/', category: 'Комнатные растения', image: '/categories/plants.webp', shallowCrop: true },
     { label: 'Новогодние ёлки', path: '/', category: 'Новогодние ёлки', image: '/categories/newyear.webp' },
-    { label: 'Подарочные наборы', path: '/', category: 'Подарочные наборы', image: '/categories/boxes.webp' },
-    { label: 'Сладости', path: '/', category: 'Сладости', image: '/categories/other.webp' },
-    { label: 'Топперы', path: '/', category: 'Топперы', image: '/categories/other.webp' },
-    { label: 'Другое', path: '/', category: 'Другое', image: '/categories/other.webp', alwaysShow: true },
+    { label: 'Подарочные наборы', path: '/', category: 'Подарочные наборы', image: '/categories/boxes.webp', shallowCrop: true },
+    { label: 'Сладости', path: '/', category: 'Сладости', image: '/categories/other.webp', shallowCrop: true },
+    { label: 'Топперы', path: '/', category: 'Топперы', image: '/categories/other.webp', shallowCrop: true },
+    { label: 'Другое', path: '/', category: 'Другое', image: '/categories/other.webp', alwaysShow: true, shallowCrop: true },
   ];
 
   const sourceBouquets = allBouquets && allBouquets.length > 0 ? allBouquets : bouquets;
@@ -129,6 +129,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
         category: def.category,
         image: def.image,
         count: matching.length,
+        shallowCrop: def.shallowCrop,
       });
     }
     return items;
