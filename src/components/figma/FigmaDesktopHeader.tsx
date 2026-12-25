@@ -55,12 +55,12 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
   };
 
   return (
-    <header className="w-full bg-[#FAF7F5] border-b border-[#E5DDD9] sticky top-0 z-40 select-none font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-24 flex items-center justify-between gap-4">
+    <header className="w-full bg-[#FAF7F5]/95 sticky top-0 z-40 select-none font-sans py-3 sm:py-4">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* 1. Left: Official Brand Logo «София» */}
         <div
           onClick={handleLogoClick}
-          className="cursor-pointer flex items-center group py-2"
+          className="cursor-pointer flex items-center group py-1"
           title="Салон цветов «София»"
         >
           <img
@@ -69,121 +69,100 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
             width={384}
             height={245}
             decoding="async"
-            className="h-14 sm:h-[72px] lg:h-20 w-auto object-contain group-hover:opacity-90 transition-opacity"
+            className="h-12 sm:h-14 lg:h-16 w-auto object-contain group-hover:opacity-90 transition-opacity"
           />
         </div>
 
-        {/* 2. Center: Minimalist Navigation Links (Каталог, Доставка, Корзина, Личный кабинет) */}
-        <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
+        {/* 2. Center: Noir Boutique Floating Capsule */}
+        <nav
+          aria-label="Основная навигация"
+          className="hidden md:flex items-center gap-1 p-1.5 rounded-[999px] bg-[#1C1215] shadow-[0_10px_28px_rgba(28,18,21,0.16)]"
+        >
           <a
             href="/"
             onClick={(e) => handleLinkClick(e, '/', 'catalog')}
-            className={`transition-colors relative py-1 ${
+            className={`px-5 py-2.5 rounded-[999px] text-[13.5px] transition-colors ${
               isCatalogActive
-                ? 'text-[#922E3D] font-semibold'
-                : 'text-[#5C454C] hover:text-[#922E3D]'
+                ? 'bg-[#922E3D] text-white font-semibold'
+                : 'text-white/75 hover:text-white hover:bg-white/10 font-medium'
             }`}
           >
             Каталог
-            {isCatalogActive && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#922E3D] rounded-sm" />
-            )}
           </a>
 
           <a
             href="/dostavka/"
             onClick={(e) => handleLinkClick(e, '/dostavka/')}
-            className={`transition-colors relative py-1 ${
+            className={`px-5 py-2.5 rounded-[999px] text-[13.5px] transition-colors ${
               isDeliveryActive
-                ? 'text-[#922E3D] font-semibold'
-                : 'text-[#5C454C] hover:text-[#922E3D]'
+                ? 'bg-[#922E3D] text-white font-semibold'
+                : 'text-white/75 hover:text-white hover:bg-white/10 font-medium'
             }`}
           >
             Доставка
-            {isDeliveryActive && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#922E3D] rounded-sm" />
-            )}
-          </a>
-
-          <a
-            href="/cart/"
-            onClick={(e) => handleLinkClick(e, '/cart/', 'cart')}
-            className={`transition-colors relative py-1 flex items-center gap-1.5 ${
-              activeTab === 'cart'
-                ? 'text-[#922E3D] font-semibold'
-                : 'text-[#5C454C] hover:text-[#922E3D]'
-            }`}
-          >
-            <span>Корзина</span>
-            {cartCount > 0 && (
-              <span className="w-5 h-5 rounded-md bg-[#922E3D] text-white text-[11px] font-semibold flex items-center justify-center">
-                {cartCount}
-              </span>
-            )}
-            {activeTab === 'cart' && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#922E3D] rounded-sm" />
-            )}
           </a>
 
           <a
             href="/profile/"
             onClick={(e) => handleLinkClick(e, '/profile/', 'profile')}
-            className={`transition-colors relative py-1 flex items-center gap-1.5 ${
+            className={`px-5 py-2.5 rounded-[999px] text-[13.5px] transition-colors flex items-center gap-1.5 ${
               activeTab === 'profile'
-                ? 'text-[#922E3D] font-semibold'
-                : 'text-[#5C454C] hover:text-[#922E3D]'
+                ? 'bg-[#922E3D] text-white font-semibold'
+                : 'text-white/75 hover:text-white hover:bg-white/10 font-medium'
             }`}
           >
             <User className="w-3.5 h-3.5" />
             <span>{customer ? customer.firstName : 'Кабинет'}</span>
-            {activeTab === 'profile' && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#922E3D] rounded-sm" />
-            )}
           </a>
         </nav>
 
-        {/* 3. Right: Clean Contacts & Actions (Phone & WhatsApp as Icons) */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <div className="flex items-center gap-2">
-            <a
-              href="tel:+79172563235"
-              className="w-10 h-10 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] transition-colors flex items-center justify-center active:scale-95 shadow-sm"
-              title="Позвонить в салон: +7 (917) 256-32-35"
-              aria-label="Позвонить в салон"
-            >
-              <Phone className="w-4 h-4 fill-[#922E3D]" />
-            </a>
+        {/* 3. Right: Floating White Pills (Phone, MAX, Cart) */}
+        <div className="flex items-center gap-2">
+          <a
+            href="tel:+79172563235"
+            className="w-11 h-11 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95 shadow-[0_4px_18px_rgba(28,18,21,0.06)]"
+            title="Позвонить в салон: +7 (917) 256-32-35"
+            aria-label="Позвонить в салон"
+          >
+            <Phone className="w-4 h-4" />
+          </a>
 
-            <a
-              href={SALON_MAX_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border border-[#922E3D]/20 transition-colors flex items-center justify-center active:scale-95 shadow-sm"
-              title="Написать в MAX"
-              aria-label="Написать в MAX"
-            >
-              <MaxIcon className="w-5 h-5" />
-            </a>
-          </div>
+          <a
+            href={SALON_MAX_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-11 h-11 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95 shadow-[0_4px_18px_rgba(28,18,21,0.06)]"
+            title="Написать в MAX"
+            aria-label="Написать в MAX"
+          >
+            <MaxIcon className="w-4 h-4" />
+          </a>
 
-          {/* Quick Cart Button (Remains as is) */}
           <a
             href="/cart/"
             onClick={(e) => handleLinkClick(e, '/cart/', 'cart')}
-            className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-medium transition-colors shadow-sm active:scale-95 cursor-pointer"
+            className={`h-11 px-4 sm:px-5 rounded-[999px] text-[13.5px] font-semibold transition-colors flex items-center gap-2 active:scale-95 cursor-pointer shadow-[0_4px_18px_rgba(28,18,21,0.06)] ${
+              activeTab === 'cart'
+                ? 'bg-[#922E3D] text-white'
+                : 'bg-white hover:bg-[#922E3D] text-[#1C1215] hover:text-white'
+            }`}
             title="Открыть корзину"
           >
-            <div className="relative">
-              <ShoppingBag className="w-4 h-4 text-white" />
-              {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 w-4 h-4 rounded-md bg-amber-400 text-[#1C1215] text-[10px] font-bold flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
-            </div>
+            <ShoppingBag className="w-4 h-4 shrink-0" />
             <span className="hidden sm:inline">
               {cartTotal > 0 ? `${cartTotal.toLocaleString('ru-RU')} ₽` : 'Корзина'}
             </span>
+            {cartCount > 0 && (
+              <span
+                className={`min-w-[20px] h-5 px-1.5 rounded-[999px] text-[11px] font-bold flex items-center justify-center ${
+                  activeTab === 'cart'
+                    ? 'bg-white/25 text-white'
+                    : 'bg-[#922E3D] text-white'
+                }`}
+              >
+                {cartCount}
+              </span>
+            )}
           </a>
         </div>
       </div>

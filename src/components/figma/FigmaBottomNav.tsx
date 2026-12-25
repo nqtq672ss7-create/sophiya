@@ -29,14 +29,14 @@ export const FigmaBottomNav: React.FC<FigmaBottomNavProps> = ({
 
   return (
     <div className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-0 right-0 z-40 flex justify-center pointer-events-none px-3 ${className}`}>
-      <nav className="pointer-events-auto bg-[#1C1215] rounded-xl p-1.5 shadow-2xl border border-white/10 flex items-center gap-1">
+      <nav className="pointer-events-auto bg-[#1C1215] rounded-[999px] p-1.5 shadow-[0_12px_32px_rgba(28,18,21,0.28)] flex items-center gap-1">
         <a
           href="/"
           onClick={(e) => handleClick(e, '/', 'catalog')}
-          className={`px-3.5 sm:px-5 h-11 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
+          className={`px-4 sm:px-5 h-11 rounded-[999px] flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
             activeTab === 'catalog'
-              ? 'bg-[#6C1E26] text-white shadow-md'
-              : 'text-[#C8B9BE] hover:text-white'
+              ? 'bg-[#922E3D] text-white'
+              : 'text-white/75 hover:text-white'
           }`}
           aria-label="Каталог"
         >
@@ -47,17 +47,17 @@ export const FigmaBottomNav: React.FC<FigmaBottomNavProps> = ({
         <a
           href="/cart/"
           onClick={(e) => handleClick(e, '/cart/', 'cart')}
-          className={`relative px-3.5 sm:px-5 h-11 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
+          className={`relative px-4 sm:px-5 h-11 rounded-[999px] flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
             activeTab === 'cart'
-              ? 'bg-[#6C1E26] text-white shadow-md'
-              : 'text-[#C8B9BE] hover:text-white'
+              ? 'bg-[#922E3D] text-white'
+              : 'text-white/75 hover:text-white'
           }`}
           aria-label="Корзина"
         >
           <ShoppingCart className="w-4 h-4 shrink-0" />
           <span>Корзина</span>
           {cartCount > 0 && (
-            <span className="min-w-[18px] h-[18px] px-1 rounded-md bg-[#E8D5B7] text-[#1C1215] text-[10px] font-bold flex items-center justify-center">
+            <span className="min-w-[18px] h-[18px] px-1 rounded-[999px] bg-[#E8D5B7] text-[#1C1215] text-[10px] font-bold flex items-center justify-center">
               {cartCount}
             </span>
           )}
@@ -66,10 +66,10 @@ export const FigmaBottomNav: React.FC<FigmaBottomNavProps> = ({
         <a
           href="/profile/"
           onClick={(e) => handleClick(e, '/profile/', 'profile')}
-          className={`px-3.5 sm:px-5 h-11 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
+          className={`px-4 sm:px-5 h-11 rounded-[999px] flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
             activeTab === 'profile'
-              ? 'bg-[#6C1E26] text-white shadow-md'
-              : 'text-[#C8B9BE] hover:text-white'
+              ? 'bg-[#922E3D] text-white'
+              : 'text-white/75 hover:text-white'
           }`}
           aria-label="Личный кабинет"
         >
