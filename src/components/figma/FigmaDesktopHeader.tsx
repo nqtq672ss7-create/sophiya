@@ -55,12 +55,12 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 bg-[#FAF7F5]/95 select-none font-sans py-3 sm:py-3.5">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-[#FAF7F5] select-none font-sans py-2">
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
         {/* 1. Left: Official Brand Logo «София» */}
         <div
           onClick={handleLogoClick}
-          className="cursor-pointer flex items-center justify-self-start group py-0.5"
+          className="cursor-pointer flex items-center justify-self-start group"
           title="Салон цветов «София»"
         >
           <img
@@ -69,19 +69,19 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
             width={384}
             height={245}
             decoding="async"
-            className="h-12 sm:h-14 lg:h-16 w-auto object-contain group-hover:opacity-90 transition-opacity"
+            className="h-10 sm:h-11 lg:h-12 w-auto object-contain group-hover:opacity-90 transition-opacity"
           />
         </div>
 
         {/* 2. Center: Pure White Floating Capsule (Mathematically Centered) */}
         <nav
           aria-label="Основная навигация"
-          className="hidden md:flex items-center justify-self-center gap-1 p-1.5 rounded-[999px] bg-white"
+          className="hidden md:flex items-center justify-self-center gap-0.5 p-1 rounded-[999px] bg-white"
         >
           <a
             href="/"
             onClick={(e) => handleLinkClick(e, '/', 'catalog')}
-            className={`px-5 py-2.5 rounded-[999px] text-[13.5px] transition-colors ${
+            className={`px-4 py-1.5 rounded-[999px] text-[13px] transition-colors ${
               isCatalogActive
                 ? 'bg-[#922E3D] text-white font-semibold'
                 : 'text-[#5C454C] hover:text-[#1C1215] hover:bg-[#F5EFEA] font-medium'
@@ -93,7 +93,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
           <a
             href="/dostavka/"
             onClick={(e) => handleLinkClick(e, '/dostavka/')}
-            className={`px-5 py-2.5 rounded-[999px] text-[13.5px] transition-colors ${
+            className={`px-4 py-1.5 rounded-[999px] text-[13px] transition-colors ${
               isDeliveryActive
                 ? 'bg-[#922E3D] text-white font-semibold'
                 : 'text-[#5C454C] hover:text-[#1C1215] hover:bg-[#F5EFEA] font-medium'
@@ -105,7 +105,7 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
           <a
             href="/profile/"
             onClick={(e) => handleLinkClick(e, '/profile/', 'profile')}
-            className={`px-5 py-2.5 rounded-[999px] text-[13.5px] transition-colors flex items-center gap-1.5 ${
+            className={`px-4 py-1.5 rounded-[999px] text-[13px] transition-colors flex items-center gap-1.5 ${
               activeTab === 'profile'
                 ? 'bg-[#922E3D] text-white font-semibold'
                 : 'text-[#5C454C] hover:text-[#1C1215] hover:bg-[#F5EFEA] font-medium'
@@ -117,31 +117,31 @@ export const FigmaDesktopHeader: React.FC<FigmaDesktopHeaderProps> = ({
         </nav>
 
         {/* 3. Right: Floating White Pills (Phone, MAX, Cart) */}
-        <div className="flex items-center justify-self-end gap-2">
+        <div className="flex items-center justify-self-end gap-1.5">
           <a
             href="tel:+79172563235"
-            className="w-11 h-11 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95"
+            className="w-9 h-9 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95"
             title="Позвонить в салон: +7 (917) 256-32-35"
             aria-label="Позвонить в салон"
           >
-            <Phone className="w-4 h-4" />
+            <Phone className="w-3.5 h-3.5" />
           </a>
 
           <a
             href={SALON_MAX_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-11 h-11 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95"
+            className="w-9 h-9 rounded-[999px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] hover:text-[#922E3D] transition-colors flex items-center justify-center active:scale-95"
             title="Написать в MAX"
             aria-label="Написать в MAX"
           >
-            <MaxIcon className="w-4 h-4" />
+            <MaxIcon className="w-3.5 h-3.5" />
           </a>
 
           <a
             href="/cart/"
             onClick={(e) => handleLinkClick(e, '/cart/', 'cart')}
-            className={`h-11 px-4 sm:px-5 rounded-[999px] text-[13.5px] font-semibold transition-colors flex items-center gap-2 active:scale-95 cursor-pointer ${
+            className={`h-9 px-3.5 sm:px-4 rounded-[999px] text-[13px] font-semibold transition-colors flex items-center gap-1.5 active:scale-95 cursor-pointer ${
               activeTab === 'cart'
                 ? 'bg-[#922E3D] text-white'
                 : 'bg-white hover:bg-[#922E3D] text-[#1C1215] hover:text-white'
