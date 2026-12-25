@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, ShoppingCart, Check, X, Clock, MapPin } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { ChevronLeft, ChevronRight, ShoppingCart, Check, X, Clock, MapPin, Share2, Palette } from 'lucide-react';
 import { Bouquet } from '../../types/figma-app';
 import { MaxIcon } from '../common/MaxIcon';
 import { SALON_MAX_URL } from '../../config/contacts';
@@ -7,6 +7,8 @@ import { formatBouquetAlt } from '../../utils/routes';
 
 interface FigmaProductDetailModalProps {
   bouquet: Bouquet|null;
+  allBouquets?: Bouquet[];
+  onSelectBouquet?: (bouquet: Bouquet) => void;
   onClose: () => void;
   onAddToCart: (bouquet: Bouquet) => void;
   userDiscount?: number;
@@ -14,6 +16,8 @@ interface FigmaProductDetailModalProps {
 
 export const FigmaProductDetailModal: React.FC<FigmaProductDetailModalProps> = ({
   bouquet,
+  allBouquets = [],
+  onSelectBouquet,
   onClose,
   onAddToCart,
   userDiscount = 0,
@@ -21,9 +25,53 @@ export const FigmaProductDetailModal: React.FC<FigmaProductDetailModalProps> = (
   const [activeTab, setActiveTab] = useState<'desc'|'specs'>('desc');
   const [isAdded, setIsAdded] = useState(false);
   const [maxCopied, setMaxCopied] = useState(false);
+  const [colorCopied, setColorCopied] = useState(false);
+  const [sharedCopied, setSharedCopied] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
 
+  useEffect(() => {
+    setActivePhoto(0);
+    setActiveTab('desc');
+    setIsAdded(false);
+    setMaxCopied(false);
+    setColorCopied(false);
+    setSharedCopied(false);
+  }, [bouquet?.id]);
+
+  const similarBouquets = useMemo(() => {
+    if (!bouquet || allBouquets.length === 0) return [];
+    const basePrice = bouquet.price || 3000;
+    return allBouquets
+      .filter((b) => b.id !== bouquet.id && b.inStock && b.price > 0)
+      .map((b) => {
+        const sameCategory = b.category === bouquet.category ? 0 : 1;
+        const priceDiff = Math.abs(b.price - basePrice) / Math.max(basePrice, 1);
+        return { b, score: sameCategory * 10 + priceDiff };
+      })
+      .sort((a, b) => a.score - b.score)
+      .slice(0, 4)
+      .map((item) => item.b);
+  }, [bouquet, allBouquets]);
+
   if (!bouquet) return null;
+
+  const productUrl = `https://цветы-софия.рф/#product-${bouquet.id}`;
+
+  const handleShare = async () => {
+    const shareTitle = `${bouquet.title} — ${finalPrice.toLocaleString('ru-RU')} ₽`;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: shareTitle, text: shareTitle, url: productUrl });
+        return;
+      } catch {}
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(`${shareTitle}\n${productUrl}`).then(() => {
+        setSharedCopied(true);
+        setTimeout(() => setSharedCopied(false), 2500);
+      }).catch(() => {});
+    }
+  };
 
   const photos = (bouquet.images && bouquet.images.length > 0 ? bouquet.images : [bouquet.image]).slice(0, 3);
 
@@ -274,7 +322,7 @@ export const FigmaProductDetailModal: React.FC<FigmaProductDetailModalProps> = (
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => {
-                const msg = `Здравствуйте! Хочу заказать: «${bouquet.title}» (${finalPrice.toLocaleString('ru-RU')} ₽) — https://цветы-софия.рф/#product-${bouquet.id}`;
+                const msg = `Здравствуйте! Хочу заказать: «${bouquet.title}» (${finalPrice.toLocaleString('ru-RU')} ₽) — ${productUrl}`;
                 if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
                   navigator.clipboard.writeText(msg).then(() => {
                     setMaxCopied(true);
@@ -294,6 +342,70 @@ export const FigmaProductDetailModal: React.FC<FigmaProductDetailModalProps> = (
               <span>{maxCopied ? 'Вставьте в MAX' : 'В MAX'}</span>
             </a>
           </div>
+
+          {/* Secondary Quick Actions: Different Color & Share */}
+          <div className="pt-3 flex flex-wrap items-center gap-2">
+            <a
+              href={SALON_MAX_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                const msg = `Здравствуйте! Понравился букет «${bouquet.title}» (${finalPrice.toLocaleString('ru-RU')} ₽), можно собрать такой же в другом цвете? ${productUrl}`;
+                if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+                  navigator.clipboard.writeText(msg).then(() => {
+                    setColorCopied(true);
+                    setTimeout(() => setColorCopied(false), 3000);
+                  }).catch(() => {});
+                }
+              }}
+              className="flex-1 min-w-[160px] py-2 px-3 rounded-lg bg-white hover:bg-[#EFE7E3] border border-[#E5DDD9] text-[11px] sm:text-xs font-medium text-[#5C454C] inline-flex items-center justify-center gap-1.5 transition-colors"
+            >
+              {colorCopied ? <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> : <Palette className="w-3.5 h-3.5 text-[#922E3D] shrink-0" />}
+              <span>{colorCopied ? 'Запрос скопирован для MAX' : 'Хочу такой, но в другом цвете'}</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={handleShare}
+              className="py-2 px-3 rounded-lg bg-white hover:bg-[#EFE7E3] border border-[#E5DDD9] text-[11px] sm:text-xs font-medium text-[#5C454C] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            >
+              {sharedCopied ? <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> : <Share2 className="w-3.5 h-3.5 text-[#922E3D] shrink-0" />}
+              <span>{sharedCopied ? 'Ссылка скопирована' : 'Поделиться'}</span>
+            </button>
+          </div>
+
+          {/* Similar Bouquets */}
+          {similarBouquets.length > 0 && onSelectBouquet && (
+            <div className="pt-5 mt-5 border-t border-[#E5DDD9] space-y-2.5">
+              <div className="text-xs font-semibold text-[#1C1215]">Похожие букеты</div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {similarBouquets.map((sim) => (
+                  <button
+                    key={sim.id}
+                    type="button"
+                    onClick={() => onSelectBouquet(sim)}
+                    className="text-left p-1.5 rounded-lg bg-white hover:bg-[#EFE7E3] border border-[#E5DDD9] transition-colors cursor-pointer group"
+                  >
+                    <div className="aspect-square rounded-md overflow-hidden bg-[#FAF7F5] mb-1.5">
+                      <img
+                        src={sim.image}
+                        alt={sim.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="text-[11px] font-medium text-[#1C1215] line-clamp-1 group-hover:text-[#922E3D]">
+                      {sim.title}
+                    </div>
+                    <div className="text-[11px] font-bold text-[#922E3D] mt-0.5">
+                      {sim.price.toLocaleString('ru-RU')} ₽
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

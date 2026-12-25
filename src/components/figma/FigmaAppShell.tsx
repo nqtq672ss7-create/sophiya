@@ -99,6 +99,15 @@ export const FigmaAppShell: React.FC = () => {
     }
   }, [customer?.phone]);
   const [selectedBouquet, setSelectedBouquet] = useState<Bouquet|null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || bouquets.length === 0) return;
+    const hash = window.location.hash || '';
+    const match = hash.match(/^#product-(.+)$/);
+    if (!match) return;
+    const found = bouquets.find((b) => String(b.id) === match[1]);
+    if (found) setSelectedBouquet(found);
+  }, [bouquets]);
   const [toastBouquet, setToastBouquet] = useState<Bouquet|null>(null);
   const [isToastOpen, setIsToastOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -434,6 +443,8 @@ export const FigmaAppShell: React.FC = () => {
         <Suspense fallback={null}>
           <FigmaProductDetailModal
             bouquet={selectedBouquet}
+            allBouquets={bouquets}
+            onSelectBouquet={(b) => setSelectedBouquet(b)}
             onClose={() => setSelectedBouquet(null)}
             onAddToCart={(b) => handleAddToCart(b)}
             userDiscount={customer?.discountPercent || 0}

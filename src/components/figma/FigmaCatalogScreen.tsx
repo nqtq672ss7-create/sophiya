@@ -38,6 +38,8 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [budgetPreset, setBudgetPreset] = useState<'all'|'up2500'|'up4000'|'up6000'|'from6000'>('all');
+  const [sortOrder, setSortOrder] = useState<'default'|'price_asc'|'price_desc'>('default');
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('sophiya_favorites');
@@ -51,7 +53,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [activeCategory, searchQuery, onlyFavorites, currentRoute.path]);
+  }, [activeCategory, searchQuery, onlyFavorites, budgetPreset, sortOrder, currentRoute.path]);
 
   const handleToggleFavorite = (bouquetId: string) => {
     setFavoriteIds((prev) => {
@@ -84,16 +86,35 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
     { label: 'Хризантемы', path: '/hrizantemy/', category: 'Хризантемы' },
   ];
 
-  const displayedBouquets = bouquets.filter((b) => {
-    if (onlyFavorites && !favoriteIds.includes(b.id)) return false;
-    if (!searchQuery.trim()) return true;
-    const query = searchQuery.toLowerCase();
-    return (
-      b.title.toLowerCase().includes(query) ||
-      b.description.toLowerCase().includes(query) ||
-      b.characteristics.flowersCount.toLowerCase().includes(query)
-    );
-  });
+  const BUDGET_PRESETS: Array<{ id: 'all'|'up2500'|'up4000'|'up6000'|'from6000'; label: string }> = [
+    { id: 'all', label: 'Любой бюджет' },
+    { id: 'up2500', label: 'до 2 500 ₽' },
+    { id: 'up4000', label: 'до 4 000 ₽' },
+    { id: 'up6000', label: 'до 6 000 ₽' },
+    { id: 'from6000', label: 'от 6 000 ₽' },
+  ];
+
+  const displayedBouquets = bouquets
+    .filter((b) => {
+      if (onlyFavorites && !favoriteIds.includes(b.id)) return false;
+      if (budgetPreset === 'up2500' && b.price > 2500) return false;
+      if (budgetPreset === 'up4000' && b.price > 4000) return false;
+      if (budgetPreset === 'up6000' && b.price > 6000) return false;
+      if (budgetPreset === 'from6000' && b.price < 6000) return false;
+      if (!searchQuery.trim()) return true;
+      const query = searchQuery.toLowerCase();
+      return (
+        b.title.toLowerCase().includes(query) ||
+        b.description.toLowerCase().includes(query) ||
+        b.characteristics.flowersCount.toLowerCase().includes(query)
+      );
+    })
+    .slice()
+    .sort((a, b) => {
+      if (sortOrder === 'price_asc') return a.price - b.price;
+      if (sortOrder === 'price_desc') return b.price - a.price;
+      return 0;
+    });
 
   const visibleBouquets = displayedBouquets.slice(0, visibleCount);
   const remainingCount = Math.max(0, displayedBouquets.length - visibleCount);
@@ -521,6 +542,42 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Фильтры</span>
             </button>
+          </div>
+        </div>
+
+        {/* Quick Budget Chips & Sort */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            {BUDGET_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setBudgetPreset(preset.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer border ${
+                  budgetPreset === preset.id
+                    ? 'bg-[#6C1E26] text-white border-[#6C1E26]'
+                    : 'bg-white text-[#5C454C] border-[#E5DDD9] hover:border-[#922E3D] hover:text-[#1C1215]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <label htmlFor="catalog-sort" className="text-[11px] text-[#7C636B] hidden sm:inline">
+              Сортировка:
+            </label>
+            <select
+              id="catalog-sort"
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value as 'default'|'price_asc'|'price_desc')}
+              className="px-3 py-1.5 rounded-lg bg-white border border-[#E5DDD9] text-xs font-medium text-[#1C1215] focus:outline-none focus:border-[#922E3D] cursor-pointer"
+            >
+              <option value="default">По умолчанию</option>
+              <option value="price_asc">Сначала дешевле</option>
+              <option value="price_desc">Сначала дороже</option>
+            </select>
           </div>
         </div>
       </div>
