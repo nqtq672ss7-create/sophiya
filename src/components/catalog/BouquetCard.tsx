@@ -154,7 +154,7 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
                 key={dotIdx}
                 type="button"
                 onClick={(e) => handleDotClick(e, dotIdx)}
-                className="w-5 h-5 flex items-center justify-center cursor-pointer"
+                className="w-6 h-6 flex items-center justify-center cursor-pointer"
                 aria-label={`Фото ${dotIdx + 1}`}
               >
                 <span
@@ -178,7 +178,7 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
 
         <div className="space-y-1.5">
           {comparePrice && (
-            <div className="text-[11px] text-[#8E767E] line-through leading-none pl-1">
+            <div className="text-[11px] text-[#6E565E] line-through leading-none pl-1">
               {comparePrice.toLocaleString('ru-RU')} ₽
             </div>
           )}

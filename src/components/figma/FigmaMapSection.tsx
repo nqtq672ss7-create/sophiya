@@ -55,7 +55,7 @@ export const FigmaMapSection: React.FC = () => {
                 </div>
                 <div>
                   <span className="font-semibold text-[#1C1215] block">г. Нижнекамск, пр. Шинников, 13В</span>
-                  <span className="text-[11.5px] text-[#8E767E]">Удобная парковка у входа</span>
+                  <span className="text-[11.5px] text-[#6E565E]">Удобная парковка у входа</span>
                 </div>
               </div>
 
@@ -65,7 +65,7 @@ export const FigmaMapSection: React.FC = () => {
                 </div>
                 <div>
                   <span className="font-semibold text-[#1C1215] block">Ежедневно с 08:00 до 21:00</span>
-                  <span className="text-[11.5px] text-[#8E767E]">Без перерывов и выходных</span>
+                  <span className="text-[11.5px] text-[#6E565E]">Без перерывов и выходных</span>
                 </div>
               </div>
 
@@ -80,7 +80,7 @@ export const FigmaMapSection: React.FC = () => {
                   >
                     +7 (917) 256-32-35
                   </a>
-                  <span className="text-[11.5px] text-[#8E767E]">Звонок флористу</span>
+                  <span className="text-[11.5px] text-[#6E565E]">Звонок флористу</span>
                 </div>
               </div>
             </div>

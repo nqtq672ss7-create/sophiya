@@ -126,7 +126,7 @@ export const FigmaReviewsSection: React.FC = () => {
                           <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                         ))}
                       </div>
-                      <span className="text-[11px] text-[#9E878F] font-medium shrink-0">
+                      <span className="text-[11px] text-[#6E565E] font-medium shrink-0">
                         {rev.date}
                       </span>
                     </div>

@@ -260,7 +260,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               width={1600}
               height={500}
               fetchPriority="high"
-              decoding="async"
+              decoding="sync"
               className="absolute inset-0 w-full h-full object-cover object-[center_74%] md:object-right pointer-events-none select-none"
             />
           </picture>
@@ -595,13 +595,14 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
           <div className="flex items-center gap-2 shrink-0 order-1 lg:order-2 flex-wrap sm:flex-nowrap">
             {/* Search Capsule */}
             <div className="relative flex-1 sm:w-56 lg:w-60 h-10">
-              <Search className="w-3.5 h-3.5 absolute left-4 top-1/2 -translate-y-1/2 text-[#9E878F] pointer-events-none" />
+              <Search className="w-3.5 h-3.5 absolute left-4 top-1/2 -translate-y-1/2 text-[#6E565E] pointer-events-none" />
               <input
                 type="text"
+                aria-label="Поиск букета"
                 placeholder="Поиск букета..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-10 pl-10 pr-4 rounded-[999px] bg-white text-[13px] text-[#1C1215] placeholder:text-[#9E878F] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/15"
+                className="w-full h-10 pl-10 pr-4 rounded-[999px] bg-white text-[13px] text-[#1C1215] placeholder:text-[#6E565E] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/15"
               />
             </div>
 
@@ -749,7 +750,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 </button>
 
                 <div className="flex flex-col items-center gap-1.5">
-                  <span className="text-[11.5px] text-[#8E767E]">
+                  <span className="text-[11.5px] text-[#6E565E]">
                     Показано {visibleBouquets.length} из {displayedBouquets.length}
                   </span>
                   <div className="w-36 h-1 rounded-[999px] bg-[#ECE3DE] overflow-hidden">

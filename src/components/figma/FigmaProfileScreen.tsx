@@ -146,7 +146,7 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
                   decoding="async"
                   className="h-7 w-auto object-contain"
                 />
-                <span className="text-xs font-medium text-[#8E7A80]">Клубная карта</span>
+                <span className="text-xs font-medium text-[#6E565E]">Клубная карта</span>
               </div>
               <span className="px-3.5 py-1.5 rounded-[999px] bg-[#F2ECE7] text-xs font-semibold text-[#922E3D]">
                 {customer.tier}
@@ -170,7 +170,7 @@ export const FigmaProfileScreen: React.FC<FigmaProfileScreenProps> = ({
                       className={`h-8 px-3 rounded-[999px] text-xs font-semibold inline-flex items-center tabular-nums ${
                         active
                           ? 'bg-[#922E3D] text-white'
-                          : 'bg-[#F5F0EC] text-[#8E7A80]'
+                          : 'bg-[#F5F0EC] text-[#6E565E]'
                       }`}
                     >
                       {lvl}%
