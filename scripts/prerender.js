@@ -1108,7 +1108,7 @@ function generatePreRenderedHtml(route) {
       <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 w-full">
         <div class="relative overflow-hidden rounded-xl text-white p-6 sm:p-8 lg:p-12 shadow-xl border border-white/20" style="background-color: #8E2433;">
           <!-- Macro Rose Petals Texture Background -->
-          <img src="/rose-petals-dark.webp" alt="" aria-hidden="true" width="1376" height="768" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-20 mix-blend-luminosity select-none" />
+          <img src="/hero-cherry-silk.webp" alt="" aria-hidden="true" width="1600" height="500" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none" />
 
           <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 lg:gap-8">
             <div class="max-w-2xl space-y-4">

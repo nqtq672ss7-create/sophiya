@@ -247,72 +247,70 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
       {/* 3. Primary Hero Banner: Single H1 Tag (Visible on ALL devices) */}
       <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-3 md:pt-2 w-full">
         <div
-          className="relative overflow-hidden rounded-[22px] text-white p-6 sm:p-9 lg:p-12"
-          style={{ backgroundColor: '#7D1D2B' }}
+          className="relative overflow-hidden rounded-[24px] text-white p-6 sm:p-10 lg:px-14 lg:py-12 min-h-[240px] sm:min-h-[280px] lg:min-h-[320px] flex items-center"
+          style={{ backgroundColor: '#7A1624' }}
         >
-          {/* Macro Rose Petals Texture Background */}
+          {/* Couture Cherry Silk & Blooming Roses Background */}
           <img
-            src="/rose-petals-dark.webp"
+            src="/hero-cherry-silk.webp"
             alt=""
             aria-hidden="true"
-            width={1376}
-            height={768}
+            width={1600}
+            height={500}
             fetchPriority="high"
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-20 mix-blend-luminosity select-none"
+            className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
           />
 
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 lg:gap-10">
-            <div className="max-w-2xl space-y-5">
-              {/* THE ONLY H1 ON THE ENTIRE PAGE - ALWAYS VISIBLE */}
-              <h1 className="font-faberge text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal leading-tight tracking-normal text-white">
-                {currentRoute.h1}
-              </h1>
+          {/* Subtle readability overlay on mobile only */}
+          <div className="md:hidden absolute inset-0 bg-[#5A111D]/50 pointer-events-none" aria-hidden="true" />
 
-              {/* Clean Airy Guarantees Row (no heavy borders) */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-white/90">
-                <span className="inline-flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#E8D5B7]" />
-                  <span>Доставка 0 ₽ от 30 мин</span>
-                </span>
-                <a
-                  href="https://yandex.ru/maps/org/sofiya/105599949171"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 hover:text-[#E8D5B7] transition-colors cursor-pointer"
-                  title="Салон «София» на Яндекс Картах"
-                >
-                  <MapPin className="w-4 h-4 text-[#E8D5B7]" />
-                  <span>пр. Шинников, 13В</span>
-                </a>
-                <span className="inline-flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#E8D5B7]" />
-                  <span>Фото букета в MAX</span>
-                </span>
-              </div>
+          <div className="relative z-10 max-w-xl lg:max-w-[58%] space-y-5">
+            {/* THE ONLY H1 ON THE ENTIRE PAGE - ALWAYS VISIBLE */}
+            <h1 className="font-faberge text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-normal leading-[1.12] tracking-normal text-white">
+              {currentRoute.h1}
+            </h1>
+
+            {/* Clean Airy Guarantees Row */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/90">
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-[#F6E6CE]" />
+                <span>Доставка 0 ₽ от 30 мин</span>
+              </span>
+              <a
+                href="https://yandex.ru/maps/org/sofiya/105599949171"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-[#F6E6CE] transition-colors cursor-pointer"
+                title="Салон «София» на Яндекс Картах"
+              >
+                <MapPin className="w-4 h-4 text-[#F6E6CE]" />
+                <span>пр. Шинников, 13В</span>
+              </a>
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-[#F6E6CE]" />
+                <span>Фото букета в MAX</span>
+              </span>
             </div>
 
-            {/* Quick Contact & MAX Block (Airy, borderless) */}
-            <div className="w-full lg:w-72 bg-black/20 rounded-xl p-5 sm:p-6 shrink-0 space-y-3">
-              <span className="text-[11px] uppercase tracking-[0.2em] text-[#E8D5B7] font-semibold block">
-                Шеф-флорист на связи
-              </span>
-
-              <a
-                href="tel:+79172563235"
-                className="font-sans text-2xl text-white font-bold block hover:text-[#E8D5B7] transition-colors tracking-tight"
-              >
-                +7 (917) 256-32-35
-              </a>
-
+            {/* Capsule CTA Row (leaves right floral side unobstructed) */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
                 href={SALON_MAX_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#FAF0F2] text-[#6C1E26] font-semibold text-xs transition-colors flex items-center justify-center gap-2 active:scale-95"
+                className="h-11 px-5 sm:px-6 rounded-[999px] bg-white hover:bg-[#FAF0F2] text-[#7A1624] font-semibold text-xs sm:text-[13.5px] transition-colors inline-flex items-center justify-center gap-2 active:scale-95"
               >
                 <MaxIcon className="w-4 h-4" />
                 <span>Написать в MAX</span>
+              </a>
+
+              <a
+                href="tel:+79172563235"
+                className="h-11 px-5 rounded-[999px] bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-[13.5px] transition-colors inline-flex items-center justify-center gap-2 active:scale-95"
+              >
+                <Phone className="w-4 h-4" />
+                <span>+7 (917) 256-32-35</span>
               </a>
             </div>
           </div>
