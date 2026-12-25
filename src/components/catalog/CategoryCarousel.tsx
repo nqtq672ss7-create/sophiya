@@ -105,15 +105,15 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
                 {item.label}
               </span>
 
-              <div className="absolute inset-x-0 -bottom-2 h-[74%] flex items-end justify-center pointer-events-none px-2">
+              <div className="absolute inset-x-0 -bottom-7 sm:-bottom-9 h-[88%] flex items-end justify-center pointer-events-none px-1">
                 <img
                   src={item.image}
                   alt=""
-                  width={240}
-                  height={240}
+                  width={260}
+                  height={260}
                   loading="lazy"
                   decoding="async"
-                  className="max-w-[88%] max-h-full object-contain object-bottom group-hover:scale-[1.06] transition-transform duration-300"
+                  className="w-[94%] h-full object-contain object-bottom group-hover:scale-[1.06] transition-transform duration-300"
                 />
               </div>
             </a>
