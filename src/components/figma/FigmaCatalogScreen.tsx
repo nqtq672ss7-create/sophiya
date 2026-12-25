@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Phone, SlidersHorizontal, ShoppingCart, Search, ChevronRight, ChevronDown, MessageSquare, Clock, MapPin, Sparkles, ShieldCheck, Truck, CreditCard, Camera, ArrowRight, Heart } from 'lucide-react';
+import { Phone, SlidersHorizontal, ShoppingCart, Search, ChevronRight, ChevronDown, MessageSquare, Clock, MapPin, Sparkles, ShieldCheck, Truck, CreditCard, Camera, ArrowRight, Heart, Snowflake } from 'lucide-react';
 import { Bouquet } from '../../types/figma-app';
 import { FigmaReviewsSection } from './FigmaReviewsSection';
 import { FigmaSeoSection } from '../seo/FigmaSeoSection';
@@ -265,7 +265,13 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
           {/* Subtle readability overlay on mobile only */}
           <div className="md:hidden absolute inset-0 bg-[#5A111D]/50 pointer-events-none" aria-hidden="true" />
 
-          <div className="relative z-10 max-w-xl lg:max-w-[58%] space-y-5">
+          <div className="relative z-10 max-w-xl lg:max-w-[58%] space-y-4 sm:space-y-5">
+            {/* Subtle Winter Collection Pill */}
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[999px] bg-white/15 text-[#F6E6CE] text-[11px] font-semibold tracking-wide">
+              <Snowflake className="w-3.5 h-3.5" />
+              <span>Зимняя коллекция 2026</span>
+            </span>
+
             {/* THE ONLY H1 ON THE ENTIRE PAGE - ALWAYS VISIBLE */}
             <h1 className="font-faberge text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-normal leading-[1.12] tracking-normal text-white">
               {currentRoute.h1}

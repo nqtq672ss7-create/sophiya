@@ -3,6 +3,7 @@ import { FigmaCatalogScreen } from './FigmaCatalogScreen';
 import { FigmaBottomNav, FigmaTab } from './FigmaBottomNav';
 import { FigmaDesktopHeader } from './FigmaDesktopHeader';
 import { NewYearBanner } from '../common/NewYearBanner';
+import { WinterSnowfall } from '../common/WinterSnowfall';
 import { FigmaFooter } from './FigmaFooter';
 import type { LegalDocTab } from '../legal/LegalModal';
 import { CookieConsentBanner } from '../legal/CookieConsentBanner';
@@ -356,6 +357,7 @@ export const FigmaAppShell: React.FC = () => {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#FAF7F5] flex flex-col text-[#1C1215] selection:bg-[#6C1E26] selection:text-white">
+      <WinterSnowfall />
       {/* 0. New Year Top Ribbon (scrolls away naturally on scroll down) */}
       {showNewYearBanner && (
         <NewYearBanner

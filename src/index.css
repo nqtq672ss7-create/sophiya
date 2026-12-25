@@ -118,3 +118,34 @@ body {
 .border-\[\#8b1a2b\] {
   border-color: #922E3D !important;
 }
+
+/* Whisper-light GPU-composited winter snowfall */
+@keyframes sofia-snow-fall {
+  0% {
+    transform: translate3d(0, -16px, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 16px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 104vh, 0);
+  }
+}
+
+.sofia-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background-color: #FFFDFB;
+  box-shadow: 0 0 6px rgba(146, 46, 61, 0.14);
+  will-change: transform;
+  animation-name: sofia-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sofia-snow-layer {
+    display: none;
+  }
+}
