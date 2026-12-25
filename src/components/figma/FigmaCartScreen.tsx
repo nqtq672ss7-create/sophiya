@@ -17,6 +17,7 @@ import {
   Loader2,
   AlertCircle,
   Pencil,
+  Clock,
 } from 'lucide-react';
 import { Bouquet, CartItem } from '../../types/figma-app';
 import { getApiUrl } from '../../config/api';
@@ -114,6 +115,21 @@ function getInitialDeliveryDay(): string {
   return getAvailableTimeSlots(today).length > 0 ? today : getTomorrowIso();
 }
 
+function getDefaultExactTime(selectedDayIso: string): string {
+  const today = getTodayIso();
+  if (!selectedDayIso || selectedDayIso > today) return '12:00';
+  const now = new Date();
+  let h = now.getHours() + 1;
+  let m = now.getMinutes() >= 30 ? 30 : 0;
+  if (now.getMinutes() > 30) {
+    h += 1;
+    m = 0;
+  }
+  if (h < 8) return '09:00';
+  if (h > 20 || (h === 20 && m > 30)) return '20:30';
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
 export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
   items,
   onAddToCart,
@@ -142,6 +158,7 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
   const [deliveryDay, setDeliveryDay] = useState(getInitialDeliveryDay);
   const availableSlots = getAvailableTimeSlots(deliveryDay);
   const [deliverySlot, setDeliverySlot] = useState(() => availableSlots[0] || TIME_SLOTS[0]);
+  const [exactTime, setExactTime] = useState(() => getDefaultExactTime(getInitialDeliveryDay()));
 
   useEffect(() => {
     if (availableSlots.length === 0) {
@@ -421,7 +438,11 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
 
     const effectiveCustomerName = (samePerson ? recipientName : customerName).trim() || recipientName.trim();
     const effectiveCustomerPhone = (samePerson ? recipientPhone : customerPhone).trim() || recipientPhone.trim();
-    const formattedDeliveryDate = `${deliveryDay || getTodayIso()}, ${deliverySlot}`;
+    const slotLabel =
+      deliverySlot === 'К точному времени'
+        ? `к ${exactTime || '12:00'}`
+        : deliverySlot;
+    const formattedDeliveryDate = `${deliveryDay || getTodayIso()}, ${slotLabel}`;
     const effectiveAddress =
       deliveryType === 'delivery'
         ? clarifyAddressWithRecipient
@@ -1248,36 +1269,101 @@ export const FigmaCartScreen: React.FC<FigmaCartScreenProps> = ({
                 )}
               </div>
 
-              {/* Время доставки */}
-              <div className="space-y-2">
-                <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">Время доставки</div>
-                <div className="grid grid-cols-2 gap-2.5">
+              {/* Время доставки / самовывоза */}
+              <div className="space-y-3">
+                <div className="text-xs sm:text-sm font-semibold text-[#1C1215]">
+                  {deliveryType === 'pickup' ? 'Время самовывоза' : 'Время доставки'}
+                </div>
+
+                {/* Быстрый выбор даты + календарь */}
+                <div className="flex flex-wrap items-center gap-2">
+                  {getAvailableTimeSlots(getTodayIso()).length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const t = getTodayIso();
+                        setDeliveryDay(t);
+                        setExactTime(getDefaultExactTime(t));
+                      }}
+                      className={`h-10 px-4 rounded-[999px] text-xs font-semibold transition-colors cursor-pointer ${
+                        deliveryDay === getTodayIso()
+                          ? 'bg-[#922E3D] text-white'
+                          : 'bg-[#F5F0EC] hover:bg-[#EFEAE5] text-[#5C454C]'
+                      }`}
+                    >
+                      Сегодня
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const t = getTomorrowIso();
+                      setDeliveryDay(t);
+                      setExactTime(getDefaultExactTime(t));
+                    }}
+                    className={`h-10 px-4 rounded-[999px] text-xs font-semibold transition-colors cursor-pointer ${
+                      deliveryDay === getTomorrowIso()
+                        ? 'bg-[#922E3D] text-white'
+                        : 'bg-[#F5F0EC] hover:bg-[#EFEAE5] text-[#5C454C]'
+                    }`}
+                  >
+                    Завтра
+                  </button>
                   <input
                     type="date"
                     min={getTodayIso()}
                     value={deliveryDay}
                     onChange={(e) => {
                       const nextDay = e.target.value;
-                      if (nextDay && nextDay < getTodayIso()) {
-                        setDeliveryDay(getTodayIso());
-                      } else {
-                        setDeliveryDay(nextDay);
-                      }
+                      const safeDay = nextDay && nextDay < getTodayIso() ? getTodayIso() : nextDay;
+                      setDeliveryDay(safeDay);
+                      setExactTime(getDefaultExactTime(safeDay));
                     }}
-                    className="w-full min-w-0 h-12 px-3.5 rounded-[14px] bg-[#F5F0EC] focus:bg-[#EFEAE5] text-xs sm:text-sm text-[#1C1215] focus:outline-none transition-colors"
+                    className="flex-1 min-w-[145px] h-10 px-3.5 rounded-[999px] bg-[#F5F0EC] focus:bg-[#EFEAE5] text-xs font-medium text-[#1C1215] focus:outline-none transition-colors"
                   />
-                  <select
-                    value={deliverySlot}
-                    onChange={(e) => setDeliverySlot(e.target.value)}
-                    className="w-full min-w-0 h-12 px-3.5 rounded-[14px] bg-[#F5F0EC] focus:bg-[#EFEAE5] text-xs sm:text-sm text-[#1C1215] focus:outline-none transition-colors"
-                  >
-                    {(availableSlots.length > 0 ? availableSlots : TIME_SLOTS).map((slot) => (
-                      <option key={slot} value={slot}>
-                        {slot}
-                      </option>
-                    ))}
-                  </select>
                 </div>
+
+                {/* Капсулы интервалов + точное время */}
+                <div className="flex flex-wrap gap-2">
+                  {(availableSlots.length > 0 ? availableSlots : TIME_SLOTS).map((slot) => {
+                    const isActive = deliverySlot === slot;
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => setDeliverySlot(slot)}
+                        className={`h-9 px-3.5 rounded-[999px] text-xs font-medium transition-colors cursor-pointer ${
+                          isActive
+                            ? 'bg-[#922E3D] text-white font-semibold'
+                            : 'bg-[#F5F0EC] hover:bg-[#EFEAE5] text-[#5C454C]'
+                        }`}
+                      >
+                        {slot}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Поле ввода своего точного времени */}
+                {deliverySlot === 'К точному времени' && (
+                  <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-[16px] bg-[#FAF7F5] animate-fadeIn">
+                    <div className="h-11 px-4 rounded-[12px] bg-white flex items-center gap-2.5">
+                      <Clock className="w-4 h-4 text-[#922E3D] shrink-0" />
+                      <input
+                        type="time"
+                        required
+                        min="08:00"
+                        max="21:00"
+                        value={exactTime}
+                        onChange={(e) => setExactTime(e.target.value)}
+                        className="text-sm font-semibold text-[#1C1215] bg-transparent focus:outline-none tabular-nums"
+                      />
+                    </div>
+                    <span className="text-[11.5px] text-[#6E565E]">
+                      Укажите удобное время (салон работает 08:00–21:00)
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* О заказчике (если отправка в подарок) + чек и комментарий */}
