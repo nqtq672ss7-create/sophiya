@@ -14,7 +14,8 @@ declare global {
   }
 }
 
-const RAW_ID = (import.meta as any).env?.VITE_YANDEX_METRIKA_ID || '';
+const DEFAULT_METRIKA_ID = '106858762';
+const RAW_ID = (import.meta as any).env?.VITE_YANDEX_METRIKA_ID || DEFAULT_METRIKA_ID;
 export const YANDEX_METRIKA_ID = /^\d{5,12}$/.test(String(RAW_ID).trim())
   ? Number(String(RAW_ID).trim())
   : 0;
