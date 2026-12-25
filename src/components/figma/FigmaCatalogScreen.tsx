@@ -198,8 +198,8 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
       {/* 3. Primary Hero Banner: Single H1 Tag (Visible on ALL devices) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8 w-full">
         <div
-          className="relative overflow-hidden rounded-xl text-white p-6 sm:p-8 lg:p-12 shadow-xl border border-white/20"
-          style={{ backgroundColor: '#8E2433' }}
+          className="relative overflow-hidden rounded-xl text-white p-6 sm:p-9 lg:p-12 shadow-[0_16px_48px_rgba(78,17,27,0.18)]"
+          style={{ backgroundColor: '#7D1D2B' }}
         >
           {/* Macro Rose Petals Texture Background */}
           <img
@@ -213,63 +213,54 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
             className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-20 mix-blend-luminosity select-none"
           />
 
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 lg:gap-8">
-            <div className="max-w-2xl space-y-4">
-              {/* Micro-tag pill: "ФЛОРИСТИЧЕСКИЙ САЛОН" */}
-              <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-[#FFE3E8] text-[11px] uppercase tracking-[0.25em] font-semibold"> {/* pill */}
-                <span>Флористический салон</span>
-              </div>
-
+          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 lg:gap-10">
+            <div className="max-w-2xl space-y-5">
               {/* THE ONLY H1 ON THE ENTIRE PAGE - ALWAYS VISIBLE */}
               <h1 className="font-faberge text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal leading-tight tracking-normal text-white">
                 {currentRoute.h1}
               </h1>
 
-              {/* Guarantees Pills */}
-              <div className="pt-2 flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs text-white/95">
-                <span className="flex items-center gap-2 bg-white/15 hover:bg-white/20 border border-white/25 px-3.5 py-2 rounded-xl transition-colors">
-                  <Clock className="w-3.5 h-3.5 text-[#E5C398]" />
-                  <span>Доставка от 30 мин</span>
+              {/* Clean Airy Guarantees Row (no heavy borders) */}
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-white/90">
+                <span className="inline-flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#E8D5B7]" />
+                  <span>Доставка 0 ₽ от 30 мин</span>
                 </span>
                 <a
                   href="https://yandex.ru/maps/org/sofiya/105599949171"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-white/15 hover:bg-white/20 border border-white/25 px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 hover:text-[#E8D5B7] transition-colors cursor-pointer"
                   title="Салон «София» на Яндекс Картах"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#E5C398]" />
+                  <MapPin className="w-4 h-4 text-[#E8D5B7]" />
                   <span>пр. Шинников, 13В</span>
                 </a>
-                <span className="flex items-center gap-2 bg-white/15 hover:bg-white/20 border border-white/25 px-3.5 py-2 rounded-xl transition-colors">
-                  <Sparkles className="w-3.5 h-3.5 text-[#E5C398]" />
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#E8D5B7]" />
                   <span>Фото букета в MAX</span>
                 </span>
               </div>
             </div>
 
-            {/* Quick Contact & MAX Card - Frosted Velvet Glass with Gold Accent */}
-            <div className="w-full lg:w-80 bg-[#5A1019]/90 border border-[#E5C398]/35 rounded-xl p-5 sm:p-6 shrink-0 text-center space-y-3 shadow-xl">
-              <span className="text-[11px] uppercase tracking-[0.25em] text-[#E5C398] font-semibold block">
-                Связь с шеф-флористом
+            {/* Quick Contact & MAX Block (Airy, borderless) */}
+            <div className="w-full lg:w-72 bg-black/20 rounded-xl p-5 sm:p-6 shrink-0 space-y-3">
+              <span className="text-[11px] uppercase tracking-[0.2em] text-[#E8D5B7] font-semibold block">
+                Шеф-флорист на связи
               </span>
 
               <a
                 href="tel:+79172563235"
-                className="font-sans text-2xl text-white font-bold block hover:text-[#E5C398] transition-colors tracking-tight"
+                className="font-sans text-2xl text-white font-bold block hover:text-[#E8D5B7] transition-colors tracking-tight"
               >
                 +7 (917) 256-32-35
               </a>
-
-              <p className="text-xs text-[#FAF0F2]/85 font-light leading-relaxed">
-                Индивидуальная сборка или подбор сортов по фото в MAX
-              </p>
 
               <a
                 href={SALON_MAX_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-[#E5C398]/45 font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-md active:scale-95"
+                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#FAF0F2] text-[#6C1E26] font-semibold text-xs transition-colors flex items-center justify-center gap-2 active:scale-95"
               >
                 <MaxIcon className="w-4 h-4" />
                 <span>Написать в MAX</span>
@@ -279,26 +270,16 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
         </div>
       </section>
 
-      {/* 3.2. Seasonal Holiday Notice (New Year pre-orders) */}
+      {/* 3.2. Seasonal Holiday Notice (New Year pre-orders — compact & borderless) */}
       {(currentRoute.path === '/' || isDeliveryPage || currentRoute.slug === 'novogodnie-kompozicii') && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
-          <div className="rounded-xl bg-[#FDF2F4] border border-[#922E3D]/25 px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-[#1C1215]">
-            <div className="leading-relaxed">
-              <strong className="text-[#922E3D]">Новогодние заказы на 30–31 декабря:</strong> принимаем предзаказы заранее, чтобы закрепить интервал доставки и наличие ели нобилис. Праздничный режим работы 31.12–01.01 уточняйте у флориста.
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <a href="tel:+79172563235" className="text-[#922E3D] font-semibold whitespace-nowrap hover:underline">
-                +7 (917) 256-32-35
-              </a>
-              <a
-                href={SALON_MAX_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-lg bg-[#922E3D] text-white text-xs font-semibold whitespace-nowrap hover:bg-[#611720] transition-colors"
-              >
-                Уточнить в MAX
-              </a>
-            </div>
+          <div className="rounded-xl bg-[#F4ECE8] px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#3D2C31]">
+            <span>
+              <strong className="text-[#922E3D]">Новый год (30–31 декабря):</strong> принимаем предзаказы заранее, праздничный график уточняйте у флориста.
+            </span>
+            <a href="tel:+79172563235" className="text-[#922E3D] font-semibold whitespace-nowrap hover:underline">
+              +7 (917) 256-32-35
+            </a>
           </div>
         </section>
       )}
@@ -471,11 +452,11 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
       {!isDeliveryPage && !isInfoPage && (
         <>
-      {/* 4. Filter & Category Bar with Real Canonical Links */}
+      {/* 4. Filter & Category Bar with Real Canonical Links (Airy, borderless) */}
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pb-4 border-b border-[#E5DDD9]">
-          {/* Category Tabs (PillNav Style) */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1 scroll-smooth">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pb-3">
+          {/* Category Tabs */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 scroll-smooth">
             {CATEGORY_ITEMS.map((item) => {
               const isActive =
                 currentRoute.path === '/'
@@ -494,7 +475,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                   className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors shrink-0 whitespace-nowrap active:scale-95 ${
                     isActive
                       ? 'bg-[#922E3D] text-white shadow-sm font-semibold'
-                      : 'bg-white hover:bg-[#FAF7F5] text-[#5C454C] hover:text-[#1C1215] border border-[#E5DDD9] hover:border-[#922E3D] shadow-sm'
+                      : 'bg-white hover:bg-[#F3ECE8] text-[#5C454C] hover:text-[#1C1215] shadow-[0_1px_4px_rgba(28,18,21,0.04)]'
                   }`}
                 >
                   {item.label}
@@ -512,16 +493,16 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 placeholder="Поиск букета..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 rounded-xl bg-white border border-[#E5DDD9] text-xs sm:text-sm focus:outline-none focus:border-[#922E3D] transition-colors shadow-sm"
+                className="w-full pl-9 pr-4 py-2 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20 transition-shadow shadow-[0_1px_4px_rgba(28,18,21,0.05)]"
               />
             </div>
 
             <button
               onClick={() => setOnlyFavorites((prev) => !prev)}
-              className={`px-3.5 py-2 rounded-xl border transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer shadow-sm active:scale-95 ${
+              className={`px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer shadow-[0_1px_4px_rgba(28,18,21,0.05)] active:scale-95 ${
                 onlyFavorites
-                  ? 'bg-[#922E3D] text-white border-[#922E3D]'
-                  : 'bg-white border-[#E5DDD9] text-[#5C454C] hover:text-[#922E3D] hover:border-[#922E3D]'
+                  ? 'bg-[#922E3D] text-white'
+                  : 'bg-white text-[#5C454C] hover:text-[#922E3D] hover:bg-[#F3ECE8]'
               }`}
               title="Показать избранные букеты"
             >
@@ -536,7 +517,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
 
             <button
               onClick={onOpenFilter}
-              className="px-4 py-2 rounded-xl bg-white border border-[#E5DDD9] text-[#5C454C] hover:text-[#922E3D] hover:border-[#922E3D] transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer shadow-sm active:scale-95"
+              className="px-4 py-2 rounded-xl bg-white text-[#5C454C] hover:text-[#922E3D] hover:bg-[#F3ECE8] transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0 cursor-pointer shadow-[0_1px_4px_rgba(28,18,21,0.05)] active:scale-95"
               title="Открыть фильтры"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -546,17 +527,17 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
         </div>
 
         {/* Quick Budget Chips & Sort */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
             {BUDGET_PRESETS.map((preset) => (
               <button
                 key={preset.id}
                 type="button"
                 onClick={() => setBudgetPreset(preset.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer border ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   budgetPreset === preset.id
-                    ? 'bg-[#6C1E26] text-white border-[#6C1E26]'
-                    : 'bg-white text-[#5C454C] border-[#E5DDD9] hover:border-[#922E3D] hover:text-[#1C1215]'
+                    ? 'bg-[#6C1E26] text-white'
+                    : 'bg-[#F2EAE5] text-[#5C454C] hover:bg-[#E9DDD6] hover:text-[#1C1215]'
                 }`}
               >
                 {preset.label}
@@ -565,14 +546,12 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <label htmlFor="catalog-sort" className="text-[11px] text-[#7C636B] hidden sm:inline">
-              Сортировка:
-            </label>
             <select
               id="catalog-sort"
+              aria-label="Сортировка каталога"
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as 'default'|'price_asc'|'price_desc')}
-              className="px-3 py-1.5 rounded-lg bg-white border border-[#E5DDD9] text-xs font-medium text-[#1C1215] focus:outline-none focus:border-[#922E3D] cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-white text-xs font-medium text-[#1C1215] shadow-[0_1px_4px_rgba(28,18,21,0.05)] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20 cursor-pointer"
             >
               <option value="default">По умолчанию</option>
               <option value="price_asc">Сначала дешевле</option>
@@ -593,8 +572,8 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
               ? 'Каталог букетов'
               : `Каталог: ${currentRoute.breadcrumbLabel}`;
         return (
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-8">
-        <div className="flex items-baseline justify-between mb-6 pb-2 border-b border-[#E5DDD9]">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-6">
+        <div className="flex items-baseline justify-between mb-5">
           <h2 className="font-sans text-2xl sm:text-3xl text-[#1C1215] font-semibold tracking-tight">
             {headingText}
           </h2>

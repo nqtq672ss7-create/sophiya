@@ -31,24 +31,18 @@ export const FigmaMapSection: React.FC = () => {
   }, [shouldLoadMap]);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 mb-8 font-sans text-[#1C1215] select-none">
-      <div className="bg-white rounded-xl border border-[#E5DDD9] p-6 sm:p-8 lg:p-10 shadow-sm overflow-hidden">
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 mb-8 font-sans text-[#1C1215] select-none">
+      <div className="bg-white rounded-xl p-6 sm:p-8 lg:p-10 shadow-[0_2px_18px_rgba(28,18,21,0.04)] overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left Column: Salon Info & Route Actions */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#922E3D]/10 text-[#922E3D] text-xs font-semibold tracking-wide">
-                <MapPin className="w-3.5 h-3.5" />
-                <span>Салон в Нижнекамске</span>
-              </div>
-
               <h2 className="font-sans text-2xl sm:text-3xl text-[#1C1215] font-semibold leading-tight">
-                Ждём вас на проспекте Шинников, 13В
+                Ждём вас на пр. Шинников, 13В
               </h2>
 
-              <p className="text-xs sm:text-sm text-[#5C454C] font-normal leading-relaxed">
-                Приходите выбрать букет вживую или оформите заказ с доставкой по городу от 30 минут. 
-                Перед выездом курьера отправляем контрольное фото собранной композиции в MAX.
+              <p className="text-xs sm:text-sm text-[#6B565C] font-normal leading-relaxed">
+                Заходите выбрать букет вживую или закажите доставку по городу от 30 минут.
               </p>
 
               <div className="space-y-3 pt-2 text-xs text-[#5C454C]">
@@ -90,7 +84,7 @@ export const FigmaMapSection: React.FC = () => {
             </div>
 
             {/* Quick Action Buttons */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[#E5DDD9]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4">
               <a
                 href="https://yandex.ru/maps/org/sofiya/105599949171"
                 target="_blank"
@@ -106,7 +100,7 @@ export const FigmaMapSection: React.FC = () => {
                 href={SALON_MAX_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-3 px-4 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border border-[#922E3D]/20 font-medium text-xs sm:text-sm text-center flex items-center justify-center gap-2 transition-colors shadow-sm active:scale-95"
+                className="py-3 px-4 rounded-xl bg-[#FDF2F4] hover:bg-[#F7DCE2] text-[#922E3D] font-medium text-xs sm:text-sm text-center flex items-center justify-center gap-2 transition-colors active:scale-95"
               >
                 <MaxIcon className="w-4 h-4" />
                 <span>Чат в MAX</span>
@@ -117,7 +111,7 @@ export const FigmaMapSection: React.FC = () => {
           {/* Right Column: Embedded Official Yandex Map Widget (lazy-loaded on viewport/click) */}
           <div
             ref={mapContainerRef}
-            className="lg:col-span-7 relative min-h-[360px] sm:min-h-[420px] rounded-xl overflow-hidden border border-[#E5DDD9] bg-[#FAF7F5] shadow-inner"
+            className="lg:col-span-7 relative min-h-[360px] sm:min-h-[420px] rounded-xl overflow-hidden bg-[#FAF7F5]"
           >
             {shouldLoadMap ? (
               <iframe

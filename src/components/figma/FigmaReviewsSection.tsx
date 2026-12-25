@@ -37,24 +37,11 @@ export const FigmaReviewsSection: React.FC = () => {
   return (
     <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 mt-14 sm:mt-20 select-none font-sans">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#E5DDD9]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white border border-[#E5DDD9] mb-2.5 shadow-sm">
-            <YandexIcon className="w-4 h-4 shrink-0" />
-            <span className="text-[11px] font-semibold text-[#1C1215]">5.0</span>
-            <div className="flex items-center text-amber-400">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
-              ))}
-            </div>
-            <span className="text-[11px] text-[#7C636B]">· 101 оценка на Яндекс Картах</span>
-          </div>
           <h2 className="font-sans text-2xl sm:text-3xl text-[#1C1215] font-semibold tracking-tight">
-            Отзывы наших покупателей
+            Отзывы покупателей
           </h2>
-          <p className="text-xs sm:text-sm text-[#5C454C] font-normal mt-1 max-w-2xl">
-            Реальные впечатления клиентов салона цветов «София» на пр. Шинников, 13В.
-          </p>
         </div>
 
         {/* Carousel Arrows */}
@@ -63,7 +50,7 @@ export const FigmaReviewsSection: React.FC = () => {
             <button
               type="button"
               onClick={() => handleScroll('prev')}
-              className="w-9 h-9 rounded-xl bg-white border border-[#E5DDD9] hover:border-[#922E3D] text-[#1C1215] hover:text-[#922E3D] flex items-center justify-center transition-colors shadow-sm cursor-pointer active:scale-95"
+              className="w-9 h-9 rounded-xl bg-white hover:bg-[#F3ECE8] text-[#1C1215] hover:text-[#922E3D] flex items-center justify-center transition-colors shadow-[0_1px_4px_rgba(28,18,21,0.05)] cursor-pointer active:scale-95"
               aria-label="Предыдущие отзывы"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -71,7 +58,7 @@ export const FigmaReviewsSection: React.FC = () => {
             <button
               type="button"
               onClick={() => handleScroll('next')}
-              className="w-9 h-9 rounded-xl bg-white border border-[#E5DDD9] hover:border-[#922E3D] text-[#1C1215] hover:text-[#922E3D] flex items-center justify-center transition-colors shadow-sm cursor-pointer active:scale-95"
+              className="w-9 h-9 rounded-xl bg-white hover:bg-[#F3ECE8] text-[#1C1215] hover:text-[#922E3D] flex items-center justify-center transition-colors shadow-[0_1px_4px_rgba(28,18,21,0.05)] cursor-pointer active:scale-95"
               aria-label="Следующие отзывы"
             >
               <ChevronRight className="w-4 h-4" />
@@ -80,10 +67,10 @@ export const FigmaReviewsSection: React.FC = () => {
         )}
       </div>
 
-      {/* Hybrid Layout: Left Trust Panel (V5) + Right Single-Row Carousel (V3) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-6 items-stretch">
+      {/* Hybrid Layout: Left Trust Panel + Right Single-Row Carousel */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-stretch">
         {/* Left: Yandex Rating Breakdown Card */}
-        <aside className="lg:col-span-4 xl:col-span-3 bg-white rounded-xl border border-[#E5DDD9] p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5">
+        <aside className="lg:col-span-4 xl:col-span-3 bg-white rounded-xl p-5 sm:p-6 shadow-[0_2px_16px_rgba(28,18,21,0.04)] flex flex-col justify-between gap-5">
           <div>
             <div className="flex items-center gap-2 mb-3">
               <YandexIcon className="w-5 h-5 shrink-0" />
@@ -140,10 +127,10 @@ export const FigmaReviewsSection: React.FC = () => {
               href="https://yandex.ru/maps/org/sofiya/105599949171/reviews/"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 px-4 rounded-xl bg-[#FAF7F5] hover:bg-white border border-[#E5DDD9] hover:border-[#922E3D] text-[#5C454C] hover:text-[#922E3D] text-xs font-medium transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#FAF7F5] hover:bg-[#F2EAE5] text-[#5C454C] hover:text-[#922E3D] text-xs font-medium transition-colors flex items-center justify-center gap-2"
               title="Открыть все отзывы на Яндекс Картах"
             >
-              <span>Все 80 отзывов на Яндекс</span>
+              <span>Все отзывы на Яндекс</span>
               <ExternalLink className="w-3 h-3 text-[#7C636B]" />
             </a>
           </div>
@@ -159,7 +146,7 @@ export const FigmaReviewsSection: React.FC = () => {
               {publishedReviews.map((rev) => (
                 <article
                   key={rev.id}
-                  className="snap-start shrink-0 w-[82%] sm:w-[300px] lg:w-[310px] p-5 bg-white text-[#1C1215] rounded-xl border border-[#E5DDD9] shadow-sm flex flex-col justify-between gap-4"
+                  className="snap-start shrink-0 w-[82%] sm:w-[300px] lg:w-[310px] p-5 bg-white text-[#1C1215] rounded-xl shadow-[0_2px_14px_rgba(28,18,21,0.04)] flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">

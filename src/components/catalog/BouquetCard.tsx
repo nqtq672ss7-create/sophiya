@@ -79,7 +79,7 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
   return (
     <article
       onClick={() => onSelectBouquet(bouquet)}
-      className="bg-white rounded-xl p-2 sm:p-2.5 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col justify-between group cursor-pointer border border-[#E5DDD9]/60"
+      className="bg-white rounded-xl p-2 sm:p-2.5 shadow-[0_2px_12px_rgba(28,18,21,0.04)] hover:shadow-[0_10px_28px_rgba(28,18,21,0.09)] transition-shadow duration-300 flex flex-col justify-between group cursor-pointer"
       id={`product-${bouquet.id}`}
     >
       {/* Clean Photo Area */}
@@ -207,10 +207,10 @@ export const BouquetCard: React.FC<BouquetCardProps> = ({
                   }).catch(() => {});
                 }
               }}
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition-colors shadow-sm active:scale-95 shrink-0 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-colors active:scale-95 shrink-0 ${
                 maxCopied
-                  ? 'bg-emerald-100 text-emerald-700 border-emerald-300'
-                  : 'bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border-[#922E3D]/20'
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : 'bg-[#FDF2F4] hover:bg-[#F7DCE2] text-[#922E3D]'
               }`}
               title={maxCopied ? 'Название и цена букета скопированы — вставьте в чат MAX' : 'Заказать в MAX (скопирует название букета)'}
               aria-label="Заказать букет в MAX"

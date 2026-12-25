@@ -10,7 +10,7 @@ interface FigmaSeoSectionProps {
 
 export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: propRoute }) => {
   const [pathname, setPathname] = useState(() => (typeof window !== 'undefined' ? window.location.pathname : '/'));
-  const [openAccordion, setOpenAccordion] = useState<number>(0);
+  const [openAccordion, setOpenAccordion] = useState<number>(-1);
   const [cbName, setCbName] = useState('');
   const [cbPhone, setCbPhone] = useState('');
   const [cbComment, setCbComment] = useState('');
@@ -114,72 +114,63 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
     {
       metric: '30',
       unit: 'мин',
-      badge: 'Аквабокс с водой',
+      badge: 'Аквабокс',
       title: 'Доставка от 30 минут',
-      description:
-        'Срочная доставка по районам Нижнекамска в аквабоксах с водой. Букет приезжает свежим в любую погоду.',
+      description: 'По Нижнекамску 0 ₽, в аквабоксе с водой.',
       Icon: Truck,
     },
     {
       metric: '100%',
       unit: 'фото',
-      badge: 'Контроль качества',
-      title: 'Фото в MAX до выезда',
-      description:
-        'Флорист отправляет детальный снимок собранной композиции в MAX заказчику перед передачей курьеру.',
+      badge: 'В MAX',
+      title: 'Фото до отправки',
+      description: 'Присылаем снимок готового букета до курьера.',
       Icon: ShieldCheck,
     },
     {
-      metric: 'Премиум',
-      unit: 'декор',
-      badge: 'Корейская плёнка',
-      title: 'Дизайнерская упаковка',
-      description:
-        'Лаконичные матовые материалы, фактурная корейская плёнка и плотные атласные ленты в цвет бутона.',
+      metric: 'Декор',
+      unit: '',
+      badge: 'Упаковка',
+      title: 'Стильное оформление',
+      description: 'Матовая корейская плёнка и атласные ленты.',
       Icon: Heart,
     },
     {
       metric: '10–14',
       unit: 'дней',
-      badge: 'Chrysal в подарок',
-      title: 'Стойкость букетов',
-      description:
-        'Прямые поставки отборной срезки каждые 2–3 дня. Пакетик подкормки Chrysal прилагается к каждому букету.',
+      badge: 'Chrysal',
+      title: 'Стойкие цветы',
+      description: 'Свежие поставки каждые 2–3 дня + подкормка.',
       Icon: Sparkles,
     },
   ];
 
   return (
-    <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 mt-14 pt-10 border-t border-[#E5DDD9] font-sans text-[#1C1215]">
-      {/* 1. Feature Highlights (Hybrid: Swiss Typographic Panel + Split Badges) */}
-      <div className="bg-white rounded-xl border border-[#E5DDD9] shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#EFE7E3] mb-14">
-        {featureHighlights.map(({ metric, unit, badge, title, description, Icon }) => (
+    <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 mt-14 font-sans text-[#1C1215]">
+      {/* 1. Feature Highlights (Airy, borderless cards) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-12">
+        {featureHighlights.map(({ metric, unit, title, description, Icon }) => (
           <div
             key={title}
-            className="p-5 sm:p-6 flex flex-col justify-between gap-4 hover:bg-[#FAF7F5]/60 transition-colors"
+            className="bg-white rounded-xl p-5 sm:p-6 shadow-[0_2px_14px_rgba(28,18,21,0.04)] flex flex-col justify-between gap-3"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-[#922E3D] bg-[#FDF2F4] px-2 py-0.5 rounded-md mb-2">
-                  {badge}
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#922E3D] leading-none">
+                  {metric}
                 </span>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#922E3D] leading-none">
-                    {metric}
-                  </span>
-                  <span className="text-xs font-semibold text-[#7D613B]">{unit}</span>
-                </div>
+                {unit && <span className="text-xs font-semibold text-[#7D613B]">{unit}</span>}
               </div>
-              <div className="w-9 h-9 rounded-xl bg-[#FDF2F4] text-[#922E3D] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#FDF2F4] text-[#922E3D] flex items-center justify-center shrink-0">
                 <Icon className="w-4 h-4" />
               </div>
             </div>
 
             <div>
-              <h3 className="font-sans text-sm sm:text-base text-[#1C1215] font-semibold mb-1">
+              <h3 className="font-sans text-sm text-[#1C1215] font-semibold mb-0.5">
                 {title}
               </h3>
-              <p className="text-xs text-[#5C454C] font-normal leading-relaxed">
+              <p className="text-xs text-[#6B565C] font-normal leading-relaxed">
                 {description}
               </p>
             </div>
@@ -189,7 +180,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
 
       {/* 3. Main Narrative: Category Subpage or Occasion Page Context */}
       {(isOccasionPage || isCategorySubpage) && currentRoute && (
-        <div className="space-y-6 bg-white rounded-xl border border-[#E5DDD9] p-6 sm:p-8 lg:p-10 shadow-sm mb-12">
+        <div className="space-y-5 bg-white rounded-xl p-6 sm:p-8 lg:p-10 shadow-[0_2px_16px_rgba(28,18,21,0.04)] mb-12">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#922E3D]/10 text-[#922E3D] text-xs font-semibold">
               {isOccasionPage ? <Calendar className="w-3.5 h-3.5" /> : <Flower2 className="w-3.5 h-3.5" />}
@@ -207,27 +198,12 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
         </div>
       )}
 
-      {/* 4. Comprehensive 3-Part Homepage SEO Narrative (~400 words) — Redesigned Luxury Editorial Grid */}
+      {/* 4. Compact Delivery & FAQ Accordion (Airy, collapsed by default) */}
       {!isDeliveryPage && !isOccasionPage && !isCategorySubpage && !isInfoPage && (
-        <div className="space-y-10 mb-12">
-          {/* Header block with salon NAP */}
-          <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#922E3D]/10 text-[#922E3D] text-xs font-semibold">
-              <Flower2 className="w-3.5 h-3.5" />
-              <span>Салон цветов «София» в Нижнекамске</span>
-            </div>
-            <h2 className="font-sans text-2xl sm:text-3xl text-[#1C1215] font-semibold leading-tight">
-              Купить свежие цветы в Нижнекамске с быстрой доставкой
-            </h2>
-            <p className="text-xs sm:text-sm text-[#5C454C] leading-relaxed">
-              Салон цветов «София» на проспекте Шинников, дом 13В предлагает сортовые розы, авторские флористические композиции и сезонные цветы с курьерской доставкой по Нижнекамску от 30 минут. Каждая композиция собирается непосредственно под ваш заказ из свежей поставки.
-            </p>
-          </div>
-
-          {/* Variant 5: Burgundy Logistics Card Left + Interactive Accordion Right */}
+        <div className="space-y-6 mb-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
             {/* Left: Burgundy Logistics Card */}
-            <div className="lg:col-span-5 bg-[#781F2A] text-white rounded-xl p-6 sm:p-7 shadow-sm flex flex-col justify-between gap-5">
+            <div className="lg:col-span-5 bg-[#781F2A] text-white rounded-xl p-6 sm:p-7 shadow-[0_8px_28px_rgba(120,31,42,0.14)] flex flex-col justify-between gap-5">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#E8D5B7]">
@@ -433,22 +409,18 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
         </div>
       )}
 
-      {/* 5. Quick Callback / Bouquet Request Form */}
+      {/* 5. Quick Callback / Bouquet Request Form (Airy, borderless) */}
       <div
         id="quick-request"
-        className="bg-white rounded-xl border border-[#E5DDD9] p-6 sm:p-8 shadow-sm mt-8"
+        className="bg-white rounded-xl p-6 sm:p-8 shadow-[0_2px_16px_rgba(28,18,21,0.04)] mt-8"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-5 space-y-2.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#922E3D]/10 text-[#922E3D] text-xs font-semibold">
-              <Phone className="w-3.5 h-3.5" />
-              <span>Быстрая заявка флористу</span>
-            </div>
+          <div className="lg:col-span-5 space-y-2">
             <h2 className="font-sans text-xl sm:text-2xl text-[#1C1215] font-semibold leading-snug">
-              Подобрать букет или заказать обратный звонок
+              Подобрать букет или заказать звонок
             </h2>
-            <p className="text-xs sm:text-sm text-[#5C454C] leading-relaxed">
-              Оставьте номер телефона и пожелания по поводу или бюджету: флорист салона «София» перезвонит за 5–10 минут и предложит свежие цветы из наличия.
+            <p className="text-xs sm:text-sm text-[#6B565C] leading-relaxed">
+              Оставьте номер, флорист перезвонит за 5–10 минут и предложит свежие цветы из наличия.
             </p>
           </div>
 
@@ -515,7 +487,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                       value={cbName}
                       onChange={(e) => setCbName(e.target.value)}
                       placeholder="Например, Анна"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs sm:text-sm text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5EFEA] text-xs sm:text-sm text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/25"
                     />
                   </div>
                   <div>
@@ -529,7 +501,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                       value={cbPhone}
                       onChange={(e) => setCbPhone(e.target.value)}
                       placeholder="+7 (917) ___-__-__"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs sm:text-sm text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5EFEA] text-xs sm:text-sm text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/25"
                     />
                   </div>
                 </div>
@@ -543,10 +515,10 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                     value={cbComment}
                     onChange={(e) => setCbComment(e.target.value)}
                     placeholder="Например: розы до 4 000 ₽ на день рождения к 18:00"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] text-xs sm:text-sm text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5EFEA] text-xs sm:text-sm text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/25"
                   />
                 </div>
-                <div className="p-3 rounded-xl bg-[#FAF7F5] border border-[#E5DDD9] flex flex-wrap items-center justify-between gap-2.5">
+                <div className="p-3 rounded-xl bg-[#F5EFEA] flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2 text-xs text-[#1C1215]">
                     <ShieldCheck className="w-4 h-4 text-[#922E3D] shrink-0" />
                     <label htmlFor="cb-captcha" className="font-medium">
