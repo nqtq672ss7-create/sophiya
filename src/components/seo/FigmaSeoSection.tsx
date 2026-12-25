@@ -147,30 +147,30 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
 
   return (
     <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 mt-14 font-sans text-[#1C1215]">
-      {/* 1. Feature Highlights (Airy, borderless cards) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-12">
+      {/* 1. Feature Highlights (Sculpted Airy Bento Cards) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-10">
         {featureHighlights.map(({ metric, unit, title, description, Icon }) => (
           <div
             key={title}
-            className="bg-white rounded-[20px] p-5 sm:p-6 flex flex-col justify-between gap-3"
+            className="bg-white rounded-[24px] p-5 sm:p-6 flex flex-col justify-between gap-4"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-baseline gap-1.5">
-                <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#922E3D] leading-none">
+                <span className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1215] leading-none">
                   {metric}
                 </span>
-                {unit && <span className="text-xs font-semibold text-[#7D613B]">{unit}</span>}
+                {unit && <span className="text-xs font-semibold text-[#922E3D]">{unit}</span>}
               </div>
-              <div className="w-8 h-8 rounded-xl bg-[#FDF2F4] text-[#922E3D] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-[999px] bg-[#F8E7EA] text-[#922E3D] flex items-center justify-center shrink-0">
                 <Icon className="w-4 h-4" />
               </div>
             </div>
 
             <div>
-              <h3 className="font-sans text-sm text-[#1C1215] font-semibold mb-0.5">
+              <h3 className="font-sans text-sm text-[#1C1215] font-semibold mb-1">
                 {title}
               </h3>
-              <p className="text-xs text-[#6B565C] font-normal leading-relaxed">
+              <p className="text-xs text-[#6E565E] font-normal leading-relaxed">
                 {description}
               </p>
             </div>
@@ -198,37 +198,37 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
         </div>
       )}
 
-      {/* 4. Compact Delivery & FAQ Accordion (Airy, collapsed by default) */}
+      {/* 4. Delivery & FAQ Bento Split */}
       {!isDeliveryPage && !isOccasionPage && !isCategorySubpage && !isInfoPage && (
-        <div className="space-y-6 mb-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <div className="mb-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             {/* Left: Burgundy Logistics Card */}
-            <div className="lg:col-span-5 bg-[#781F2A] text-white rounded-[20px] p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div className="lg:col-span-5 bg-[#781F2A] text-white rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-5">
               <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#E8D5B7]">
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E8D5B7]">
                     Доставка по Нижнекамску
                   </span>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-black/25 text-[#E8D5B7]">
+                  <span className="text-[11px] font-semibold px-3 py-1 rounded-[999px] bg-white/15 text-[#F6E6CE]">
                     08:00 – 21:00
                   </span>
                 </div>
 
-                <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug mb-2">
+                <h3 className="text-xl sm:text-2xl font-semibold text-white leading-snug mb-2">
                   Привезём за 30–60 минут
                 </h3>
-                <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed">
-                  Бесплатная доставка по Нижнекамску (0 ₽). Перед выездом курьера отправим фото готового букета в MAX.
+                <p className="text-xs sm:text-[13px] text-white/80 leading-relaxed">
+                  Бесплатная доставка по городу (0 ₽). Перед выездом курьера пришлём реальное фото букета в MAX.
                 </p>
               </div>
 
-              <div className="bg-black/25 rounded-xl p-4 space-y-3 border border-white/10">
+              <div className="bg-black/20 rounded-[18px] p-4 sm:p-5 space-y-3">
                 <div className="flex items-start justify-between gap-3 text-xs">
                   <div>
                     <div className="font-semibold text-white">Центр и жилые микрорайоны</div>
                     <div className="text-[11px] text-white/70 mt-0.5">Шинников, Мира, Строителей, Сююмбике, Химиков</div>
                   </div>
-                  <span className="font-bold text-[#E8D5B7] shrink-0">0 ₽</span>
+                  <span className="font-bold text-[#F6E6CE] shrink-0">0 ₽</span>
                 </div>
 
                 <div className="h-px bg-white/10" />
@@ -238,7 +238,7 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                     <div className="font-semibold text-white">Пригородные посёлки</div>
                     <div className="text-[11px] text-white/70 mt-0.5">Красный Ключ, Большое и Нижнее Афанасово</div>
                   </div>
-                  <span className="font-bold text-[#E8D5B7] shrink-0">400 ₽</span>
+                  <span className="font-bold text-[#F6E6CE] shrink-0">400 ₽</span>
                 </div>
 
                 <div className="h-px bg-white/10" />
@@ -248,43 +248,43 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
                     <div className="font-semibold text-white">Промзона и предприятия</div>
                     <div className="text-[11px] text-white/70 mt-0.5">БСИ, ТАНЕКО, НКНХ, ТАИФ-НК к точному часу</div>
                   </div>
-                  <span className="font-bold text-[#E8D5B7] shrink-0">400 ₽</span>
+                  <span className="font-bold text-[#F6E6CE] shrink-0">400 ₽</span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-[#E8D5B7] font-medium">
+              <div className="flex items-center gap-2 text-xs text-[#F6E6CE] font-medium">
                 <Check className="w-4 h-4 shrink-0" />
                 <span>Бережная доставка в аквабоксе с водой</span>
               </div>
             </div>
 
-            {/* Right: Interactive Accordion */}
-            <div className="lg:col-span-7 flex flex-col gap-3">
+            {/* Right: Borderless Airy FAQ Accordion */}
+            <div className="lg:col-span-7 flex flex-col gap-3 justify-between">
               {/* Accordion Item 1: Occasions */}
               <div
-                className={`bg-white rounded-xl border transition-colors ${
-                  openAccordion === 0 ? 'bg-[#FDF2F4]' : 'bg-[#FAF7F5]'
+                className={`rounded-[22px] transition-colors ${
+                  openAccordion === 0 ? 'bg-white' : 'bg-white'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setOpenAccordion(openAccordion === 0 ? -1 : 0)}
-                  className="w-full p-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+                  className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-[#FDF2F4] text-[#922E3D] flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-[999px] bg-[#F8E7EA] text-[#922E3D] flex items-center justify-center shrink-0">
                       <Calendar className="w-4 h-4" />
                     </div>
-                    <span className="font-sans text-sm sm:text-base font-semibold text-[#1C1215]">
+                    <span className="font-sans text-sm sm:text-[15px] font-semibold text-[#1C1215]">
                       Букеты под любые поводы и события
                     </span>
                   </div>
-                  <span className="w-7 h-7 rounded-lg bg-[#FAF7F5] text-[#922E3D] flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-[999px] bg-[#FAF7F5] text-[#922E3D] flex items-center justify-center shrink-0">
                     {openAccordion === 0 ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                   </span>
                 </button>
                 {openAccordion === 0 && (
-                  <div className="px-5 pb-5 pt-1 space-y-2.5 text-xs text-[#5C454C] leading-relaxed border-t border-[#F1EAE6]">
+                  <div className="px-5 sm:px-6 pb-6 pt-1 space-y-2.5 text-xs sm:text-[13px] text-[#5C454C] leading-relaxed">
                     <p>
                       <strong className="text-[#1C1215]">День рождения и юбилей:</strong> пышные сеты с французскими розами, гортензиями, а также монобукеты из 25, 51 или 101 розы.
                     </p>
@@ -299,30 +299,26 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
               </div>
 
               {/* Accordion Item 2: Care Guide */}
-              <div
-                className={`bg-white rounded-xl border transition-colors ${
-                  openAccordion === 1 ? 'bg-[#FDF2F4]' : 'bg-[#FAF7F5]'
-                }`}
-              >
+              <div className="rounded-[22px] bg-white transition-colors">
                 <button
                   type="button"
                   onClick={() => setOpenAccordion(openAccordion === 1 ? -1 : 1)}
-                  className="w-full p-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+                  className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-[#FDF2F4] text-[#922E3D] flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-[999px] bg-[#F8E7EA] text-[#922E3D] flex items-center justify-center shrink-0">
                       <Droplets className="w-4 h-4" />
                     </div>
-                    <span className="font-sans text-sm sm:text-base font-semibold text-[#1C1215]">
-                      Памятка по уходу за срезанными цветами (10–14 дней стойкости)
+                    <span className="font-sans text-sm sm:text-[15px] font-semibold text-[#1C1215]">
+                      Памятка по уходу за срезанными цветами
                     </span>
                   </div>
-                  <span className="w-7 h-7 rounded-lg bg-[#FAF7F5] text-[#922E3D] flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-[999px] bg-[#FAF7F5] text-[#922E3D] flex items-center justify-center shrink-0">
                     {openAccordion === 1 ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                   </span>
                 </button>
                 {openAccordion === 1 && (
-                  <div className="px-5 pb-5 pt-2 space-y-2.5 text-xs text-[#5C454C] leading-relaxed border-t border-[#F1EAE6]">
+                  <div className="px-5 sm:px-6 pb-6 pt-1 space-y-2.5 text-xs sm:text-[13px] text-[#5C454C] leading-relaxed">
                     <p>
                       <strong className="text-[#922E3D]">1. Косой срез под 45°:</strong> срежьте стебли на 1,5–2 см острым ножом перед постановкой в воду.
                     </p>
@@ -337,30 +333,26 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
               </div>
 
               {/* Accordion Item 3: Custom Photo Order */}
-              <div
-                className={`bg-white rounded-xl border transition-colors ${
-                  openAccordion === 2 ? 'bg-[#FDF2F4]' : 'bg-[#FAF7F5]'
-                }`}
-              >
+              <div className="rounded-[22px] bg-white transition-colors">
                 <button
                   type="button"
                   onClick={() => setOpenAccordion(openAccordion === 2 ? -1 : 2)}
-                  className="w-full p-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+                  className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-[#FDF2F4] text-[#922E3D] flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-[999px] bg-[#F8E7EA] text-[#922E3D] flex items-center justify-center shrink-0">
                       <Sparkles className="w-4 h-4" />
                     </div>
-                    <span className="font-sans text-sm sm:text-base font-semibold text-[#1C1215]">
+                    <span className="font-sans text-sm sm:text-[15px] font-semibold text-[#1C1215]">
                       Как заказать индивидуальную сборку по фото?
                     </span>
                   </div>
-                  <span className="w-7 h-7 rounded-lg bg-[#FAF7F5] text-[#922E3D] flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-[999px] bg-[#FAF7F5] text-[#922E3D] flex items-center justify-center shrink-0">
                     {openAccordion === 2 ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                   </span>
                 </button>
                 {openAccordion === 2 && (
-                  <div className="px-5 pb-5 pt-2 space-y-2.5 text-xs text-[#5C454C] leading-relaxed border-t border-[#F1EAE6]">
+                  <div className="px-5 sm:px-6 pb-6 pt-1 space-y-2.5 text-xs sm:text-[13px] text-[#5C454C] leading-relaxed">
                     <p>
                       Пришлите понравившийся пример букета или назовите бюджет в{' '}
                       <a href={SALON_MAX_URL} target="_blank" rel="noopener noreferrer" className="text-[#922E3D] font-semibold underline">
@@ -380,207 +372,203 @@ export const FigmaSeoSection: React.FC<FigmaSeoSectionProps> = ({ currentRoute: 
               </div>
             </div>
           </div>
-
-          {/* Quick NAP Footer with Map Link */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#E5DDD9] text-xs text-[#7C636B]">
-            <div className="flex flex-wrap items-center gap-6">
-              <a
-                href="https://yandex.ru/maps/org/sofiya/105599949171"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-[#5C454C] hover:text-[#922E3D] transition-colors"
-                title="Салон «София» на Яндекс Картах"
-              >
-                <MapPin className="w-4 h-4 text-[#922E3D]" />
-                <span className="underline decoration-[#E5DDD9]">г. Нижнекамск, пр. Шинников, 13В на Яндекс Картах</span>
-              </a>
-              <div className="flex items-center gap-1.5 text-[#5C454C]">
-                <Clock className="w-4 h-4 text-[#922E3D]" />
-                <span>08:00 – 21:00 ежедневно</span>
-              </div>
-            </div>
-            <a
-              href="tel:+79172563235"
-              className="font-semibold text-[#922E3D] hover:underline"
-            >
-              +7 (917) 256-32-35
-            </a>
-          </div>
         </div>
       )}
 
-      {/* 5. Quick Callback / Bouquet Request Form (Airy, borderless) */}
-      <div
-        id="quick-request"
-        className="bg-white rounded-[20px] p-6 sm:p-8 mt-8"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-5 space-y-2">
-            <h2 className="font-sans text-xl sm:text-2xl text-[#1C1215] font-semibold leading-snug">
+      {/* 5. Quick Callback / Bouquet Request Bento Split */}
+      <div id="quick-request" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch mt-8">
+        {/* Left: Editorial Blush Card with Studio Bouquet */}
+        <div className="lg:col-span-5 relative overflow-hidden rounded-[24px] bg-[#F8E7EA] p-7 sm:p-8 flex flex-col justify-between gap-6 min-h-[260px]">
+          <div className="relative z-10 max-w-[78%] space-y-2.5">
+            <span className="inline-flex items-center px-3 py-1 rounded-[999px] bg-white text-[11px] font-semibold text-[#922E3D]">
+              Ответ за 5–10 минут
+            </span>
+            <h2 className="font-sans text-2xl sm:text-[26px] text-[#1C1215] font-semibold leading-tight tracking-tight">
               Подобрать букет или заказать звонок
             </h2>
-            <p className="text-xs sm:text-sm text-[#6B565C] leading-relaxed">
-              Оставьте номер, флорист перезвонит за 5–10 минут и предложит свежие цветы из наличия.
+            <p className="text-xs sm:text-[13.5px] text-[#5C454C] leading-relaxed">
+              Оставьте номер, флорист перезвонит и предложит свежие цветы из наличия под ваш бюджет.
             </p>
           </div>
 
-          <div className="lg:col-span-7">
-            {cbStatus === 'sent' ? (
-              <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-800 font-semibold text-sm">
-                  <CheckCircle2 className="w-5 h-5 shrink-0" />
-                  <span>Заявка отправлена флористу!</span>
+          <div className="relative z-10 flex flex-wrap items-center gap-2">
+            <a
+              href="tel:+79172563235"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-[999px] bg-white hover:bg-[#FAF7F5] text-[#1C1215] text-xs font-semibold transition-colors"
+            >
+              <span>+7 (917) 256-32-35</span>
+            </a>
+          </div>
+
+          <img
+            src="/categories/author.webp"
+            alt=""
+            aria-hidden="true"
+            width={220}
+            height={220}
+            loading="lazy"
+            decoding="async"
+            className="pointer-events-none absolute -right-4 -bottom-10 w-44 h-44 sm:w-52 sm:h-52 object-contain"
+          />
+        </div>
+
+        {/* Right: Clean White Form Card */}
+        <div className="lg:col-span-7 bg-white rounded-[24px] p-6 sm:p-8 flex flex-col justify-center">
+          {cbStatus === 'sent' ? (
+            <div className="p-6 rounded-[20px] bg-emerald-50 space-y-3">
+              <div className="flex items-center gap-2 text-emerald-800 font-semibold text-sm">
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
+                <span>Заявка отправлена флористу!</span>
+              </div>
+              <p className="text-xs text-emerald-900/85 leading-relaxed">
+                Мы получили ваш номер и перезвоним в течение 5–10 минут (в часы работы салона 08:00–21:00). Если вопрос срочный, напишите нам в MAX или позвоните по номеру{' '}
+                <a href="tel:+79172563235" className="font-semibold underline">
+                  +7 (917) 256-32-35
+                </a>.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={SALON_MAX_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-[999px] bg-[#922E3D] text-white text-xs font-semibold transition-colors"
+                >
+                  Написать в MAX
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCbStatus('idle');
+                    setCbComment('');
+                    loadCallbackChallenge();
+                  }}
+                  className="px-4 py-2 rounded-[999px] bg-white text-emerald-900 text-xs font-medium cursor-pointer"
+                >
+                  Отправить ещё одну заявку
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleCallbackSubmit} className="relative space-y-3.5 ym-hide-content">
+              <div
+                aria-hidden="true"
+                className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none"
+              >
+                <label htmlFor="cb-website">Ваш сайт</label>
+                <input
+                  id="cb-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={cbWebsite}
+                  onChange={(e) => setCbWebsite(e.target.value)}
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="cb-name" className="block text-[11.5px] font-medium text-[#6E565E] mb-1.5 pl-1">
+                    Ваше имя
+                  </label>
+                  <input
+                    id="cb-name"
+                    type="text"
+                    value={cbName}
+                    onChange={(e) => setCbName(e.target.value)}
+                    placeholder="Например, Анна"
+                    className="w-full h-11 px-4 rounded-[16px] bg-[#FAF7F5] text-xs sm:text-sm text-[#1C1215] placeholder:text-[#A08890] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
+                  />
                 </div>
-                <p className="text-xs text-emerald-900/85 leading-relaxed">
-                  Мы получили ваш номер и перезвоним в течение 5–10 минут (в часы работы салона 08:00–21:00). Если вопрос срочный, напишите нам в MAX или позвоните по номеру{' '}
-                  <a href="tel:+79172563235" className="font-semibold underline">
-                    +7 (917) 256-32-35
-                  </a>.
-                </p>
-                <div className="flex flex-wrap gap-2.5">
-                  <a
-                    href={SALON_MAX_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-xl bg-[#922E3D]/10 hover:bg-[#922E3D]/20 text-[#922E3D] border border-[#922E3D]/20 text-xs font-semibold transition-colors"
-                  >
-                    Написать в MAX
-                  </a>
+                <div>
+                  <label htmlFor="cb-phone" className="block text-[11.5px] font-medium text-[#6E565E] mb-1.5 pl-1">
+                    Телефон <span className="text-[#922E3D]">*</span>
+                  </label>
+                  <input
+                    id="cb-phone"
+                    type="tel"
+                    required
+                    value={cbPhone}
+                    onChange={(e) => setCbPhone(e.target.value)}
+                    placeholder="+7 (917) ___-__-__"
+                    className="w-full h-11 px-4 rounded-[16px] bg-[#FAF7F5] text-xs sm:text-sm text-[#1C1215] placeholder:text-[#A08890] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="cb-comment" className="block text-[11.5px] font-medium text-[#6E565E] mb-1.5 pl-1">
+                  Повод, бюджет или пожелания по цветам
+                </label>
+                <input
+                  id="cb-comment"
+                  type="text"
+                  value={cbComment}
+                  onChange={(e) => setCbComment(e.target.value)}
+                  placeholder="Например: розы до 4 000 ₽ на день рождения к 18:00"
+                  className="w-full h-11 px-4 rounded-[16px] bg-[#FAF7F5] text-xs sm:text-sm text-[#1C1215] placeholder:text-[#A08890] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
+                />
+              </div>
+              <div className="px-4 py-2.5 rounded-[16px] bg-[#FAF7F5] flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2 text-xs text-[#1C1215]">
+                  <ShieldCheck className="w-4 h-4 text-[#922E3D] shrink-0" />
+                  <label htmlFor="cb-captcha" className="font-medium">
+                    {cbChallenge ? cbChallenge.question : 'Загрузка проверки...'}
+                  </label>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    id="cb-captcha"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    required
+                    value={cbCaptchaAnswer}
+                    onChange={(e) => setCbCaptchaAnswer(e.target.value.replace(/\D/g, '').slice(0, 3))}
+                    placeholder="Ответ"
+                    className="w-20 h-8 px-3 rounded-[999px] bg-white text-xs sm:text-sm text-center font-semibold text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/20"
+                  />
                   <button
                     type="button"
-                    onClick={() => {
-                      setCbStatus('idle');
-                      setCbComment('');
-                      loadCallbackChallenge();
-                    }}
-                    className="px-4 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-medium cursor-pointer"
+                    onClick={loadCallbackChallenge}
+                    title="Обновить пример"
+                    aria-label="Обновить пример"
+                    className="w-8 h-8 rounded-[999px] bg-white text-[#5C454C] hover:text-[#922E3D] flex items-center justify-center transition-colors cursor-pointer"
                   >
-                    Отправить ещё одну заявку
+                    <RefreshCw className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
-            ) : (
-              <form onSubmit={handleCallbackSubmit} className="relative space-y-3 ym-hide-content">
-                <div
-                  aria-hidden="true"
-                  className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none"
+              {cbError && (
+                <p className="text-xs text-[#922E3D] font-medium pl-1">{cbError}</p>
+              )}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <label className="inline-flex items-start gap-2 text-[11px] text-[#6E565E] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cbAgreed}
+                    onChange={(e) => setCbAgreed(e.target.checked)}
+                    className="mt-0.5 accent-[#922E3D]"
+                  />
+                  <span>
+                    Даю{' '}
+                    <a href="/soglasie/" target="_blank" rel="noopener noreferrer" className="text-[#922E3D] underline">
+                      согласие на обработку ПДн
+                    </a>{' '}
+                    и ознакомлен с{' '}
+                    <a href="/privacy/" target="_blank" rel="noopener noreferrer" className="text-[#922E3D] underline">
+                      политикой 152-ФЗ
+                    </a>
+                  </span>
+                </label>
+                <button
+                  disabled={cbStatus === 'sending'}
+                  className="h-11 px-6 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer active:scale-95 shrink-0 inline-flex items-center justify-center gap-2 disabled:opacity-60"
                 >
-                  <label htmlFor="cb-website">Ваш сайт</label>
-                  <input
-                    id="cb-website"
-                    name="website"
-                    type="text"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={cbWebsite}
-                    onChange={(e) => setCbWebsite(e.target.value)}
-                  />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="cb-name" className="block text-[11px] font-medium text-[#5C454C] mb-1">
-                      Ваше имя
-                    </label>
-                    <input
-                      id="cb-name"
-                      type="text"
-                      value={cbName}
-                      onChange={(e) => setCbName(e.target.value)}
-                      placeholder="Например, Анна"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5EFEA] text-xs sm:text-sm text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/25"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="cb-phone" className="block text-[11px] font-medium text-[#5C454C] mb-1">
-                      Телефон <span className="text-[#922E3D]">*</span>
-                    </label>
-                    <input
-                      id="cb-phone"
-                      type="tel"
-                      required
-                      value={cbPhone}
-                      onChange={(e) => setCbPhone(e.target.value)}
-                      placeholder="+7 (917) ___-__-__"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5EFEA] text-xs sm:text-sm text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/25"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="cb-comment" className="block text-[11px] font-medium text-[#5C454C] mb-1">
-                    Повод, бюджет или пожелания по цветам
-                  </label>
-                  <input
-                    id="cb-comment"
-                    type="text"
-                    value={cbComment}
-                    onChange={(e) => setCbComment(e.target.value)}
-                    placeholder="Например: розы до 4 000 ₽ на день рождения к 18:00"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5EFEA] text-xs sm:text-sm text-[#1C1215] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/25"
-                  />
-                </div>
-                <div className="p-3 rounded-xl bg-[#F5EFEA] flex flex-wrap items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-2 text-xs text-[#1C1215]">
-                    <ShieldCheck className="w-4 h-4 text-[#922E3D] shrink-0" />
-                    <label htmlFor="cb-captcha" className="font-medium">
-                      {cbChallenge ? cbChallenge.question : 'Загрузка проверки от ботов...'}
-                    </label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      id="cb-captcha"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="off"
-                      required
-                      value={cbCaptchaAnswer}
-                      onChange={(e) => setCbCaptchaAnswer(e.target.value.replace(/\D/g, '').slice(0, 3))}
-                      placeholder="Ответ"
-                      className="w-20 px-3 py-1.5 rounded-lg bg-white border border-[#E5DDD9] text-xs sm:text-sm text-center font-semibold text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
-                    />
-                    <button
-                      type="button"
-                      onClick={loadCallbackChallenge}
-                      title="Обновить пример"
-                      aria-label="Обновить пример"
-                      className="p-1.5 rounded-lg border border-[#E5DDD9] bg-white text-[#5C454C] hover:text-[#922E3D] transition-colors cursor-pointer"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-                {cbError && (
-                  <p className="text-xs text-[#922E3D] font-medium">{cbError}</p>
-                )}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                  <label className="inline-flex items-start gap-2 text-[11px] text-[#5C454C] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={cbAgreed}
-                      onChange={(e) => setCbAgreed(e.target.checked)}
-                      className="mt-0.5 accent-[#922E3D]"
-                    />
-                    <span>
-                      Даю{' '}
-                      <a href="/soglasie/" target="_blank" rel="noopener noreferrer" className="text-[#922E3D] underline">
-                        согласие на обработку ПДн
-                      </a>{' '}
-                      и ознакомлен с{' '}
-                      <a href="/privacy/" target="_blank" rel="noopener noreferrer" className="text-[#922E3D] underline">
-                        политикой 152-ФЗ
-                      </a>
-                    </span>
-                  </label>
-                  <button
-                    disabled={cbStatus === 'sending'}
-                    className="px-6 py-2.5 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer active:scale-95 shrink-0 inline-flex items-center gap-2 disabled:opacity-60"
-                  >
-                    {cbStatus === 'sending' && <Loader2 className="w-4 h-4 animate-spin" />}
-                    <span>{cbStatus === 'sending' ? 'Отправка...' : 'Заказать звонок флориста'}</span>
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
+                  {cbStatus === 'sending' && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{cbStatus === 'sending' ? 'Отправка...' : 'Заказать звонок'}</span>
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </section>
