@@ -609,7 +609,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                   onSelectCategory('Все');
                   onNavigate('/');
                 }}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#FAF7F5] hover:bg-[#E5DDD9] text-[#1C1215] border border-[#E5DDD9] text-xs font-medium cursor-pointer"
+                className="w-full sm:w-auto px-6 py-3 rounded-[14px] bg-[#FAF7F5] hover:bg-[#EFE7E3] text-[#1C1215] text-xs font-medium cursor-pointer transition-colors"
               >
                 Посмотреть весь каталог
               </button>
@@ -638,7 +638,7 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  className="w-full max-w-md py-3.5 px-6 rounded-xl bg-white hover:bg-[#EFE7E3] border border-[#E5DDD9] text-[#1C1215] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer active:scale-95"
+                  className="w-full max-w-md py-3.5 px-6 rounded-[14px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] text-xs sm:text-sm font-semibold transition-colors shadow-[0_2px_12px_rgba(28,18,21,0.05)] cursor-pointer active:scale-95"
                 >
                   Показать ещё ({Math.min(PAGE_SIZE, remainingCount)} из {remainingCount})
                 </button>
