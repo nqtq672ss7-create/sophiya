@@ -735,14 +735,32 @@ export const FigmaCatalogScreen: React.FC<FigmaCatalogScreenProps> = ({
             </div>
 
             {remainingCount > 0 && (
-              <div className="pt-8 flex justify-center">
+              <div className="pt-10 flex flex-col items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  className="w-full max-w-md py-3.5 px-6 rounded-[14px] bg-white hover:bg-[#F5EFEA] text-[#1C1215] text-xs sm:text-sm font-semibold transition-colors cursor-pointer active:scale-95"
+                  className="group inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-[999px] bg-white hover:bg-[#922E3D] text-[#1C1215] hover:text-white text-[13.5px] font-semibold transition-colors cursor-pointer active:scale-95"
                 >
-                  Показать ещё ({Math.min(PAGE_SIZE, remainingCount)} из {remainingCount})
+                  <span>Показать ещё</span>
+                  <span className="px-2.5 py-0.5 rounded-[999px] bg-[#FAF7F5] group-hover:bg-white/20 text-[#922E3D] group-hover:text-white text-xs font-semibold transition-colors">
+                    +{Math.min(PAGE_SIZE, remainingCount)}
+                  </span>
+                  <ChevronDown className="w-4 h-4 text-[#7C636B] group-hover:text-white transition-colors" />
                 </button>
+
+                <div className="flex flex-col items-center gap-1.5">
+                  <span className="text-[11.5px] text-[#8E767E]">
+                    Показано {visibleBouquets.length} из {displayedBouquets.length}
+                  </span>
+                  <div className="w-36 h-1 rounded-[999px] bg-[#ECE3DE] overflow-hidden">
+                    <div
+                      className="h-full rounded-[999px] bg-[#922E3D]/70 transition-colors"
+                      style={{
+                        width: `${Math.min(100, Math.round((visibleBouquets.length / Math.max(1, displayedBouquets.length)) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
             )}
           </>
