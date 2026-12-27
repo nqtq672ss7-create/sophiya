@@ -53,62 +53,67 @@ export const CartToast: React.FC<CartToastProps> = ({
       aria-atomic="true"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`fixed z-50 bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md bg-white border border-[#922E3D]/25 rounded-xl shadow-xl p-3 sm:p-3.5 transition-opacity duration-200 select-none ${
+      className={`fixed z-50 bottom-24 md:bottom-6 left-3 right-3 sm:left-auto sm:right-6 sm:w-[380px] bg-white ring-1 ring-[#EAE2DC] rounded-[24px] shadow-[0_14px_40px_-14px_rgba(28,18,21,0.16)] p-2.5 pr-3 transition-opacity duration-200 select-none ${
         isOpen
           ? 'opacity-100 pointer-events-auto'
           : 'opacity-0 pointer-events-none'
       }`}
     >
       <div className="flex items-center gap-3">
-        {/* Bouquet Thumbnail */}
-        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden border border-[#E5DDD9] bg-[#FAF7F5] shrink-0">
-          <img
-            src={bouquet.image}
-            alt={formatBouquetAlt(bouquet.title)}
-            className="w-full h-full object-cover"
-            loading="lazy"
-          />
+        {/* Clean Borderless Bouquet Thumbnail with Check Pill */}
+        <div className="relative w-13 h-13 shrink-0">
+          <div className="w-[52px] h-[52px] rounded-[16px] overflow-hidden bg-[#FAF7F5]">
+            <img
+              src={bouquet.image}
+              alt={formatBouquetAlt(bouquet.title)}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+          </div>
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-1 -right-1 w-5 h-5 rounded-[999px] bg-emerald-600 text-white ring-2 ring-white flex items-center justify-center"
+          >
+            <Check className="w-3 h-3 stroke-[2.5]" />
+          </span>
         </div>
 
         {/* Content Info */}
-        <div className="flex-1 min-w-0 pr-1">
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 leading-none mb-1">
-            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span>В корзине</span>
-          </div>
-
-          <h4 className="font-sans text-xs sm:text-sm font-semibold text-[#1C1215] truncate">
+        <div className="flex-1 min-w-0">
+          <span className="text-[11px] font-medium text-[#6E565E] leading-none block mb-1">
+            Добавлено в корзину
+          </span>
+          <h4 className="font-sans text-[13px] font-semibold text-[#1C1215] truncate leading-snug">
             {bouquet.title}
           </h4>
-
-          <span className="font-sans text-xs font-bold text-[#922E3D] block mt-0.5">
+          <span className="font-sans text-xs font-bold text-[#922E3D] block mt-0.5 tabular-nums">
             {bouquet.price.toLocaleString('ru-RU')} ₽
           </span>
         </div>
 
-        {/* Action Button & Close */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        {/* Capsule CTA & Close */}
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={() => {
               onClose();
               onNavigateToCart();
             }}
-            className="px-3.5 py-2 rounded-xl bg-[#922E3D] hover:bg-[#611720] text-white font-medium text-xs flex items-center gap-1.5 transition-colors shadow-sm active:scale-95 cursor-pointer"
+            className="h-9 px-3.5 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors active:scale-95 cursor-pointer"
             title="Перейти в корзину"
           >
-            <span>Перейти</span>
+            <span>В корзину</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-[#A08890] hover:text-[#1C1215] rounded-lg transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-[999px] hover:bg-[#FAF7F5] text-[#6E565E] hover:text-[#1C1215] flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Закрыть уведомление"
             title="Закрыть"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
