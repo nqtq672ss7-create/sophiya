@@ -3,7 +3,7 @@ import {
   X, Users, MessageCircle, Phone, Search, Award, Package, Plus, Trash2,
   Image as ImageIcon, Check, Star, RotateCcw, Lock, RefreshCw, Pencil,
   ShoppingBag, Camera, SlidersHorizontal, LayoutGrid, LogOut, Bell, ChevronRight,
-  Clock, MapPin
+  Clock, MapPin, Copy, Download
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCatalog } from '../../context/CatalogContext';
@@ -243,6 +243,7 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
 
   // Navigation & Filters
   const [activeTab, setActiveTab] = useState<AdminTab>('catalog');
+  const [orderStatusFilter, setOrderStatusFilter] = useState<'all'|'new'|'assembling'|'in_transit'|'delivered'|'callbacks'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [chipFilter, setChipFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<SortMode>('default');
@@ -618,6 +619,93 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
     showToast('ok', 'Массовое действие применено');
   };
 
+  const applyBulkPriceChange = async (mode: 'pct'|'rub', delta: number) => {
+    if (selectedIds.length === 0) return;
+    let updatedCount = 0;
+    for (const id of selectedIds) {
+      const b = bouquets.find((x) => x.id === id);
+      if (!b) continue;
+      const rawNext =
+        mode === 'pct'
+          ? Math.round((b.price * (100 + delta)) / 100 / 50) * 50
+          : b.price + delta;
+      const nextPrice = Math.max(100, rawNext);
+      if (nextPrice !== b.price) {
+        await updateBouquet(id, { price: nextPrice });
+        updatedCount += 1;
+      }
+    }
+    setBulkMode(false);
+    setSelectedIds([]);
+    showToast('ok', `Цены обновлены у ${updatedCount} поз.`);
+  };
+
+  const handleDuplicateBouquet = async (b: Bouquet) => {
+    try {
+      const { id: _ignored, ...rest } = b;
+      await addBouquet({
+        ...rest,
+        title: `${b.title} (копия)`,
+      });
+      showToast('ok', `Создана копия «${b.title}»`);
+    } catch {
+      showToast('err', 'Не удалось продублировать букет');
+    }
+  };
+
+  const downloadCsv = (filename: string, headers: string[], rows: Array<Array<string|number>>) => {
+    const esc = (v: string|number) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = '\uFEFF' + [headers.map(esc).join(';'), ...rows.map((r) => r.map(esc).join(';'))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('ok', `Файл ${filename} скачан`);
+  };
+
+  const exportOrdersCsv = () => {
+    downloadCsv(
+      `sofiya-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+      ['Номер', 'Дата', 'Клиент', 'Телефон', 'Доставка', 'Адрес', 'Время', 'Сумма (₽)', 'Оплата', 'Статус', 'Состав'],
+      orders.map((o) => [
+        o.orderNumber,
+        o.createdAt,
+        o.customerName,
+        o.phone,
+        o.deliveryType === 'delivery' ? 'Доставка' : 'Самовывоз',
+        o.address || '',
+        o.deliveryDate || '',
+        o.totalAmount,
+        o.paymentStatus === 'paid' ? 'Оплачен онлайн' : 'Наличными',
+        ORDER_STATUS_META[o.orderStatus]?.label || o.orderStatus,
+        o.items.map((it) => `${it.title} x${it.quantity}`).join(', '),
+      ])
+    );
+  };
+
+  const exportClientsCsv = () => {
+    downloadCsv(
+      `sofiya-clients-${new Date().toISOString().slice(0, 10)}.csv`,
+      ['Имя', 'Телефон', 'Тип', 'Заказов', 'Сумма покупок (₽)', 'Скидка (%)'],
+      enrichedClients.map((c) => {
+        const { tier } = calculateLoyaltyTier(c.totalSpent || 0);
+        return [
+          `${c.firstName || ''} ${c.lastName || ''}`.trim() || 'Клиент',
+          c.phone,
+          c.isGuest ? 'Гость' : 'Кабинет',
+          c.ordersCount || 0,
+          c.totalSpent || 0,
+          tier.discountPercent,
+        ];
+      })
+    );
+  };
+
   const syncOrderUpdate = async (orderId: string, patch: { orderStatus?: AdminOrder['orderStatus']; photoReportUrl?: string }) => {
     const token = sessionStorage.getItem('sophiya_admin_token');
     if (!token) return;
@@ -652,7 +740,13 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
   const filteredBouquets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     let list = bouquets.filter((b) => {
-      if (q && !b.title.toLowerCase().includes(q) && !b.category.toLowerCase().includes(q)) return false;
+      if (
+        q &&
+        !b.title.toLowerCase().includes(q) &&
+        !b.category.toLowerCase().includes(q) &&
+        !String(b.price).includes(q)
+      )
+        return false;
       const cnt = getStockCount(b);
       if (chipFilter === 'inStock') return b.inStock && cnt > 0;
       if (chipFilter === 'low') return b.inStock && cnt > 0 && cnt <= 2;
@@ -666,12 +760,26 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
     return list;
   }, [bouquets, searchQuery, chipFilter, sortBy, stockCounts]);
 
+  const inStockCount = useMemo(
+    () => bouquets.filter((b) => b.inStock && getStockCount(b) > 0).length,
+    [bouquets, stockCounts]
+  );
+
   const filteredOrders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return orders.filter(
-      (o) => !q || o.orderNumber.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q)
-    );
-  }, [orders, searchQuery]);
+    return orders.filter((o) => {
+      if (orderStatusFilter !== 'all' && orderStatusFilter !== 'callbacks' && o.orderStatus !== orderStatusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        o.orderNumber.toLowerCase().includes(q) ||
+        o.customerName.toLowerCase().includes(q) ||
+        (o.phone || '').toLowerCase().includes(q) ||
+        (o.address || '').toLowerCase().includes(q)
+      );
+    });
+  }, [orders, searchQuery, orderStatusFilter]);
 
   const filteredReviews = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -814,41 +922,47 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
   if (!isOpen) return null;
 
   // ===========================================================================
-  // LOCKED / LOGIN SCREEN
+  // LOCKED / LOGIN SCREEN (Airy Borderless White Card)
   // ===========================================================================
   if (!isUnlocked) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-        <div className="w-full max-w-sm bg-[#FAF7F5] border border-[#E6DCDE] rounded-xl p-6 text-[#1C1215] shadow-2xl relative">
+      <div className="fixed inset-0 z-50 bg-[#1C1215]/45 flex items-center justify-center p-4">
+        <div className="w-full max-w-sm bg-white rounded-[28px] p-7 text-[#1C1215] shadow-[0_24px_60px_-20px_rgba(28,18,21,0.35)] relative">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white border border-[#E6DCDE] flex items-center justify-center text-[#634F55] hover:text-[#1C1215]"
+            className="absolute top-5 right-5 w-9 h-9 rounded-[999px] bg-[#FAF7F5] hover:bg-[#F2ECE7] flex items-center justify-center text-[#6E565E] hover:text-[#1C1215] transition-colors cursor-pointer"
             aria-label="Закрыть"
           >
             <X className="w-4 h-4" />
           </button>
-          <div className="flex flex-col items-center text-center gap-3 mt-2">
-            <div className="w-12 h-12 rounded-xl bg-[#922E3D] flex items-center justify-center text-white font-bold text-xl">
-              <Lock className="w-5 h-5" />
+          <div className="flex flex-col items-center text-center gap-3 mt-1">
+            <img
+              src="/logo.webp"
+              alt="Салон цветов София"
+              width={384}
+              height={245}
+              className="h-11 w-auto object-contain"
+            />
+            <div className="space-y-1">
+              <h2 className="text-lg font-semibold text-[#1C1215]">Вход для сотрудников</h2>
+              <p className="text-xs text-[#6E565E]">Панель управления салоном «София»</p>
             </div>
-            <h2 className="text-lg font-bold">Вход в админ-панель</h2>
-            <p className="text-xs text-[#A8949A]">Салон цветов «София», Введите пароль сотрудника</p>
           </div>
-          <form onSubmit={handleUnlock} className="mt-5 space-y-3">
+          <form onSubmit={handleUnlock} className="mt-6 space-y-3">
             <input
               type="password"
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
               placeholder="Пароль доступа"
               autoFocus
-              className="w-full h-11 px-4 rounded-xl bg-white border border-[#DFD2D5] text-sm text-[#1C1215] focus:outline-none focus:border-[#922E3D]"
+              className="w-full h-12 px-4 rounded-[16px] bg-[#F5F0EC] focus:bg-[#EFEAE5] text-sm text-[#1C1215] placeholder:text-[#8E7A80] focus:outline-none transition-colors"
             />
-            {pinError && <div className="text-xs text-rose-400">{pinError}</div>}
+            {pinError && <div className="text-xs text-[#922E3D] font-medium px-1">{pinError}</div>}
             <button
               type="button"
               onClick={() => handleUnlock()}
               disabled={isAuthenticating}
-              className="w-full h-11 rounded-xl bg-[#922E3D] hover:bg-[#a63647] text-white text-sm font-semibold transition-colors disabled:opacity-60"
+              className="w-full h-12 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer active:scale-[0.99]"
             >
               {isAuthenticating ? 'Проверка...' : 'Войти в панель'}
             </button>
@@ -862,46 +976,57 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
     { id: 'catalog', label: 'Каталог', count: bouquets.length, icon: <Package className="w-4 h-4" /> },
     { id: 'orders', label: 'Заказы', badge: newOrdersCount, icon: <ShoppingBag className="w-4 h-4" /> },
     { id: 'reviews', label: 'Отзывы', badge: pendingReviewsCount, icon: <Star className="w-4 h-4" /> },
-    { id: 'clients', label: 'Клиенты', icon: <Users className="w-4 h-4" /> },
-    { id: 'more', label: 'Ещё', icon: <LayoutGrid className="w-4 h-4" /> },
+    { id: 'clients', label: 'Клиенты', count: enrichedClients.length, icon: <Users className="w-4 h-4" /> },
+    { id: 'more', label: 'Настройки', icon: <LayoutGrid className="w-4 h-4" /> },
   ];
 
+  const searchPlaceholder =
+    activeTab === 'catalog'
+      ? 'Поиск букета по названию, категории или цене...'
+      : activeTab === 'orders'
+      ? 'Поиск заказа по номеру, имени, телефону или адресу...'
+      : activeTab === 'reviews'
+      ? 'Поиск отзыва по имени или тексту...'
+      : 'Поиск клиента по имени или телефону...';
+
   // ===========================================================================
-  // MAIN RESPONSIVE SHELL (Fullscreen Desktop Sidebar + Mobile Bottom Tab Bar)
+  // MAIN RESPONSIVE SHELL (Airy Borderless Sidebar + Clean Workspace)
   // ===========================================================================
   return (
     <div className="fixed inset-0 z-50 bg-[#FAF7F5] flex">
       <div className="w-full h-full bg-[#FAF7F5] text-[#1C1215] flex flex-col lg:flex-row overflow-hidden relative">
-        {/* Toast */}
+        {/* Signature Cherry Floating Toast */}
         {toast && (
           <div
-            className={`absolute top-4 right-4 left-4 lg:left-auto lg:w-96 z-50 px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl ${
+            className={`fixed top-5 right-5 left-5 lg:left-auto lg:min-w-[280px] lg:max-w-sm z-50 px-5 py-3 rounded-[999px] text-xs font-semibold shadow-[0_16px_38px_-14px_rgba(122,22,36,0.45)] flex items-center gap-2.5 ${
               toast.type === 'ok'
-                ? 'bg-[#F3ECE9] border-emerald-500/50 text-emerald-700'
-                : 'bg-rose-50 border-rose-500/60 text-rose-800'
+                ? 'bg-[#7A1624] text-white'
+                : 'bg-[#1C1215] text-white'
             }`}
           >
-            {toast.text}
+            <span className="w-2 h-2 rounded-[999px] bg-[#F6E6CE] shrink-0" />
+            <span>{toast.text}</span>
           </div>
         )}
 
-        {/* DESKTOP SIDEBAR */}
-        <aside className="hidden lg:flex w-60 shrink-0 bg-white border-r border-[#E6DCDE] flex-col p-4 justify-between">
+        {/* DESKTOP AIRY SIDEBAR */}
+        <aside className="hidden lg:flex w-64 shrink-0 bg-white flex-col p-5 justify-between">
           <div>
-            <div className="px-1.5 pb-4 border-b border-[#EFE7E3]">
+            <div className="px-2 pb-5">
               <img
                 src="/logo.webp"
                 alt="Салон цветов София"
                 width={384}
                 height={245}
-                className="h-11 w-auto object-contain"
+                className="h-10 w-auto object-contain"
               />
-              <div className="text-[11px] text-[#7B676E] mt-1.5">
-                Панель администратора ({role})
+              <div className="inline-flex items-center gap-1.5 mt-2.5 px-2.5 py-1 rounded-[999px] bg-[#FAF7F5] text-[11px] font-medium text-[#6E565E]">
+                <span className="w-1.5 h-1.5 rounded-[999px] bg-emerald-500" />
+                <span>CRM «София» ({role})</span>
               </div>
             </div>
 
-            <nav className="mt-4 space-y-1">
+            <nav className="mt-2 space-y-1">
               {navItems.map((item) => (
                 <button
                   key={item.id}
@@ -911,10 +1036,10 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     setBulkMode(false);
                     setSelectedIds([]);
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-4 h-11 rounded-[999px] text-[13.5px] font-semibold transition-colors cursor-pointer ${
                     activeTab === item.id
                       ? 'bg-[#922E3D] text-white'
-                      : 'text-[#4A383E] hover:bg-[#FAF7F5] hover:text-[#1C1215]'
+                      : 'text-[#5C454C] hover:bg-[#FAF7F5] hover:text-[#1C1215]'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -923,38 +1048,40 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                   </span>
                   {item.badge ? (
                     <span
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                      className={`px-2 py-0.5 rounded-[999px] text-[11px] font-bold tabular-nums ${
                         activeTab === item.id
                           ? 'bg-white/20 text-white'
-                          : 'bg-[#922E3D]/15 text-[#922E3D]'
+                          : 'bg-[#F2ECE7] text-[#922E3D]'
                       }`}
                     >
                       {item.badge}
                     </span>
                   ) : item.count !== undefined ? (
-                    <span className="text-xs opacity-75 tabular-nums">{item.count}</span>
+                    <span className={`text-xs tabular-nums ${activeTab === item.id ? 'text-white/80' : 'text-[#8E7A80]'}`}>
+                      {item.count}
+                    </span>
                   ) : null}
                 </button>
               ))}
             </nav>
           </div>
 
-          <div className="space-y-2.5 pt-4 border-t border-[#EFE7E3]">
+          <div className="space-y-2.5 pt-4">
             {role === 'Админ' && (
-              <div className="p-3 rounded-xl bg-[#FAF7F5] border border-[#EFE7E3] space-y-0.5">
-                <div className="text-[11px] text-[#7B676E]">Заказов сегодня</div>
-                <div className="text-base font-extrabold text-[#1C1215] tabular-nums">
+              <div className="p-4 rounded-[20px] bg-[#7A1624] text-white space-y-1">
+                <div className="text-[11px] text-[#F6E6CE] font-medium">Выручка сегодня</div>
+                <div className="text-xl font-bold tabular-nums leading-tight">
                   {todayRevenue.toLocaleString('ru-RU')} ₽
                 </div>
-                <div className="text-[11px] text-[#7B676E]">
-                  Всего: {totalRevenue.toLocaleString('ru-RU')} ₽ ({orders.length} {formatOrdersWord(orders.length)})
+                <div className="text-[11px] text-white/75 pt-0.5 tabular-nums">
+                  Всего: {totalRevenue.toLocaleString('ru-RU')} ₽ ({orders.length})
                 </div>
               </div>
             )}
             <button
               type="button"
               onClick={handleLock}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E6DCDE] text-[#922E3D] hover:bg-[#FAF7F5] cursor-pointer transition-colors"
+              className="w-full h-10 flex items-center gap-2.5 px-4 rounded-[999px] text-xs font-semibold bg-[#FAF7F5] hover:bg-[#F2ECE7] text-[#922E3D] cursor-pointer transition-colors"
             >
               <LogOut className="w-4 h-4" />
               Выйти из админки
@@ -962,7 +1089,7 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E6DCDE] text-[#634F55] hover:text-[#1C1215] hover:bg-[#FAF7F5] cursor-pointer transition-colors"
+              className="w-full h-10 flex items-center gap-2.5 px-4 rounded-[999px] text-xs font-semibold bg-[#FAF7F5] hover:bg-[#F2ECE7] text-[#5C454C] hover:text-[#1C1215] cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
               Вернуться на сайт
@@ -970,10 +1097,10 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
           </div>
         </aside>
 
-        {/* MAIN AREA */}
+        {/* MAIN WORKSPACE */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-          {/* TOP BAR */}
-          <header className="px-4 lg:px-6 py-3 border-b border-[#E6DCDE] flex items-center justify-between gap-2 shrink-0 bg-white">
+          {/* AIRY TOP BAR */}
+          <header className="px-4 lg:px-8 pt-4 pb-3 flex items-center justify-between gap-3 shrink-0 bg-[#FAF7F5]">
             <div className="flex items-center gap-2.5 lg:hidden">
               <img
                 src="/logo.webp"
@@ -982,22 +1109,24 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                 height={245}
                 className="h-8 w-auto object-contain"
               />
-              <span className="text-[11px] text-[#7B676E]">({role})</span>
+              <span className="text-[11px] font-medium text-[#6E565E] px-2 py-0.5 rounded-[999px] bg-white">
+                {role}
+              </span>
             </div>
 
-            <div className="hidden lg:flex items-center gap-3">
-              <h2 className="text-lg font-extrabold text-[#1C1215]">
+            <div className="hidden lg:flex items-center gap-4">
+              <h2 className="text-2xl font-semibold tracking-tight text-[#1C1215]">
                 {navItems.find((n) => n.id === activeTab)?.label}
               </h2>
               {activeTab === 'catalog' && (
-                <div className="inline-flex rounded-lg bg-[#FAF7F5] border border-[#E6DCDE] p-0.5 text-xs">
+                <div className="inline-flex rounded-[999px] bg-white p-1 text-xs">
                   <button
                     type="button"
                     onClick={() => setCatalogViewMode('grid')}
-                    className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                    className={`h-8 px-3.5 rounded-[999px] transition-colors cursor-pointer ${
                       catalogViewMode === 'grid'
                         ? 'bg-[#922E3D] text-white font-semibold'
-                        : 'text-[#6E5A60] hover:text-[#1C1215]'
+                        : 'text-[#6E565E] hover:text-[#1C1215]'
                     }`}
                   >
                     Плитка
@@ -1005,10 +1134,10 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setCatalogViewMode('list')}
-                    className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                    className={`h-8 px-3.5 rounded-[999px] transition-colors cursor-pointer ${
                       catalogViewMode === 'list'
                         ? 'bg-[#922E3D] text-white font-semibold'
-                        : 'text-[#6E5A60] hover:text-[#1C1215]'
+                        : 'text-[#6E565E] hover:text-[#1C1215]'
                     }`}
                   >
                     Список
@@ -1022,7 +1151,7 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                 <>
                   <button
                     onClick={openAddForm}
-                    className="hidden lg:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#922E3D] hover:bg-[#a63647] text-white text-xs font-semibold"
+                    className="hidden lg:inline-flex items-center gap-1.5 h-10 px-5 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-95"
                   >
                     <Plus className="w-4 h-4" /> Добавить букет
                   </button>
@@ -1031,21 +1160,43 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                       setBulkMode(!bulkMode);
                       setSelectedIds([]);
                     }}
-                    className={`h-9 px-3 rounded-xl text-xs font-semibold border transition-colors ${
+                    className={`h-10 px-4 rounded-[999px] text-xs font-semibold transition-colors cursor-pointer ${
                       bulkMode
-                        ? 'bg-[#922E3D] border-[#B44253] text-white'
-                        : 'bg-white border-[#E6DCDE] text-[#3B2A30]'
+                        ? 'bg-[#7A1624] text-white'
+                        : 'bg-white hover:bg-[#F2ECE7] text-[#1C1215]'
                     }`}
                   >
-                    {bulkMode ? 'Готово' : 'Выбрать'}
+                    {bulkMode ? 'Готово' : 'Массово'}
                   </button>
                 </>
+              )}
+
+              {activeTab === 'orders' && role === 'Админ' && orders.length > 0 && (
+                <button
+                  type="button"
+                  onClick={exportOrdersCsv}
+                  className="h-10 px-4 rounded-[999px] bg-white hover:bg-[#F2ECE7] text-xs font-semibold text-[#1C1215] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#922E3D]" />
+                  <span className="hidden sm:inline">CSV</span>
+                </button>
+              )}
+
+              {activeTab === 'clients' && role === 'Админ' && enrichedClients.length > 0 && (
+                <button
+                  type="button"
+                  onClick={exportClientsCsv}
+                  className="h-10 px-4 rounded-[999px] bg-white hover:bg-[#F2ECE7] text-xs font-semibold text-[#1C1215] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#922E3D]" />
+                  <span className="hidden sm:inline">CSV</span>
+                </button>
               )}
 
               {activeTab === 'reviews' && (
                 <button
                   onClick={() => setIsAddReviewOpen(true)}
-                  className="h-9 px-3 rounded-xl bg-white border border-[#E6DCDE] text-xs font-semibold text-[#3B2A30] hover:border-[#922E3D]"
+                  className="h-10 px-4 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
                   + Отзыв
                 </button>
@@ -1054,64 +1205,181 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
               <button
                 onClick={handleLock}
                 title="Выйти из админ-панели"
-                className="lg:hidden h-9 w-9 rounded-xl bg-white border border-[#E6DCDE] flex items-center justify-center text-[#922E3D]"
+                className="lg:hidden h-9 w-9 rounded-[999px] bg-white flex items-center justify-center text-[#922E3D]"
               >
                 <LogOut className="w-4 h-4" />
               </button>
               <button
                 onClick={onClose}
                 title="Закрыть"
-                className="h-9 w-9 rounded-xl bg-white border border-[#E6DCDE] flex items-center justify-center text-[#634F55] hover:text-[#1C1215]"
+                className="h-10 w-10 rounded-[999px] bg-white hover:bg-[#F2ECE7] flex items-center justify-center text-[#5C454C] hover:text-[#1C1215] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </header>
 
-          {/* SEARCH & CHIPS */}
+          {/* QUICK CLICKABLE KPI STRIP (Instant Navigation to What Needs Attention) */}
+          <div className="px-4 lg:px-8 pb-3 shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('orders');
+                setOrderStatusFilter('new');
+              }}
+              className="bg-white hover:bg-[#FDFBFB] rounded-[20px] px-4 py-3 text-left transition-colors cursor-pointer flex items-center justify-between gap-2"
+            >
+              <div>
+                <div className="text-[11px] text-[#6E565E] font-medium">Ждут внимания</div>
+                <div className="text-lg sm:text-xl font-bold text-[#1C1215] tabular-nums mt-0.5">
+                  {newOrdersCount}
+                </div>
+              </div>
+              <span
+                className={`w-9 h-9 rounded-[999px] flex items-center justify-center shrink-0 ${
+                  newOrdersCount > 0 ? 'bg-[#922E3D] text-white' : 'bg-[#F5F0EC] text-[#6E565E]'
+                }`}
+              >
+                <ShoppingBag className="w-4 h-4" />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('catalog');
+                setChipFilter('inStock');
+              }}
+              className="bg-white hover:bg-[#FDFBFB] rounded-[20px] px-4 py-3 text-left transition-colors cursor-pointer flex items-center justify-between gap-2"
+            >
+              <div>
+                <div className="text-[11px] text-[#6E565E] font-medium">На витрине</div>
+                <div className="text-lg sm:text-xl font-bold text-[#1C1215] tabular-nums mt-0.5">
+                  {inStockCount} <span className="text-xs font-medium text-[#8E7A80]">из {bouquets.length}</span>
+                </div>
+              </div>
+              <span className="w-9 h-9 rounded-[999px] bg-[#F2ECE7] text-[#922E3D] flex items-center justify-center shrink-0">
+                <Package className="w-4 h-4" />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('reviews')}
+              className="bg-white hover:bg-[#FDFBFB] rounded-[20px] px-4 py-3 text-left transition-colors cursor-pointer flex items-center justify-between gap-2"
+            >
+              <div>
+                <div className="text-[11px] text-[#6E565E] font-medium">Отзывы</div>
+                <div className="text-lg sm:text-xl font-bold text-[#1C1215] tabular-nums mt-0.5">
+                  {pendingReviewsCount > 0 ? `${pendingReviewsCount} нов.` : reviews.length}
+                </div>
+              </div>
+              <span
+                className={`w-9 h-9 rounded-[999px] flex items-center justify-center shrink-0 ${
+                  pendingReviewsCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-[#F2ECE7] text-[#922E3D]'
+                }`}
+              >
+                <Star className="w-4 h-4" />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('clients')}
+              className="bg-white hover:bg-[#FDFBFB] rounded-[20px] px-4 py-3 text-left transition-colors cursor-pointer flex items-center justify-between gap-2"
+            >
+              <div>
+                <div className="text-[11px] text-[#6E565E] font-medium">Клиенты</div>
+                <div className="text-lg sm:text-xl font-bold text-[#1C1215] tabular-nums mt-0.5">
+                  {enrichedClients.length}
+                </div>
+              </div>
+              <span className="w-9 h-9 rounded-[999px] bg-[#F2ECE7] text-[#922E3D] flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4" />
+              </span>
+            </button>
+          </div>
+
+          {/* SEARCH & CONTEXTUAL FILTER PILLS */}
           {activeTab !== 'more' && (
-            <div className="px-4 lg:px-6 pt-3.5 pb-2 space-y-2.5 shrink-0 bg-[#FAF7F5]">
+            <div className="px-4 lg:px-8 pb-3 space-y-2.5 shrink-0 bg-[#FAF7F5]">
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#8C787F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#6E565E] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Поиск..."
-                    className="w-full h-10 pl-9 pr-3 rounded-xl bg-white border border-[#E2D6D9] text-sm text-[#1C1215] placeholder:text-[#8C787F] focus:outline-none focus:border-[#922E3D]"
+                    placeholder={searchPlaceholder}
+                    className="w-full h-11 pl-11 pr-10 rounded-[999px] bg-white text-sm text-[#1C1215] placeholder:text-[#8E7A80] focus:outline-none focus:ring-2 focus:ring-[#922E3D]/15"
                   />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-[999px] bg-[#F5F0EC] text-[#5C454C] hover:text-[#1C1215] flex items-center justify-center cursor-pointer"
+                      aria-label="Очистить поиск"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
                 {activeTab === 'catalog' && (
                   <button
                     onClick={() => setIsFilterOpen(true)}
-                    className={`h-10 px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 ${
+                    className={`h-11 px-4 rounded-[999px] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
                       sortBy !== 'default'
-                        ? 'bg-[#922E3D]/12 border-[#922E3D] text-[#922E3D]'
-                        : 'bg-white border-[#E2D6D9] text-[#3B2A30]'
+                        ? 'bg-[#922E3D] text-white'
+                        : 'bg-white hover:bg-[#F2ECE7] text-[#1C1215]'
                     }`}
                   >
-                    <SlidersHorizontal className="w-4 h-4" /> Фильтр
+                    <SlidersHorizontal className="w-4 h-4" /> Сортировка
                   </button>
                 )}
               </div>
 
               {activeTab === 'catalog' && (
-                <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
                   {[
-                    ['all', 'Все'],
-                    ['inStock', 'В наличии'],
+                    ['all', `Все (${bouquets.length})`],
+                    ['inStock', `В наличии (${inStockCount})`],
                     ['low', 'Мало (≤2)'],
-                    ['hidden', 'Скрытые / Стоп'],
+                    ['hidden', `Стоп-лист (${bouquets.length - inStockCount})`],
                     ...EDITABLE_CATEGORIES.map((c) => [c, c]),
                   ].map(([id, label]) => (
                     <button
                       key={id}
                       onClick={() => setChipFilter(id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors ${
+                      className={`h-8 px-3.5 rounded-[999px] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                         chipFilter === id
-                          ? 'bg-[#922E3D] border-[#B44253] text-white'
-                          : 'bg-white border-[#E2D6D9] text-[#634F55]'
+                          ? 'bg-[#922E3D] text-white'
+                          : 'bg-white hover:bg-[#F2ECE7] text-[#5C454C]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {activeTab === 'orders' && (
+                <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+                  {[
+                    ['all', `Все (${orders.length})`],
+                    ['new', `Новые (${orders.filter((o) => o.orderStatus === 'new').length})`],
+                    ['assembling', `В сборке (${orders.filter((o) => o.orderStatus === 'assembling').length})`],
+                    ['in_transit', `В пути (${orders.filter((o) => o.orderStatus === 'in_transit').length})`],
+                    ['delivered', `Доставлены (${orders.filter((o) => o.orderStatus === 'delivered').length})`],
+                    ['callbacks', `Звонки (${callbacks.length})`],
+                  ].map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setOrderStatusFilter(id as typeof orderStatusFilter)}
+                      className={`h-8 px-3.5 rounded-[999px] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        orderStatusFilter === id
+                          ? 'bg-[#922E3D] text-white'
+                          : 'bg-white hover:bg-[#F2ECE7] text-[#5C454C]'
                       }`}
                     >
                       {label}
@@ -1123,12 +1391,12 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
           )}
 
           {/* SCROLLABLE BODY */}
-          <div className="flex-1 overflow-y-auto px-4 lg:px-6 pb-24 lg:pb-6 pt-2">
+          <div className="flex-1 overflow-y-auto px-4 lg:px-8 pb-24 lg:pb-8 pt-1">
             {/* CATALOG TAB */}
             {activeTab === 'catalog' && (
               catalogViewMode === 'list' ? (
-                <div className="rounded-xl bg-white border border-[#E6DCDE] overflow-hidden shadow-sm">
-                  <div className="hidden md:grid grid-cols-12 px-4 py-2.5 bg-[#F6EFEA] border-b border-[#E6DCDE] text-[11px] font-bold uppercase tracking-wider text-[#6E5A60]">
+                <div className="rounded-[24px] bg-white overflow-hidden">
+                  <div className="hidden md:grid grid-cols-12 px-5 py-3 bg-[#FAF7F5] text-[11px] font-semibold uppercase tracking-wider text-[#6E565E]">
                     <div className="col-span-5">Букет</div>
                     <div className="col-span-2">Категория</div>
                     <div className="col-span-1">Цена</div>
@@ -1136,19 +1404,19 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     <div className="col-span-1">Витрина</div>
                     <div className="col-span-1 text-right">Действие</div>
                   </div>
-                  <div className="divide-y divide-[#EFE7E3]">
+                  <div className="divide-y divide-[#F3ECE8]">
                     {filteredBouquets.map((b) => {
                       const cnt = getStockCount(b);
                       const isSel = selectedIds.includes(b.id);
                       return (
                         <div
                           key={b.id}
-                          className={`grid grid-cols-1 md:grid-cols-12 items-center gap-2.5 md:gap-2 px-4 py-3 text-sm transition-colors ${
+                          className={`grid grid-cols-1 md:grid-cols-12 items-center gap-2.5 md:gap-2 px-5 py-3.5 text-sm transition-colors ${
                             isSel ? 'bg-[#FDF4F5]' : 'hover:bg-[#FAF7F5]'
-                          } ${!b.inStock ? 'opacity-75' : ''}`}
+                          } ${!b.inStock ? 'opacity-65' : ''}`}
                         >
                           <div
-                            className="md:col-span-5 flex items-center gap-3 min-w-0 cursor-pointer"
+                            className="md:col-span-5 flex items-center gap-3.5 min-w-0 cursor-pointer"
                             onClick={() => {
                               if (bulkMode) {
                                 setSelectedIds((prev) =>
@@ -1161,45 +1429,45 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                           >
                             {bulkMode && (
                               <div
-                                className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${
-                                  isSel ? 'bg-[#922E3D] border-[#922E3D] text-white' : 'border-[#CFC0C4]'
+                                className={`w-5 h-5 rounded-[999px] flex items-center justify-center shrink-0 transition-colors ${
+                                  isSel ? 'bg-[#922E3D] text-white' : 'bg-[#EFEAE5]'
                                 }`}
                               >
-                                {isSel && <Check className="w-3.5 h-3.5" />}
+                                {isSel && <Check className="w-3 h-3" />}
                               </div>
                             )}
                             <img
                               src={b.image || '/bouquet-1.jpg'}
                               alt={b.title}
-                              className="w-12 h-12 rounded-lg object-cover border border-[#E6DCDE] shrink-0 bg-white"
+                              className="w-12 h-12 rounded-[14px] object-cover shrink-0 bg-[#FAF7F5]"
                             />
                             <div className="min-w-0">
                               <div className="font-semibold text-[#1C1215] leading-snug">{b.title}</div>
-                              <div className="text-[11px] text-[#7B676E] md:hidden mt-0.5">
+                              <div className="text-[11px] text-[#6E565E] md:hidden mt-0.5">
                                 {b.category}, {b.color}
                               </div>
                             </div>
                           </div>
-                          <div className="hidden md:block md:col-span-2 text-xs text-[#6E5A60]">
+                          <div className="hidden md:block md:col-span-2 text-xs text-[#6E565E]">
                             {b.category}, {b.color}
                           </div>
-                          <div className="md:col-span-1 font-extrabold text-[#1C1215] tabular-nums">
+                          <div className="md:col-span-1 font-bold text-[#1C1215] tabular-nums">
                             {b.price.toLocaleString('ru-RU')} ₽
                           </div>
                           <div className="md:col-span-2">
-                            <div className="inline-flex items-center gap-1.5 text-xs">
+                            <div className="inline-flex items-center rounded-[999px] bg-[#F5F0EC] h-8 px-1 text-xs">
                               <button
                                 type="button"
                                 onClick={() => updateStockCount(b, cnt - 1)}
-                                className="w-7 h-7 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] flex items-center justify-center font-bold cursor-pointer"
+                                className="w-7 h-full flex items-center justify-center font-bold text-[#5C454C] hover:text-[#922E3D] cursor-pointer"
                               >
                                 -
                               </button>
-                              <span className="font-semibold w-11 text-center tabular-nums">{cnt} шт.</span>
+                              <span className="font-semibold w-10 text-center tabular-nums">{cnt}</span>
                               <button
                                 type="button"
                                 onClick={() => updateStockCount(b, cnt + 1)}
-                                className="w-7 h-7 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] flex items-center justify-center font-bold cursor-pointer"
+                                className="w-7 h-full flex items-center justify-center font-bold text-[#5C454C] hover:text-[#922E3D] cursor-pointer"
                               >
                                 +
                               </button>
@@ -1209,21 +1477,30 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                             <button
                               type="button"
                               onClick={() => toggleStock(b.id)}
-                              className={`w-10 h-5 rounded-lg p-0.5 flex items-center transition-colors cursor-pointer ${
-                                b.inStock ? 'bg-[#922E3D] justify-end' : 'bg-[#D5C9CD] justify-start'
+                              className={`w-10 h-5 rounded-[999px] p-0.5 flex items-center transition-colors cursor-pointer ${
+                                b.inStock ? 'bg-[#922E3D] justify-end' : 'bg-[#DDD3CE] justify-start'
                               }`}
                               aria-label="Переключить наличие"
                             >
-                              <span className="w-4 h-4 rounded-md bg-white shadow-sm block" />
+                              <span className="w-4 h-4 rounded-[999px] bg-white block" />
                             </button>
                           </div>
-                          <div className="md:col-span-1 md:text-right">
+                          <div className="md:col-span-1 flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleDuplicateBouquet(b)}
+                              className="w-8 h-8 rounded-[999px] bg-[#FAF7F5] hover:bg-[#F2ECE7] text-[#5C454C] hover:text-[#922E3D] inline-flex items-center justify-center cursor-pointer transition-colors"
+                              title="Дублировать букет"
+                              aria-label="Дублировать букет"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => openEditForm(b)}
-                              className="h-8 px-3 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] text-xs font-semibold cursor-pointer"
+                              className="h-8 px-3 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-xs font-semibold text-[#1C1215] cursor-pointer transition-colors"
                             >
-                              Изменить
+                              Изм.
                             </button>
                           </div>
                         </div>
@@ -1240,11 +1517,11 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     return (
                       <div
                         key={b.id}
-                        className={`rounded-xl p-4 border transition-colors shadow-sm flex flex-col justify-between gap-3 ${
+                        className={`rounded-[22px] p-4 transition-colors flex flex-col justify-between gap-3.5 ${
                           isSel
-                            ? 'bg-[#FDF4F5] border-[#922E3D]'
-                            : 'bg-white border-[#E6DCDE]'
-                        } ${!b.inStock ? 'opacity-80' : ''}`}
+                            ? 'bg-[#F8EEF0]'
+                            : 'bg-white'
+                        } ${!b.inStock ? 'opacity-75' : ''}`}
                       >
                         <div
                           className="flex items-start gap-3.5 cursor-pointer"
@@ -1260,21 +1537,21 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                         >
                           {bulkMode && (
                             <div
-                              className={`w-5 h-5 mt-1 rounded-md border-2 flex items-center justify-center shrink-0 ${
-                                isSel ? 'bg-[#922E3D] border-[#922E3D] text-white' : 'border-[#CFC0C4]'
+                              className={`w-5 h-5 mt-1 rounded-[999px] flex items-center justify-center shrink-0 transition-colors ${
+                                isSel ? 'bg-[#922E3D] text-white' : 'bg-[#EFEAE5]'
                               }`}
                             >
-                              {isSel && <Check className="w-3.5 h-3.5" />}
+                              {isSel && <Check className="w-3 h-3" />}
                             </div>
                           )}
                           <img
                             src={b.image || '/bouquet-1.jpg'}
                             alt={b.title}
-                            className="w-[76px] h-[76px] rounded-xl object-cover border border-[#EFE7E3] shrink-0 bg-white"
+                            className="w-[76px] h-[76px] rounded-[16px] object-cover shrink-0 bg-[#FAF7F5]"
                           />
                           <div className="flex-1 min-w-0 space-y-1">
                             <div className="flex items-start justify-between gap-2">
-                              <div className="text-sm font-bold text-[#1C1215] line-clamp-2 leading-snug">
+                              <div className="text-sm font-semibold text-[#1C1215] line-clamp-2 leading-snug">
                                 {b.title}
                               </div>
                               <button
@@ -1283,65 +1560,76 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                                   e.stopPropagation();
                                   toggleStock(b.id);
                                 }}
-                                className={`w-10 h-5 rounded-lg p-0.5 flex items-center transition-colors shrink-0 cursor-pointer ${
-                                  b.inStock ? 'bg-[#922E3D] justify-end' : 'bg-[#D5C9CD] justify-start'
+                                className={`w-10 h-5 rounded-[999px] p-0.5 flex items-center transition-colors shrink-0 cursor-pointer ${
+                                  b.inStock ? 'bg-[#922E3D] justify-end' : 'bg-[#DDD3CE] justify-start'
                                 }`}
                                 aria-label="Переключить наличие"
                                 title={b.inStock ? 'Скрыть с витрины' : 'Вернуть на витрину'}
                               >
-                                <span className="w-4 h-4 rounded-md bg-white shadow-sm block" />
+                                <span className="w-4 h-4 rounded-[999px] bg-white block" />
                               </button>
                             </div>
-                            <div className="text-xs text-[#7B676E] truncate">
+                            <div className="text-xs text-[#6E565E] truncate">
                               {b.category}, {b.color}
                             </div>
-                            <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
-                              <span className="text-base font-extrabold text-[#1C1215] tabular-nums">
+                            <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                              <span className="text-base font-bold text-[#1C1215] tabular-nums">
                                 {b.price.toLocaleString('ru-RU')} ₽
                               </span>
                               <span
-                                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                                className={`px-2.5 py-0.5 rounded-[999px] text-[11px] font-semibold ${
                                   !isAvailable
-                                    ? 'bg-rose-50 text-rose-700 border border-rose-200/70'
+                                    ? 'bg-rose-50 text-rose-700'
                                     : cnt <= 2
-                                    ? 'bg-amber-50 text-amber-800 border border-amber-200/70'
-                                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                                    ? 'bg-amber-50 text-amber-800'
+                                    : 'bg-emerald-50 text-emerald-700'
                                 }`}
                               >
-                                {!isAvailable ? 'Скрыт' : 'На витрине'}
+                                {!isAvailable ? 'Стоп' : 'На витрине'}
                               </span>
                             </div>
                           </div>
                         </div>
 
                         {!bulkMode && (
-                          <div className="flex items-center justify-between pt-3 border-t border-[#EFE7E3] gap-2">
-                            <div className="inline-flex items-center gap-1.5 text-xs shrink-0">
+                          <div className="flex items-center justify-between pt-3 border-t border-[#F3ECE8] gap-2">
+                            <div className="inline-flex items-center rounded-[999px] bg-[#F5F0EC] h-8 px-1 text-xs shrink-0">
                               <button
                                 type="button"
                                 onClick={() => updateStockCount(b, cnt - 1)}
-                                className="w-7 h-7 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] text-[#1C1215] font-bold flex items-center justify-center cursor-pointer transition-colors"
+                                className="w-7 h-full text-[#5C454C] hover:text-[#922E3D] font-bold flex items-center justify-center cursor-pointer transition-colors"
                               >
                                 -
                               </button>
-                              <span className="font-semibold min-w-[44px] text-center tabular-nums whitespace-nowrap">
+                              <span className="font-semibold min-w-[42px] text-center tabular-nums whitespace-nowrap">
                                 {cnt} шт.
                               </span>
                               <button
                                 type="button"
                                 onClick={() => updateStockCount(b, cnt + 1)}
-                                className="w-7 h-7 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] text-[#1C1215] font-bold flex items-center justify-center cursor-pointer transition-colors"
+                                className="w-7 h-full text-[#5C454C] hover:text-[#922E3D] font-bold flex items-center justify-center cursor-pointer transition-colors"
                               >
                                 +
                               </button>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => openEditForm(b)}
-                              className="h-8 px-3.5 rounded-lg bg-[#F5EFEA] hover:bg-[#EAE0D8] border border-[#E2D6D1] text-xs font-semibold text-[#1C1215] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
-                            >
-                              <Pencil className="w-3.5 h-3.5 shrink-0" /> Изменить
-                            </button>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleDuplicateBouquet(b)}
+                                className="w-8 h-8 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-[#5C454C] hover:text-[#922E3D] inline-flex items-center justify-center cursor-pointer transition-colors"
+                                title="Дублировать букет"
+                                aria-label="Дублировать букет"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openEditForm(b)}
+                                className="h-8 px-3.5 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-xs font-semibold text-[#1C1215] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                              >
+                                <Pencil className="w-3.5 h-3.5 shrink-0" /> Изменить
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1353,228 +1641,234 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
 
             {/* ORDERS TAB */}
             {activeTab === 'orders' && (
-              <div className="space-y-4">
-                {callbacks.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="text-xs font-bold text-[#6C1E26] uppercase tracking-wider">
+              <div className="space-y-5">
+                {callbacks.length > 0 && (orderStatusFilter === 'all' || orderStatusFilter === 'callbacks' || orderStatusFilter === 'new') && (
+                  <div className="space-y-2.5">
+                    <div className="text-[11px] font-semibold text-[#6E565E] uppercase tracking-[0.14em] px-1">
                       Заявки на обратный звонок ({callbacks.length})
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                      {callbacks.slice(0, 20).map((cb) => {
-                        const cbDigits = cb.phone.replace(/\D/g, '');
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {callbacks
+                        .filter((cb) => orderStatusFilter !== 'new' || cb.status === 'new')
+                        .slice(0, 20)
+                        .map((cb) => {
+                          const cbDigits = cb.phone.replace(/\D/g, '');
+                          return (
+                            <div
+                              key={cb.id}
+                              className="rounded-[22px] p-4 bg-white flex items-start justify-between gap-3"
+                            >
+                              <div className="space-y-1 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <strong className="text-sm text-[#1C1215]">{cb.name}</strong>
+                                  <span className="text-[11px] text-[#6E565E]">{cb.createdAt}</span>
+                                  <span
+                                    className={`px-2.5 py-0.5 rounded-[999px] text-[10.5px] font-semibold ${
+                                      cb.status === 'done'
+                                        ? 'bg-emerald-50 text-emerald-700'
+                                        : 'bg-[#F2ECE7] text-[#922E3D]'
+                                    }`}
+                                  >
+                                    {cb.status === 'done' ? 'Обработана' : 'Ждёт звонка'}
+                                  </span>
+                                </div>
+                                <div className="text-xs font-semibold text-[#922E3D]">{cb.phone}</div>
+                                {cb.comment && (
+                                  <div className="text-xs text-[#5C454C] leading-snug">{cb.comment}</div>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <a
+                                  href={`tel:+${cbDigits}`}
+                                  className="w-9 h-9 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-xs font-semibold inline-flex items-center justify-center text-[#1C1215] transition-colors"
+                                  title="Позвонить"
+                                >
+                                  <Phone className="w-3.5 h-3.5" />
+                                </a>
+                                {cb.status === 'new' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => markCallbackDone(cb.id)}
+                                    className="h-9 px-3.5 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-xs font-semibold transition-colors cursor-pointer"
+                                  >
+                                    Готово
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  </div>
+                )}
+
+                {orderStatusFilter !== 'callbacks' && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {filteredOrders.length === 0 ? (
+                      <div className="col-span-full text-center py-14 px-6 rounded-[24px] bg-white space-y-2">
+                        <div className="w-12 h-12 rounded-[999px] bg-[#F2ECE7] text-[#922E3D] flex items-center justify-center mx-auto">
+                          <ShoppingBag className="w-5 h-5" />
+                        </div>
+                        <div className="text-sm font-semibold text-[#1C1215]">Заказов в этом фильтре нет</div>
+                        <div className="text-xs text-[#6E565E]">
+                          Новые заказы из корзины на сайте будут появляться здесь автоматически.
+                        </div>
+                      </div>
+                    ) : (
+                      filteredOrders.map((o) => {
+                        const st = ORDER_STATUS_META[o.orderStatus];
+                        const cleanPhone = o.phone.replace(/\D/g, '');
                         return (
-                          <div
-                            key={cb.id}
-                            className="rounded-xl p-3.5 bg-white border border-[#E6DCDE] flex items-start justify-between gap-3"
-                          >
-                            <div className="space-y-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <strong className="text-sm text-[#1C1215]">{cb.name}</strong>
-                                <span className="text-[11px] text-[#7B676E]">{cb.createdAt}</span>
+                          <div key={o.id} className="rounded-[24px] p-5 bg-white flex flex-col justify-between gap-3.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-sm font-bold tracking-tight text-[#1C1215]">{o.orderNumber}</span>
+                                <span className={`px-2.5 py-0.5 rounded-[999px] text-[11px] font-semibold ${st.badge}`}>
+                                  {st.label}
+                                </span>
                                 <span
-                                  className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold ${
-                                    cb.status === 'done'
-                                      ? 'bg-[#E9F5EE] text-[#1D6B43]'
-                                      : 'bg-[#922E3D]/15 text-[#922E3D]'
+                                  className={`px-2.5 py-0.5 rounded-[999px] text-[11px] font-semibold ${
+                                    o.paymentStatus === 'paid'
+                                      ? 'bg-emerald-50 text-emerald-700'
+                                      : 'bg-amber-50 text-amber-800'
                                   }`}
                                 >
-                                  {cb.status === 'done' ? 'Обработана' : 'Ждёт звонка'}
+                                  {o.paymentStatus === 'paid' ? 'Оплачен онлайн' : 'Наличными'}
                                 </span>
                               </div>
-                              <div className="text-xs font-semibold text-[#6C1E26]">{cb.phone}</div>
-                              {cb.comment && (
-                                <div className="text-xs text-[#5C454C] leading-snug">{cb.comment}</div>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <a
-                                href={`tel:+${cbDigits}`}
-                                className="h-8 px-2.5 rounded-lg bg-[#F3ECE9] border border-[#DFD2D5] text-xs font-semibold inline-flex items-center justify-center text-[#1C1215]"
-                                title="Позвонить"
+                              <span
+                                className={`text-[11px] font-medium shrink-0 ${
+                                  o.photoReportUrl ? 'text-emerald-700 font-semibold' : 'text-[#8E7A80]'
+                                }`}
                               >
-                                <Phone className="w-3.5 h-3.5" />
-                              </a>
-                              {cb.status === 'new' && (
+                                {o.photoReportUrl ? 'Фото ✓' : 'Без фото'}
+                              </span>
+                            </div>
+
+                            <div className="space-y-2">
+                              {o.items.map((it, idx) => {
+                                const matchedBouquet = bouquets.find(
+                                  (b) => (it.id && b.id === it.id) || b.title.trim() === it.title.trim()
+                                );
+                                const thumb = matchedBouquet?.image || matchedBouquet?.images?.[0];
+                                return (
+                                  <button
+                                    key={`${o.id}_it_${idx}`}
+                                    type="button"
+                                    onClick={() => setDetailOrderModal(o)}
+                                    className="w-full flex gap-3 items-center text-left p-2.5 rounded-[16px] bg-[#FAF7F5] hover:bg-[#F2ECE7] transition-colors cursor-pointer"
+                                    title="Нажмите, чтобы посмотреть детали заказа"
+                                  >
+                                    {thumb ? (
+                                      <img
+                                        src={thumb}
+                                        alt={it.title}
+                                        className="w-16 h-16 rounded-[12px] object-cover shrink-0"
+                                      />
+                                    ) : (
+                                      <div className="w-16 h-16 rounded-[12px] bg-[#F2ECE7] flex items-center justify-center text-[#922E3D] shrink-0">
+                                        <ShoppingBag className="w-5 h-5" />
+                                      </div>
+                                    )}
+                                    <div className="min-w-0 flex-1 space-y-0.5">
+                                      <div className="text-xs font-semibold text-[#1C1215] line-clamp-2 leading-snug">
+                                        {it.title}
+                                      </div>
+                                      <div className="text-[11px] text-[#6E565E]">
+                                        {it.quantity} шт × {it.price.toLocaleString('ru-RU')} ₽
+                                      </div>
+                                      <div className="text-[11px] font-semibold text-[#922E3D] inline-flex items-center gap-0.5">
+                                        Детали <ChevronRight className="w-3.5 h-3.5" />
+                                      </div>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            <div className="space-y-1">
+                              <div className="text-sm font-semibold text-[#1C1215]">{o.customerName}</div>
+                              <div className="text-xs text-[#6E565E] flex items-center gap-x-3 gap-y-1 flex-wrap">
+                                <span className="inline-flex items-center gap-1">
+                                  <MapPin className="w-3.5 h-3.5 text-[#922E3D] shrink-0" />
+                                  {o.deliveryType === 'delivery'
+                                    ? `Доставка${o.address ? `, ${o.address}` : ''}`
+                                    : 'Самовывоз'}
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-[#922E3D] font-medium">
+                                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                                  {o.deliveryDate}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="pt-3 border-t border-[#F3ECE8] flex items-center justify-between gap-2">
+                              <div className="text-base font-bold text-[#1C1215] tabular-nums shrink-0">
+                                {o.totalAmount.toLocaleString('ru-RU')} ₽
+                              </div>
+                              <div className="flex items-center gap-1.5">
                                 <button
                                   type="button"
-                                  onClick={() => markCallbackDone(cb.id)}
-                                  className="h-8 px-2.5 rounded-lg bg-[#922E3D] text-white text-xs font-semibold"
+                                  onClick={() => setPhotoOrderModal(o)}
+                                  className="h-9 px-3 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                                 >
-                                  Готово
+                                  <Camera className="w-3.5 h-3.5 text-[#922E3D]" /> Фото
                                 </button>
-                              )}
+                                <a
+                                  href={`tel:+${cleanPhone}`}
+                                  className="h-9 w-9 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] inline-flex items-center justify-center transition-colors"
+                                  title="Позвонить"
+                                  aria-label="Позвонить"
+                                >
+                                  <Phone className="w-3.5 h-3.5" />
+                                </a>
+                                {st.next && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const nextStatus = st.next!;
+                                      setOrders((prev) =>
+                                        prev.map((x) => (x.id === o.id ? { ...x, orderStatus: nextStatus } : x))
+                                      );
+                                      syncOrderUpdate(o.id, { orderStatus: nextStatus });
+                                    }}
+                                    className="h-9 px-3.5 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-xs font-semibold cursor-pointer transition-colors"
+                                  >
+                                    → {st.nextLabel}
+                                  </button>
+                                )}
+                              </div>
                             </div>
                           </div>
                         );
-                      })}
-                    </div>
+                      })
+                    )}
                   </div>
                 )}
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {filteredOrders.length === 0 ? (
-                  <div className="col-span-full text-center py-12 px-4 rounded-xl bg-white border border-[#E6DCDE] space-y-1.5">
-                    <ShoppingBag className="w-7 h-7 text-[#922E3D] mx-auto" />
-                    <div className="text-sm font-bold">Заказов пока нет</div>
-                    <div className="text-xs text-[#A8949A]">
-                      Новые заказы, оформленные через корзину на сайте, будут появляться здесь.
-                    </div>
-                  </div>
-                ) : (
-                  filteredOrders.map((o) => {
-                  const st = ORDER_STATUS_META[o.orderStatus];
-                  const cleanPhone = o.phone.replace(/\D/g, '');
-                  return (
-                    <div key={o.id} className="rounded-xl p-4 bg-white border border-[#E6DCDE] shadow-sm flex flex-col justify-between gap-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-sm font-extrabold tracking-tight">{o.orderNumber}</span>
-                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${st.badge}`}>
-                            {st.label}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
-                              o.paymentStatus === 'paid'
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
-                                : 'bg-amber-50 text-amber-800 border border-amber-200/70'
-                            }`}
-                          >
-                            {o.paymentStatus === 'paid' ? 'Оплачен онлайн' : 'Наличными'}
-                          </span>
-                        </div>
-                        <span
-                          className={`text-[11px] font-medium shrink-0 ${
-                            o.photoReportUrl ? 'text-emerald-700 font-semibold' : 'text-[#8C777E]'
-                          }`}
-                        >
-                          {o.photoReportUrl ? 'Фотоотчёт ✓' : 'Без фото'}
-                        </span>
-                      </div>
-
-                      <div className="space-y-2">
-                        {o.items.map((it, idx) => {
-                          const matchedBouquet = bouquets.find(
-                            (b) => (it.id && b.id === it.id) || b.title.trim() === it.title.trim()
-                          );
-                          const thumb = matchedBouquet?.image || matchedBouquet?.images?.[0];
-                          return (
-                            <button
-                              key={`${o.id}_it_${idx}`}
-                              type="button"
-                              onClick={() => setDetailOrderModal(o)}
-                              className="w-full flex gap-3 items-start text-left p-2.5 rounded-xl bg-[#FAF7F5] border border-[#EFE7E3] hover:border-[#922E3D]/35 transition-colors cursor-pointer"
-                              title="Нажмите, чтобы посмотреть букет и детали заказа"
-                            >
-                              {thumb ? (
-                                <img
-                                  src={thumb}
-                                  alt={it.title}
-                                  className="w-[72px] h-[72px] rounded-lg object-cover border border-[#E6DCDE] shrink-0"
-                                />
-                              ) : (
-                                <div className="w-[72px] h-[72px] rounded-lg bg-[#F3ECE9] border border-[#E6DCDE] flex items-center justify-center text-[#922E3D] shrink-0">
-                                  <ShoppingBag className="w-5 h-5" />
-                                </div>
-                              )}
-                              <div className="min-w-0 flex-1 space-y-1">
-                                <div className="text-xs font-semibold text-[#1C1215] line-clamp-2 leading-snug">
-                                  {it.title}
-                                </div>
-                                <div className="text-[11px] text-[#7B676E]">
-                                  {it.quantity} шт × {it.price.toLocaleString('ru-RU')} ₽
-                                  {matchedBouquet?.category ? ` (${matchedBouquet.category})` : ''}
-                                </div>
-                                <div className="text-[11px] font-semibold text-[#922E3D] inline-flex items-center gap-0.5 pt-0.5">
-                                  Открыть детали <ChevronRight className="w-3.5 h-3.5" />
-                                </div>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="space-y-0.5">
-                        <div className="text-sm font-semibold text-[#1C1215]">{o.customerName}</div>
-                        <div className="text-xs text-[#6E5A60] flex items-center gap-x-2.5 gap-y-0.5 flex-wrap">
-                          <span className="inline-flex items-center gap-1">
-                            <MapPin className="w-3 h-3 shrink-0" />
-                            {o.deliveryType === 'delivery'
-                              ? `Доставка${o.address ? `, ${o.address}` : ''}`
-                              : 'Самовывоз'}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[#922E3D] font-medium">
-                            <Clock className="w-3 h-3 shrink-0" />
-                            {o.deliveryDate}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="pt-2.5 border-t border-[#EFE7E3] flex items-center justify-between gap-2">
-                        <div className="text-base font-extrabold text-[#1C1215] tabular-nums shrink-0">
-                          {o.totalAmount.toLocaleString('ru-RU')} ₽
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setPhotoOrderModal(o)}
-                            className="h-8 px-2.5 rounded-lg bg-[#F5EFEA] hover:bg-[#ECE3DD] border border-[#E2D6D1] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
-                          >
-                            <Camera className="w-3.5 h-3.5" /> Фото
-                          </button>
-                          <a
-                            href={`tel:+${cleanPhone}`}
-                            className="h-8 w-8 rounded-lg bg-[#F5EFEA] hover:bg-[#ECE3DD] border border-[#E2D6D1] inline-flex items-center justify-center transition-colors"
-                            title="Позвонить"
-                            aria-label="Позвонить"
-                          >
-                            <Phone className="w-3.5 h-3.5" />
-                          </a>
-                          {st.next && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const nextStatus = st.next!;
-                                setOrders((prev) =>
-                                  prev.map((x) => (x.id === o.id ? { ...x, orderStatus: nextStatus } : x))
-                                );
-                                syncOrderUpdate(o.id, { orderStatus: nextStatus });
-                              }}
-                              className="h-8 px-3 rounded-lg bg-[#922E3D] hover:bg-[#7A2331] text-white text-xs font-semibold cursor-pointer transition-colors"
-                            >
-                              → {st.nextLabel}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-                )}
-                </div>
               </div>
             )}
 
             {/* REVIEWS TAB */}
             {activeTab === 'reviews' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {filteredReviews.map((r) => {
                   const replyText = reviewReplies[r.id];
                   return (
-                    <div key={r.id} className="rounded-xl p-3.5 bg-white border border-[#E6DCDE] space-y-2">
-                      <div className="flex items-center justify-between">
+                    <div key={r.id} className="rounded-[22px] p-5 bg-white space-y-3">
+                      <div className="flex items-center justify-between gap-2">
                         <div>
-                          <strong className="text-sm">{r.author}</strong>
+                          <strong className="text-sm font-semibold text-[#1C1215]">{r.author}</strong>
                           <span
                             className={`text-[11px] ml-2 ${
-                              r.date === 'Сегодня' ? 'text-amber-700 font-semibold' : 'text-[#7B676E]'
+                              r.date === 'Сегодня' ? 'text-amber-700 font-semibold' : 'text-[#6E565E]'
                             }`}
                           >
                             {r.date}
                           </span>
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold ${
-                            r.isPublished ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                          className={`px-2.5 py-0.5 rounded-[999px] text-[11px] font-semibold ${
+                            r.isPublished ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
                           }`}
                         >
                           {r.isPublished ? 'Опубликован' : 'Модерация'}
@@ -1584,13 +1878,13 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                         {Array.from({ length: 5 }).map((_, i) => (
                           <Star
                             key={i}
-                            className={`w-3.5 h-3.5 ${i < r.rating ? 'fill-amber-400 text-amber-400' : 'text-[#4F3B42]'}`}
+                            className={`w-3.5 h-3.5 ${i < r.rating ? 'fill-amber-400 text-amber-400' : 'text-[#E2D6D1]'}`}
                           />
                         ))}
                       </div>
-                      <p className="text-xs leading-relaxed text-[#3B2A30]">{r.comment}</p>
+                      <p className="text-xs leading-relaxed text-[#4A383E]">{r.comment}</p>
                       {replyText && (
-                        <div className="p-2.5 rounded-xl bg-[#FAF7F5] border-l-2 border-[#922E3D] text-xs text-[#4A383E]">
+                        <div className="p-3 rounded-[14px] bg-[#FAF7F5] text-xs text-[#4A383E]">
                           <strong className="text-[#922E3D]">Ответ салона: </strong>
                           {replyText}
                         </div>
@@ -1602,19 +1896,23 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                             setDraftReply(replyText || '');
                             setDraftReviewDate(r.date || '');
                           }}
-                          className="flex-1 h-8 rounded-lg bg-[#F3ECE9] border border-[#DFD2D5] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                          className="flex-1 h-9 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                         >
-                          <MessageCircle className="w-3.5 h-3.5" /> {replyText ? 'Изменить ответ / дату' : 'Ответить / дата'}
+                          <MessageCircle className="w-3.5 h-3.5 text-[#922E3D]" /> {replyText ? 'Изменить ответ' : 'Ответить'}
                         </button>
                         <button
                           onClick={() => (r.isPublished ? togglePublished(r.id) : moderateReview(r.id, true))}
-                          className="h-8 px-3 rounded-lg bg-[#F3ECE9] border border-[#DFD2D5] text-xs font-semibold"
+                          className={`h-9 px-3.5 rounded-[999px] text-xs font-semibold cursor-pointer transition-colors ${
+                            r.isPublished
+                              ? 'bg-[#F5F0EC] hover:bg-[#EFE7E1] text-[#5C454C]'
+                              : 'bg-[#922E3D] hover:bg-[#6E1F2B] text-white'
+                          }`}
                         >
                           {r.isPublished ? 'Скрыть' : 'Опубликовать'}
                         </button>
                         <button
                           onClick={() => deleteReview(r.id)}
-                          className="h-8 w-8 rounded-lg bg-[#F3ECE9] border border-[#DFD2D5] flex items-center justify-center text-rose-700"
+                          className="h-9 w-9 rounded-[999px] bg-[#F5F0EC] hover:bg-rose-50 flex items-center justify-center text-[#922E3D] cursor-pointer transition-colors"
                           title="Удалить"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1628,9 +1926,9 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
 
             {/* CLIENTS TAB */}
             {activeTab === 'clients' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
                 {filteredClients.length === 0 ? (
-                  <div className="col-span-full text-center py-12 text-sm text-[#A8949A]">
+                  <div className="col-span-full text-center py-14 rounded-[24px] bg-white text-sm text-[#6E565E]">
                     Клиенты пока не найдены
                   </div>
                 ) : (
@@ -1639,42 +1937,42 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     const cleanPhone = (c.phone || '').replace(/\D/g, '');
                     const fullName = `${c.firstName || ''} ${c.lastName || ''}`.trim() || 'Клиент';
                     return (
-                      <div key={c.id} className="rounded-xl p-3.5 bg-white border border-[#E6DCDE] space-y-2.5">
+                      <div key={c.id} className="rounded-[22px] p-5 bg-white space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-sm font-bold">{fullName}</span>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-sm font-semibold text-[#1C1215]">{fullName}</span>
                               <span
-                                className={`px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
+                                className={`px-2 py-0.5 rounded-[999px] text-[10px] font-semibold ${
                                   c.isGuest
-                                    ? 'bg-[#F3ECE9] text-[#6E5A60]'
-                                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                                    ? 'bg-[#F5F0EC] text-[#6E565E]'
+                                    : 'bg-emerald-50 text-emerald-700'
                                 }`}
                               >
                                 {c.isGuest ? 'Гость' : 'Кабинет'}
                               </span>
                             </div>
-                            <div className="text-xs text-[#7B676E] mt-0.5">{c.phone}</div>
-                            <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-[#922E3D]/15 text-[#922E3D]">
+                            <div className="text-xs text-[#6E565E] mt-0.5">{c.phone}</div>
+                            <span className="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-[999px] text-[11px] font-semibold bg-[#F2ECE7] text-[#922E3D]">
                               <Award className="w-3 h-3" /> {tier.name}, скидка {tier.discountPercent}%
                             </span>
                           </div>
                           <a
                             href={`tel:+${cleanPhone}`}
-                            className="w-9 h-9 rounded-xl bg-[#F3ECE9] border border-[#DFD2D5] flex items-center justify-center shrink-0"
+                            className="w-9 h-9 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-[#1C1215] flex items-center justify-center shrink-0 transition-colors"
                           >
                             <Phone className="w-4 h-4" />
                           </a>
                         </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-[#EFE7E3] text-xs">
-                          <span>
-                            Покупок: <strong>{c.ordersCount || 0}</strong> на{' '}
-                            <strong>{(c.totalSpent || 0).toLocaleString('ru-RU')} ₽</strong>
+                        <div className="flex items-center justify-between pt-3 border-t border-[#F3ECE8] text-xs">
+                          <span className="text-[#5C454C]">
+                            Покупок: <strong className="text-[#1C1215]">{c.ordersCount || 0}</strong> на{' '}
+                            <strong className="text-[#1C1215] tabular-nums">{(c.totalSpent || 0).toLocaleString('ru-RU')} ₽</strong>
                           </span>
                           <button
                             type="button"
                             onClick={() => setClientHistoryModal(c.id)}
-                            className="h-7 px-2.5 rounded-lg bg-[#F3ECE9] border border-[#DFD2D5] text-[11px] font-semibold cursor-pointer"
+                            className="h-8 px-3 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-[11px] font-semibold text-[#1C1215] cursor-pointer transition-colors"
                           >
                             История →
                           </button>
@@ -1686,40 +1984,41 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
               </div>
             )}
 
-            {/* MORE TAB */}
+            {/* MORE / SETTINGS TAB */}
             {activeTab === 'more' && (
-              <div className="max-w-3xl space-y-3">
+              <div className="max-w-3xl space-y-4">
                 {role === 'Админ' ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <div className="rounded-xl p-3.5 bg-white border border-[#E6DCDE]">
-                      <div className="text-[11px] text-[#B4A0A7]">Заказы сегодня</div>
-                      <div className="text-xl font-extrabold mt-1">{todayRevenue.toLocaleString('ru-RU')} ₽</div>
-                      <div className="text-[11px] text-emerald-700 mt-0.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                    <div className="rounded-[22px] p-5 bg-white">
+                      <div className="text-xs text-[#6E565E]">Выручка сегодня</div>
+                      <div className="text-2xl font-bold text-[#1C1215] mt-1.5 tabular-nums">{todayRevenue.toLocaleString('ru-RU')} ₽</div>
+                      <div className="text-xs text-emerald-700 font-medium mt-1">
                         {todayOrders.length} {formatOrdersWord(todayOrders.length)}
                       </div>
-                      <div className="text-[11px] text-[#7B676E] mt-1">
-                        Всего: {totalRevenue.toLocaleString('ru-RU')} ₽ ({orders.length} {formatOrdersWord(orders.length)})
+                      <div className="text-[11px] text-[#6E565E] mt-1 tabular-nums">
+                        Всего: {totalRevenue.toLocaleString('ru-RU')} ₽ ({orders.length})
                       </div>
                     </div>
-                    <div className="rounded-xl p-3.5 bg-white border border-[#E6DCDE]">
-                      <div className="text-[11px] text-[#B4A0A7]">Средний чек</div>
-                      <div className="text-xl font-extrabold mt-1">
+                    <div className="rounded-[22px] p-5 bg-white">
+                      <div className="text-xs text-[#6E565E]">Средний чек</div>
+                      <div className="text-2xl font-bold text-[#1C1215] mt-1.5 tabular-nums">
                         {orders.length ? Math.round(totalRevenue / orders.length).toLocaleString('ru-RU') : 0} ₽
                       </div>
-                      <div className="text-[11px] text-[#7B676E] mt-0.5">За всё время</div>
+                      <div className="text-xs text-[#6E565E] mt-1">За всё время</div>
                     </div>
-                    <div className="rounded-xl p-3.5 bg-white border border-[#E6DCDE] col-span-2 sm:col-span-1">
-                      <div className="text-[11px] text-[#B4A0A7]">В каталоге</div>
-                      <div className="text-xl font-extrabold mt-1">{bouquets.length} поз.</div>
+                    <div className="rounded-[22px] p-5 bg-white col-span-2 sm:col-span-1">
+                      <div className="text-xs text-[#6E565E]">В каталоге</div>
+                      <div className="text-2xl font-bold text-[#1C1215] mt-1.5 tabular-nums">{bouquets.length} поз.</div>
+                      <div className="text-xs text-[#922E3D] font-medium mt-1">В наличии: {inStockCount}</div>
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-xl p-3.5 bg-white border border-[#DFC8CD] text-xs text-[#4A383E]">
+                  <div className="rounded-[22px] p-5 bg-white text-xs text-[#4A383E]">
                     Режим роли <strong>{role}</strong>: финансовая аналитика скрыта правами доступа.
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
                     ['promos', 'Промокоды', `Активных: ${promos.filter((p) => p.active).length} (1 активация на клиента)`],
                     ['loyalty', 'Клубные карты', 'Уровни скидок и бонусной программы'],
@@ -1729,22 +2028,24 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     <button
                       key={id}
                       onClick={() => setMoreSubSection(id as typeof moreSubSection)}
-                      className="rounded-xl p-3.5 bg-white border border-[#E6DCDE] flex items-center justify-between text-left hover:border-[#922E3D]"
+                      className="rounded-[22px] p-5 bg-white hover:bg-[#F5F0EC] flex items-center justify-between text-left transition-colors cursor-pointer"
                     >
                       <div>
-                        <div className="text-sm font-bold">{title}</div>
-                        <div className="text-xs text-[#A8949A] mt-0.5">{sub}</div>
+                        <div className="text-sm font-semibold text-[#1C1215]">{title}</div>
+                        <div className="text-xs text-[#6E565E] mt-1">{sub}</div>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#A8949A]" />
+                      <span className="w-8 h-8 rounded-[999px] bg-[#FAF7F5] text-[#6E565E] flex items-center justify-center shrink-0">
+                        <ChevronRight className="w-4 h-4" />
+                      </span>
                     </button>
                   ))}
                 </div>
 
-                {/* Sync & Catalog Maintenance */}
-                <div className="rounded-xl p-3.5 bg-white border border-[#E6DCDE] space-y-2.5">
+                {/* Sync, Exports & Catalog Maintenance */}
+                <div className="rounded-[22px] p-5 bg-white space-y-3.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold">Облачная синхронизация каталога</span>
-                    <span className="text-[#A8949A]">
+                    <span className="font-semibold text-[#1C1215]">Синхронизация и выгрузка данных</span>
+                    <span className="text-[#6E565E]">
                       {lastSyncedAt ? new Date(lastSyncedAt).toLocaleTimeString('ru-RU') : 'Локально'}
                     </span>
                   </div>
@@ -1752,23 +2053,41 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                     <button
                       onClick={() => syncCatalog()}
                       disabled={isSyncing}
-                      className="h-9 px-3 rounded-xl bg-[#922E3D] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                      className="h-9 px-4 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
                       Синхронизировать
                     </button>
                     <button
                       onClick={() => refreshCatalog()}
-                      className="h-9 px-3 rounded-xl bg-[#F3ECE9] border border-[#DFD2D5] text-xs font-semibold"
+                      className="h-9 px-4 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-xs font-semibold text-[#1C1215] cursor-pointer transition-colors"
                     >
                       Обновить с сервера
                     </button>
+                    {role === 'Админ' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={exportOrdersCsv}
+                          className="h-9 px-4 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-xs font-semibold text-[#1C1215] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#922E3D]" /> Заказы CSV
+                        </button>
+                        <button
+                          type="button"
+                          onClick={exportClientsCsv}
+                          className="h-9 px-4 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-xs font-semibold text-[#1C1215] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#922E3D]" /> Клиенты CSV
+                        </button>
+                      </>
+                    )}
                     <button
                       onClick={() => {
                         setDangerConfirmInput('');
                         setDangerModal('reset');
                       }}
-                      className="h-9 px-3 rounded-xl bg-[#F3ECE9] border border-[#DFD2D5] text-xs font-semibold inline-flex items-center gap-1"
+                      className="h-9 px-4 rounded-[999px] bg-[#F5F0EC] hover:bg-[#EFE7E1] text-xs font-semibold text-[#5C454C] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <RotateCcw className="w-3.5 h-3.5" /> Сброс каталога
                     </button>
@@ -1777,7 +2096,7 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                         setDangerConfirmInput('');
                         setDangerModal('clear');
                       }}
-                      className="h-9 px-3 rounded-xl bg-rose-950/50 border border-rose-500/30 text-rose-700 text-xs font-semibold"
+                      className="h-9 px-4 rounded-[999px] bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer transition-colors"
                     >
                       Очистить всё...
                     </button>
@@ -1787,30 +2106,64 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
             )}
           </div>
 
-          {/* BULK ACTION BAR */}
-          {bulkMode && selectedIds.length > 0 && (
-            <div className="mx-4 mb-2 p-3 rounded-xl bg-[#2E1D23] border border-[#922E3D] flex flex-wrap items-center justify-between gap-2 shadow-xl">
-              <span className="text-xs font-bold">Выбрано: {selectedIds.length}</span>
-              <div className="flex gap-2">
+          {/* SIGNATURE CHERRY BULK ACTION BAR (With Instant Price Adjuster!) */}
+          {bulkMode && (
+            <div className="mx-4 lg:mx-8 mb-3 px-4 py-3 rounded-[22px] bg-[#7A1624] text-white flex flex-wrap items-center justify-between gap-2.5 shadow-[0_16px_40px_-14px_rgba(122,22,36,0.45)]">
+              <div className="flex items-center gap-2.5">
+                <span className="text-xs font-semibold">Выбрано: {selectedIds.length}</span>
                 <button
-                  onClick={() => applyBulk('hide')}
-                  className="h-8 px-3 rounded-lg bg-white border border-[#DFD2D5] text-xs font-semibold"
+                  type="button"
+                  onClick={() =>
+                    setSelectedIds(
+                      selectedIds.length === filteredBouquets.length
+                        ? []
+                        : filteredBouquets.map((b) => b.id)
+                    )
+                  }
+                  className="h-7 px-3 rounded-[999px] bg-white/15 hover:bg-white/25 text-[11px] font-semibold cursor-pointer transition-colors"
                 >
-                  Скрыть
-                </button>
-                <button
-                  onClick={() => applyBulk('show')}
-                  className="h-8 px-3 rounded-lg bg-white border border-[#DFD2D5] text-xs font-semibold"
-                >
-                  В наличие
-                </button>
-                <button
-                  onClick={() => applyBulk('mono')}
-                  className="h-8 px-3 rounded-lg bg-[#922E3D] text-white text-xs font-semibold"
-                >
-                  В «Монобукеты»
+                  {selectedIds.length === filteredBouquets.length ? 'Снять все' : 'Выбрать все'}
                 </button>
               </div>
+              {selectedIds.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => applyBulkPriceChange('pct', 10)}
+                    className="h-8 px-3 rounded-[999px] bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    +10%
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyBulkPriceChange('pct', -10)}
+                    className="h-8 px-3 rounded-[999px] bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    -10%
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyBulkPriceChange('rub', 500)}
+                    className="h-8 px-3 rounded-[999px] bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    +500 ₽
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyBulk('show')}
+                    className="h-8 px-3.5 rounded-[999px] bg-white text-[#7A1624] text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    В наличие
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyBulk('hide')}
+                    className="h-8 px-3.5 rounded-[999px] bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    Скрыть
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -1818,15 +2171,15 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
           {activeTab === 'catalog' && !bulkMode && (
             <button
               onClick={openAddForm}
-              className="lg:hidden fixed right-4 bottom-20 w-14 h-14 rounded-xl bg-[#922E3D] border border-[#B64556] text-white shadow-xl flex items-center justify-center z-20"
+              className="lg:hidden fixed right-4 bottom-20 w-13 h-13 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white shadow-[0_14px_30px_-10px_rgba(146,46,61,0.5)] flex items-center justify-center z-20 cursor-pointer active:scale-95 transition-colors"
               aria-label="Добавить букет"
             >
               <Plus className="w-6 h-6" />
             </button>
           )}
 
-          {/* MOBILE BOTTOM TAB BAR (5 TABS) */}
-          <nav className="lg:hidden grid grid-cols-5 gap-1 px-1.5 pt-1.5 pb-2.5 bg-white border-t border-[#E8DFE1] shrink-0">
+          {/* MOBILE FLOATING PILL BOTTOM TAB BAR */}
+          <nav className="lg:hidden grid grid-cols-5 gap-1 px-2 pt-2 pb-3 bg-white shrink-0">
             {navItems.map((item) => (
               <button
                 key={item.id}
@@ -1835,12 +2188,12 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                   setBulkMode(false);
                   setSelectedIds([]);
                 }}
-                className={`relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[10.5px] font-semibold ${
-                  activeTab === item.id ? 'bg-[#922E3D]/12 text-[#922E3D]' : 'text-[#8F7C82]'
+                className={`relative flex flex-col items-center justify-center gap-1 py-2 rounded-[999px] text-[10.5px] font-semibold transition-colors ${
+                  activeTab === item.id ? 'bg-[#F2ECE7] text-[#922E3D]' : 'text-[#6E565E]'
                 }`}
               >
                 {item.badge ? (
-                  <span className="absolute top-0.5 right-3 min-w-[16px] h-4 px-1 rounded-lg bg-[#922E3D] text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute top-1 right-2.5 min-w-[16px] h-4 px-1 rounded-[999px] bg-[#922E3D] text-white text-[10px] font-bold flex items-center justify-center">
                     {item.badge}
                   </span>
                 ) : null}
