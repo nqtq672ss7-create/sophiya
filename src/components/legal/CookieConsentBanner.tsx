@@ -34,16 +34,16 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
 
   return (
     <aside
-      className="fixed bottom-24 md:bottom-6 left-3 right-3 sm:left-6 sm:right-auto sm:max-w-[390px] z-40 bg-white text-[#1C1215] ring-1 ring-[#EAE2DC] rounded-[24px] p-4 shadow-[0_14px_40px_-14px_rgba(28,18,21,0.14)] font-sans text-xs animate-fadeIn"
+      className="fixed bottom-24 md:bottom-6 left-3 right-3 sm:left-6 sm:right-auto sm:max-w-[390px] z-40 bg-[#7A1624] text-white rounded-[24px] p-4 shadow-[0_18px_42px_-16px_rgba(122,22,36,0.45)] font-sans text-xs animate-fadeIn"
       aria-label="Уведомление об использовании cookie"
     >
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-[999px] bg-[#F2ECE7] flex items-center justify-center text-[#922E3D] shrink-0 mt-0.5">
+        <div className="w-9 h-9 rounded-[999px] bg-white/15 flex items-center justify-center text-[#F6E6CE] shrink-0 mt-0.5">
           <Cookie className="w-4 h-4" />
         </div>
 
         <div className="flex-1 min-w-0 space-y-2.5">
-          <p className="leading-relaxed text-[#5C454C] text-[12px]">
+          <p className="leading-relaxed text-white/90 text-[12px]">
             Используем cookie для работы корзины и Яндекс Метрику после вашего согласия (152-ФЗ).
           </p>
 
@@ -51,7 +51,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
             <button
               type="button"
               onClick={handleAccept}
-              className="h-8 px-4 rounded-[999px] bg-[#922E3D] hover:bg-[#6E1F2B] text-white font-semibold text-xs transition-colors cursor-pointer active:scale-95"
+              className="h-8 px-4 rounded-[999px] bg-white hover:bg-[#FAF0F2] text-[#7A1624] font-semibold text-xs transition-colors cursor-pointer active:scale-95"
             >
               Понятно
             </button>
@@ -59,7 +59,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
             <button
               type="button"
               onClick={onOpenCookiePolicy}
-              className="h-8 px-3.5 rounded-[999px] bg-[#FAF7F5] hover:bg-[#F2ECE7] text-[#5C454C] hover:text-[#1C1215] font-medium text-xs transition-colors cursor-pointer"
+              className="h-8 px-3.5 rounded-[999px] bg-white/15 hover:bg-white/25 text-white font-medium text-xs transition-colors cursor-pointer"
             >
               Подробнее
             </button>
@@ -69,7 +69,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
         <button
           type="button"
           onClick={handleAccept}
-          className="w-7 h-7 rounded-[999px] hover:bg-[#FAF7F5] text-[#6E565E] hover:text-[#1C1215] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+          className="w-7 h-7 rounded-[999px] hover:bg-white/15 text-white/75 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
           aria-label="Закрыть уведомление"
         >
           <X className="w-3.5 h-3.5" />
