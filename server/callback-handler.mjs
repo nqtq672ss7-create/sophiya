@@ -100,16 +100,29 @@ export function isSpamCallbackContent(name, comment) {
   if (!commentText) return false;
 
   const hasMessengerRedirect =
-    /(?:whatsapp|ватс?ап+|вотс?ап+|wats?ap+|telegram|телеграм|viber|вайбер)/i.test(commentText) ||
-    (/(?:макс|max)/i.test(commentText) && /(?:пиш|напиш)/i.test(commentText));
-  const hasCantAnswer = /(?:не\s*отвеча|могу\s*не\s*отве|занят|не\s*беру|недоступ)/i.test(
+    /(?:whatsapp|ватс?ап+|вотс?ап+|вацап|wats?ap+|telegram|телеграм|(?:^|\s)(?:тг|tg)(?:$|\s|,|\.)|viber|вайбер)/i.test(
+      commentText
+    ) || (/(?:макс|max)/i.test(commentText) && /(?:пиш|напиш)/i.test(commentText));
+  const hasCantAnswer = /(?:не\s*отвеча|могу\s*не\s*отве|не\s*смогу\s*отве|не\s*возьм|занят|не\s*беру|недоступ|на\s*связи\s*только)/i.test(
     commentText
   );
   const hasPhoneInComment = /(?:\+?7|8)[\s()-]*9\d{2}[\s()-]*\d{3}[\s()-]*\d{2}[\s()-]*\d{2}/.test(
     commentText
   );
+  const hasSalesSpam =
+    /(?:продвижени[ея]|раскрутк|рекламн[оы]|коммерческ[ое]|seo|директ|таргет|лидогенерац|база\s*клиентов)/i.test(
+      commentText
+    );
+
+  if (hasSalesSpam) {
+    return true;
+  }
 
   if (hasMessengerRedirect && (hasCantAnswer || hasPhoneInComment)) {
+    return true;
+  }
+
+  if (hasPhoneInComment && /(?:пиш|напиш)/i.test(commentText)) {
     return true;
   }
 

@@ -322,6 +322,23 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
     } catch {}
   };
 
+  const deleteCallback = async (id: string) => {
+    setCallbacks((prev) => prev.filter((c) => c.id !== id));
+    const token = sessionStorage.getItem('sophiya_admin_token');
+    if (!token) return;
+    try {
+      await fetch(getApiUrl('/api/callback'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: 'delete', id }),
+      });
+      showToast('ok', 'Заявка удалена');
+    } catch {}
+  };
+
   // Orders (loaded strictly from authenticated server API, never persisted in localStorage)
   const [orders, setOrders] = useState<AdminOrder[]>([]);
 
@@ -1694,6 +1711,15 @@ export const SalonAdminClientsModal: React.FC<SalonAdminClientsModalProps> = ({
                                     Готово
                                   </button>
                                 )}
+                                <button
+                                  type="button"
+                                  onClick={() => deleteCallback(cb.id)}
+                                  className="w-9 h-9 rounded-[999px] bg-[#F5F0EC] hover:bg-rose-50 text-[#6E565E] hover:text-[#922E3D] inline-flex items-center justify-center transition-colors cursor-pointer"
+                                  title="Удалить заявку (спам)"
+                                  aria-label="Удалить заявку"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             </div>
                           );
