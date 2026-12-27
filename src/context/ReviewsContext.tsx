@@ -35,19 +35,79 @@ interface ReviewsContextType {
 
 const ReviewsContext = createContext<ReviewsContextType|undefined>(undefined);
 
-const STORAGE_KEY = 'sophiya_salon_reviews_v5';
-const LEGACY_KEYS = ['sophiya_salon_reviews_v4', 'sophiya_salon_reviews_v3', 'sophiya_salon_reviews_v2'];
+const STORAGE_KEY = 'sophiya_salon_reviews_v6';
+const LEGACY_KEYS = ['sophiya_salon_reviews_v5', 'sophiya_salon_reviews_v4', 'sophiya_salon_reviews_v3', 'sophiya_salon_reviews_v2'];
 
 const LEGACY_DEMO_IDS = new Set(['1', '2', '3', '4']);
 
+const RU_MONTHS: Record<string, number> = {
+  января: 0,
+  февраля: 1,
+  марта: 2,
+  апреля: 3,
+  мая: 4,
+  июня: 5,
+  июля: 6,
+  августа: 7,
+  сентября: 8,
+  октября: 9,
+  ноября: 10,
+  декабря: 11,
+};
+
+function normalizeReviewDate(r: Review): Review {
+  const rawDate = String(r.date || '').trim();
+  const isRelative = /^сегодня$/i.test(rawDate) || /^вчера/i.test(rawDate);
+  if (isRelative) {
+    const idMatch = String(r.id || '').match(/^rev_(\d{13})_/);
+    if (idMatch) {
+      const d = new Date(Number(idMatch[1]));
+      if (!Number.isNaN(d.getTime())) {
+        const formatted = d
+          .toLocaleDateString('ru-RU', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'Europe/Moscow',
+          })
+          .replace(/\s*г\.$/, '');
+        return { ...r, date: formatted };
+      }
+    }
+  }
+  return r;
+}
+
+function parseReviewTimestamp(r: Review): number {
+  const m = String(r.date || '')
+    .trim()
+    .toLowerCase()
+    .match(/^(\d{1,2})\s+([а-яё]+)(?:\s+(\d{4}))?/);
+  if (m) {
+    const day = Number(m[1]);
+    const month = RU_MONTHS[m[2]];
+    const year = m[3] ? Number(m[3]) : 2026;
+    if (month !== undefined) {
+      return new Date(year, month, day).getTime();
+    }
+  }
+  const idMatch = String(r.id || '').match(/^rev_(\d{13})_/);
+  if (idMatch) return Number(idMatch[1]);
+  return 0;
+}
+
 function mergeWithYandexReviews(remoteItems: Review[]): Review[] {
-  const realRemote = remoteItems.filter((r) => !LEGACY_DEMO_IDS.has(r.id));
+  const realRemote = remoteItems
+    .filter((r) => !LEGACY_DEMO_IDS.has(r.id))
+    .map(normalizeReviewDate);
   const seenIds = new Set(realRemote.map((r) => r.id));
   const seenAuthors = new Set(realRemote.map((r) => r.author.trim().toLowerCase()));
   const yandexAddons = INITIAL_REVIEWS.filter(
     (r) => !seenIds.has(r.id) && !seenAuthors.has(r.author.trim().toLowerCase())
   );
-  return [...realRemote, ...yandexAddons];
+  return [...realRemote, ...yandexAddons].sort(
+    (a, b) => parseReviewTimestamp(b) - parseReviewTimestamp(a)
+  );
 }
 
 export const ReviewsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
